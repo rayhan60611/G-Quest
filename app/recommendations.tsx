@@ -1,20 +1,62 @@
+import { useEffect, useMemo, useState } from "react";
 import { router } from "expo-router";
 import { RouteLayout } from "@/components/nova/RouteLayout";
 import { RecommendationsScreen } from "@/components/nova/Screens";
-import { getChallengeRecommendations } from "@/lib/recommendations";
+import {
+  getChallengeRecommendations,
+  getRecommendedChallengesForApp,
+} from "@/lib/recommendations";
 import { getCompletedChallengeIds, useAppStore } from "@/store/useAppStore";
 
 export default function RecommendationsRoute() {
   const selectChallenge = useAppStore((state) => state.selectChallenge);
   const answers = useAppStore((state) => state.answers);
+  const activityInputs = useAppStore((state) => state.activityInputs);
   const activeChallengeId = useAppStore((state) => state.activeChallengeId);
   const challengeProgress = useAppStore((state) => state.challengeProgress);
-  const completedChallengeIds = getCompletedChallengeIds(challengeProgress);
-  const recommendations = getChallengeRecommendations({
+  const completedChallengeIds = useMemo(
+    () => getCompletedChallengeIds(challengeProgress),
+    [challengeProgress],
+  );
+  const initialRecommendations = useMemo(
+    () =>
+      getChallengeRecommendations({
+        answers,
+        activeChallengeId,
+        completedChallengeIds,
+        activityInputs,
+      }),
+    [answers, activeChallengeId, completedChallengeIds, activityInputs],
+  );
+  const [recommendations, setRecommendations] = useState(initialRecommendations);
+
+  useEffect(() => {
+    let cancelled = false;
+    setRecommendations(initialRecommendations);
+    getRecommendedChallengesForApp({
+      answers,
+      activeChallengeId,
+      completedChallengeIds,
+      activityInputs,
+    })
+      .then((results) => {
+        if (!cancelled) {
+          setRecommendations(results);
+        }
+      })
+      .catch(() => {
+        // Fallback already handled inside getRecommendedChallenges.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    initialRecommendations,
     answers,
     activeChallengeId,
     completedChallengeIds,
-  });
+    activityInputs,
+  ]);
 
   function openDetails(id: string) {
     selectChallenge(id);

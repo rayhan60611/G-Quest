@@ -109,7 +109,7 @@ const QUESTIONS = [
   },
 ];
 
-const CATEGORIES = ["All", "Mobility", "Food", "Energy"];
+const CATEGORIES = ["All", "Mobility", "Food", "Energy", "Waste"];
 
 function Pressable({
   className,
@@ -1276,7 +1276,7 @@ export function HomeScreen({
           </Pressable>
         </View>
         <View className="flex-row gap-3">
-          {suggestions.map(({ challenge: suggestion }) => (
+          {suggestions.map(({ challenge: suggestion, reason }) => (
             <Pressable
               key={suggestion.id}
               onPress={() => onOpenChallenge(suggestion.id)}
@@ -1309,8 +1309,8 @@ export function HomeScreen({
               <Text className="mt-2 text-sm font-bold text-nova-night" numberOfLines={1}>
                 {suggestion.title}
               </Text>
-              <Text className="mt-1 text-[10px] text-nova-night/55" numberOfLines={2}>
-                {suggestion.description}
+              <Text className="mt-1 text-[10px] text-nova-night/55" numberOfLines={3}>
+                {reason}
               </Text>
             </Pressable>
           ))}
@@ -1464,6 +1464,7 @@ function ChallengeIcon({
 }) {
   if (category === "Mobility") return <Bike size={size} color={color} />;
   if (category === "Food") return <Utensils size={size} color={color} />;
+  if (category === "Waste") return <Sparkles size={size} color={color} />;
   return <Zap size={size} color={color} />;
 }
 
@@ -1969,12 +1970,14 @@ export function CompletedScreen({
   progress,
   pointsAwarded,
   estimate,
+  nextRecommendation,
   onNext,
 }: {
   challenge: Challenge;
   progress: number;
   pointsAwarded: number;
   estimate: CarbonEstimate | null;
+  nextRecommendation?: ChallengeRecommendation | null;
   onNext: () => void;
 }) {
   return (
@@ -2044,6 +2047,18 @@ export function CompletedScreen({
         </View>
         <Star size={18} color={COLORS.gold} fill={COLORS.gold} />
       </View>
+
+      {nextRecommendation ? (
+        <View className="mt-4 w-full rounded-2xl bg-nova-card p-4">
+          <Eyebrow dark>SUGGESTED NEXT QUEST</Eyebrow>
+          <Text className="mt-2 text-sm font-bold text-white">
+            {nextRecommendation.challenge.title}
+          </Text>
+          <Text className="mt-1 text-xs leading-4 text-white/65">
+            {nextRecommendation.reason}
+          </Text>
+        </View>
+      ) : null}
 
       <View className="mt-5 w-full">
         <PrimaryCta label="Find my next quest" tone="coral" onPress={onNext} />

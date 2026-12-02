@@ -1,19 +1,27 @@
+import { useEffect, useMemo, useState } from "react";
 import { router } from "expo-router";
 import { RouteLayout } from "@/components/nova/RouteLayout";
 import { HomeScreen } from "@/components/nova/Screens";
 import { CHALLENGES } from "@/lib/challenges";
-import { getChallengeRecommendations } from "@/lib/recommendations";
+import {
+  getChallengeRecommendations,
+  getRecommendedChallengesForApp,
+} from "@/lib/recommendations";
 import { getCompletedChallengeIds, useAppStore } from "@/store/useAppStore";
 
 export default function HomeRoute() {
   const activeChallengeId = useAppStore((state) => state.activeChallengeId);
   const challengeProgress = useAppStore((state) => state.challengeProgress);
   const answers = useAppStore((state) => state.answers);
+  const activityInputs = useAppStore((state) => state.activityInputs);
   const greenPoints = useAppStore((state) => state.greenPoints);
   const anonymousProfile = useAppStore((state) => state.anonymousProfile);
   const userProfile = useAppStore((state) => state.userProfile);
   const selectChallenge = useAppStore((state) => state.selectChallenge);
-  const completedChallengeIds = getCompletedChallengeIds(challengeProgress);
+  const completedChallengeIds = useMemo(
+    () => getCompletedChallengeIds(challengeProgress),
+    [challengeProgress],
+  );
   const activeChallenge =
     activeChallengeId &&
     !completedChallengeIds.includes(activeChallengeId)
@@ -22,11 +30,46 @@ export default function HomeRoute() {
   const progress = activeChallenge
     ? challengeProgress[activeChallenge.id]?.progressCount ?? 0
     : 0;
-  const recommendations = getChallengeRecommendations({
+  const initialRecommendations = useMemo(
+    () =>
+      getChallengeRecommendations({
+        answers,
+        activeChallengeId: activeChallenge?.id ?? null,
+        completedChallengeIds,
+        activityInputs,
+      }),
+    [answers, activeChallenge?.id, completedChallengeIds, activityInputs],
+  );
+  const [recommendations, setRecommendations] = useState(initialRecommendations);
+
+  useEffect(() => {
+    let cancelled = false;
+    setRecommendations(initialRecommendations);
+    getRecommendedChallengesForApp({
+      answers,
+      activeChallengeId: activeChallenge?.id ?? null,
+      completedChallengeIds,
+      activityInputs,
+    })
+      .then((results) => {
+        if (!cancelled) {
+          setRecommendations(results);
+        }
+      })
+      .catch(() => {
+        // Fallback already handled inside getRecommendedChallenges.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    initialRecommendations,
     answers,
-    activeChallengeId: activeChallenge?.id ?? null,
+    activeChallenge?.id,
     completedChallengeIds,
-  });
+    activityInputs,
+  ]);
+
   const featuredChallenge = activeChallenge ?? recommendations[0]?.challenge ?? CHALLENGES[0];
 
   function openChallenge(id: string) {
