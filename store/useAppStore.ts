@@ -7,8 +7,10 @@ import {
   saveAssessment,
   saveUserProfile as persistUserProfile,
   setActiveChallenge,
+  startChallenge as persistStartChallenge,
   type CheckInResult,
 } from "@/lib/database";
+import { getCompletedTodayIds } from "@/lib/participation";
 import { CHALLENGES } from "@/lib/challenges";
 import type { ActivityInputs } from "@/lib/carbonCalculator";
 import type {
@@ -46,6 +48,7 @@ type AppStore = PersistedAppData & {
   saveUserProfile: (profile: UserProfile) => Promise<void>;
   selectChallenge: (id: string) => void;
   joinChallenge: (id: string) => Promise<void>;
+  startChallenge: (id: string) => Promise<void>;
   logActivity: () => Promise<CheckInResult>;
   setSearchQuery: (query: string) => void;
   setCategoryFilter: (category: string) => void;
@@ -70,7 +73,17 @@ const initialState: PersistedAppData = {
   challengeProgress: {},
   activities: [],
   greenPoints: 0,
+  completedCount: 0,
 };
+
+// Join, start and check-in run one at a time, so rapid repeated taps cannot
+// overlap their database transactions.
+let actionQueue: Promise<unknown> = Promise.resolve();
+function runExclusive<T>(task: () => Promise<T>): Promise<T> {
+  const next = actionQueue.then(task, task);
+  actionQueue = next.catch(() => undefined);
+  return next;
+}
 
 function applyPersistedData(data: PersistedAppData) {
   return {
@@ -134,47 +147,64 @@ export const useAppStore = create<AppStore>()((set, get) => ({
     set({ userProfile });
   },
   selectChallenge: (selectedChallengeId) => set({ selectedChallengeId }),
-  joinChallenge: async (id) => {
-    const challenge = CHALLENGES.find((item) => item.id === id);
-    if (!challenge) {
-      throw new Error(`Unknown challenge: ${id}`);
-    }
+  joinChallenge: (id) =>
+    runExclusive(async () => {
+      const challenge = CHALLENGES.find((item) => item.id === id);
+      if (!challenge) {
+        throw new Error(`Unknown challenge: ${id}`);
+      }
 
-    const progress = await setActiveChallenge(id);
-    set((state) => ({
-      activeChallengeId: id,
-      selectedChallengeId: id,
-      challengeProgress: {
-        ...state.challengeProgress,
-        [id]: progress,
-      },
-    }));
-  },
-  logActivity: async () => {
-    const state = get();
-    if (!state.activeChallengeId) {
-      throw new Error("Join a challenge before logging an activity.");
-    }
-    const challenge = CHALLENGES.find(
-      (item) => item.id === state.activeChallengeId,
-    );
-    if (!challenge) {
-      throw new Error(`The active challenge is unavailable: ${state.activeChallengeId}`);
-    }
+      const progress = await setActiveChallenge(id);
+      set((state) => ({
+        activeChallengeId: id,
+        selectedChallengeId: id,
+        challengeProgress: {
+          ...state.challengeProgress,
+          [id]: progress,
+        },
+      }));
+    }),
+  startChallenge: (id) =>
+    runExclusive(async () => {
+      const progress = await persistStartChallenge(id);
+      set((state) => ({
+        challengeProgress: {
+          ...state.challengeProgress,
+          [id]: progress,
+        },
+      }));
+    }),
+  logActivity: () =>
+    runExclusive(async () => {
+      const state = get();
+      if (!state.activeChallengeId) {
+        throw new Error("Join a challenge before logging an activity.");
+      }
+      const challenge = CHALLENGES.find(
+        (item) => item.id === state.activeChallengeId,
+      );
+      if (!challenge) {
+        throw new Error(`The active challenge is unavailable: ${state.activeChallengeId}`);
+      }
 
-    const result = await recordChallengeActivity(challenge);
-    set((current) => ({
-      challengeProgress: {
-        ...current.challengeProgress,
-        [challenge.id]: result.progress,
-      },
-      activities: result.activity
-        ? [result.activity, ...current.activities]
-        : current.activities,
-      greenPoints: result.greenPoints,
-    }));
-    return result;
-  },
+      const result = await recordChallengeActivity(challenge);
+      // Only the check-in that performs the completion changes the total.
+      const justCompleted = result.logged && result.progress.completedAt !== null;
+      set((current) => ({
+        challengeProgress: {
+          ...current.challengeProgress,
+          [challenge.id]: result.progress,
+        },
+        activities: result.activity
+          ? [result.activity, ...current.activities]
+          : current.activities,
+        greenPoints: result.greenPoints,
+        completedCount: justCompleted
+          ? current.completedCount + 1
+          : current.completedCount,
+      }));
+      return result;
+    }),
   setSearchQuery: (searchQuery) => set({ searchQuery }),
   setCategoryFilter: (categoryFilter) => set({ categoryFilter }),
 }));
@@ -187,12 +217,12 @@ export function getActiveChallengeProgress(
     : null;
 }
 
+/** Challenge ids completed on the given local date (YYYY-MM-DD). */
 export function getCompletedChallengeIds(
   progress: Record<string, ChallengeProgress>,
+  todayKey: string,
 ): string[] {
-  return Object.values(progress)
-    .filter((record) => record.completedAt !== null)
-    .map((record) => record.challengeId);
+  return getCompletedTodayIds(progress, todayKey);
 }
 
 export type { ChallengeActivity };

@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 import { RouteLayout } from "@/components/nova/RouteLayout";
 import { RecommendationsScreen } from "@/components/nova/Screens";
+import { getLocalDateKey } from "@/lib/participation";
 import { getChallengeRecommendations } from "@/lib/recommendations";
 import { getCompletedChallengeIds, useAppStore } from "@/store/useAppStore";
 
@@ -9,7 +10,10 @@ export default function RecommendationsRoute() {
   const answers = useAppStore((state) => state.answers);
   const activeChallengeId = useAppStore((state) => state.activeChallengeId);
   const challengeProgress = useAppStore((state) => state.challengeProgress);
-  const completedChallengeIds = getCompletedChallengeIds(challengeProgress);
+  const completedChallengeIds = getCompletedChallengeIds(
+    challengeProgress,
+    getLocalDateKey(),
+  );
   const recommendations = getChallengeRecommendations({
     answers,
     activeChallengeId,

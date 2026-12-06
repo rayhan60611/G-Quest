@@ -14,11 +14,23 @@ import type {
   ChallengeProgress,
   PersistedAppData,
 } from "@/lib/domain";
+import {
+  acquireDatabaseOwnership,
+  releaseDatabaseOwnership,
+} from "@/lib/databaseOwnership";
+import {
+  applyCheckIn,
+  canTransition,
+  getLocalDateKey,
+  isParticipationStatus,
+  mapLegacyProgress,
+  planJoin,
+} from "@/lib/participation";
 
 const DATABASE_NAME = "greenquest.db";
 const LEGACY_STORAGE_KEY = "greenquest-nova-storage";
 const LEGACY_MIGRATION_KEY = "legacy_async_storage_migrated";
-const SCHEMA_VERSION = 3;
+const SCHEMA_VERSION = 4;
 
 type ProfileRow = {
   anonymous_name: string | null;
@@ -39,6 +51,7 @@ type ActivityAssessmentRow = {
   electricity_kwh_per_week: number;
 };
 
+/** Legacy per-challenge row, read only to migrate it into participation. */
 type ProgressRow = {
   challenge_id: string;
   progress_count: number;
@@ -47,9 +60,21 @@ type ProgressRow = {
   completed_at: string | null;
 };
 
+type ParticipationRow = {
+  participation_id: string;
+  challenge_id: string;
+  participation_date: string;
+  status: string;
+  progress_count: number;
+  joined_at: string;
+  completed_at: string | null;
+  awarded_points: number;
+};
+
 type ActivityRow = {
   id: string;
   challenge_id: string;
+  participation_id: string | null;
   label: string;
   category: string;
   day_label: string;
@@ -175,8 +200,100 @@ async function migrateLegacyAsyncStorage(db: SQLite.SQLiteDatabase): Promise<voi
   });
 }
 
+/**
+ * v4: one participation per challenge per local calendar day, with a reward
+ * transaction per completed participation. Existing challenge_progress rows
+ * are copied (never completed or re-scored), existing activity_log rows keep a
+ * NULL participation_id, and app_profile.green_points is not modified.
+ * challenge_progress is left in place, unused.
+ */
+async function migrateToParticipations(db: SQLite.SQLiteDatabase): Promise<void> {
+  await db.withTransactionAsync(async () => {
+    await db.execAsync(`
+      CREATE TABLE IF NOT EXISTS participation (
+        participation_id TEXT PRIMARY KEY NOT NULL,
+        challenge_id TEXT NOT NULL,
+        participation_date TEXT NOT NULL,
+        status TEXT NOT NULL
+          CHECK (status IN ('Joined', 'In Progress', 'Completed')),
+        progress_count INTEGER NOT NULL DEFAULT 0,
+        joined_at TEXT NOT NULL,
+        completed_at TEXT,
+        awarded_points INTEGER NOT NULL DEFAULT 0,
+        UNIQUE (challenge_id, participation_date)
+      );
+
+      CREATE TABLE IF NOT EXISTS green_points_transaction (
+        transaction_id TEXT PRIMARY KEY NOT NULL,
+        participation_id TEXT NOT NULL UNIQUE,
+        points INTEGER NOT NULL,
+        reason TEXT NOT NULL,
+        awarded_at TEXT NOT NULL,
+        FOREIGN KEY (participation_id)
+          REFERENCES participation(participation_id)
+          ON DELETE CASCADE
+      );
+
+      ALTER TABLE activity_log ADD COLUMN participation_id TEXT
+        REFERENCES participation(participation_id);
+    `);
+
+    const legacyRows = await db.getAllAsync<ProgressRow>(
+      `SELECT challenge_id, progress_count, points_awarded, started_at, completed_at
+       FROM challenge_progress`,
+    );
+    for (const legacy of legacyRows) {
+      const migrated = mapLegacyProgress(legacy);
+      const participationId = createId();
+      await db.runAsync(
+        `INSERT INTO participation
+           (participation_id, challenge_id, participation_date, status,
+            progress_count, joined_at, completed_at, awarded_points)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        participationId,
+        legacy.challenge_id,
+        migrated.participationDate,
+        migrated.status,
+        migrated.progressCount,
+        migrated.joinedAt,
+        migrated.completedAt,
+        migrated.awardedPoints,
+      );
+      if (migrated.status === "Completed" && migrated.awardedPoints > 0) {
+        await db.runAsync(
+          `INSERT INTO green_points_transaction
+             (transaction_id, participation_id, points, reason, awarded_at)
+           VALUES (?, ?, ?, ?, ?)`,
+          createId(),
+          participationId,
+          migrated.awardedPoints,
+          "Migrated completion",
+          migrated.completedAt ?? migrated.joinedAt,
+        );
+      }
+    }
+
+    await db.execAsync("PRAGMA user_version = 4;");
+  });
+}
+
 async function createDatabase(): Promise<SQLite.SQLiteDatabase> {
-  const db = await SQLite.openDatabaseAsync(DATABASE_NAME);
+  // On web only one tab can open the database, so take ownership first and
+  // never reach SQLite when another tab holds it. The lock stays held while the
+  // connection is open; it is released only if initialization fails.
+  await acquireDatabaseOwnership();
+  let db: SQLite.SQLiteDatabase | undefined;
+  try {
+    db = await SQLite.openDatabaseAsync(DATABASE_NAME);
+    return await prepareDatabase(db);
+  } catch (error) {
+    await db?.closeAsync().catch(() => undefined);
+    releaseDatabaseOwnership();
+    throw error;
+  }
+}
+
+async function prepareDatabase(db: SQLite.SQLiteDatabase): Promise<SQLite.SQLiteDatabase> {
   await db.execAsync("PRAGMA foreign_keys = ON;");
 
   const version = await db.getFirstAsync<{ user_version: number }>("PRAGMA user_version");
@@ -259,6 +376,10 @@ async function createDatabase(): Promise<SQLite.SQLiteDatabase> {
     });
   }
 
+  if (version.user_version < 4) {
+    await migrateToParticipations(db);
+  }
+
   await migrateLegacyAsyncStorage(db);
   await ensureAnonymousProfile(db);
   return db;
@@ -299,14 +420,47 @@ function getDatabase(): Promise<SQLite.SQLiteDatabase> {
   return databasePromise;
 }
 
-function mapProgress(row: ProgressRow): ChallengeProgress {
+const PARTICIPATION_COLUMNS = `participation_id, challenge_id, participation_date, status,
+  progress_count, joined_at, completed_at, awarded_points`;
+
+function mapParticipation(row: ParticipationRow): ChallengeProgress {
+  if (!isParticipationStatus(row.status)) {
+    throw new Error(`Unknown participation status in local data: ${row.status}`);
+  }
+
   return {
     challengeId: row.challenge_id,
+    participationId: row.participation_id,
+    participationDate: row.participation_date,
+    status: row.status,
     progressCount: row.progress_count,
-    pointsAwarded: row.points_awarded,
-    startedAt: row.started_at,
+    pointsAwarded: row.awarded_points,
+    startedAt: row.joined_at,
     completedAt: row.completed_at,
   };
+}
+
+async function getTodayParticipation(
+  db: SQLite.SQLiteDatabase,
+  challengeId: string,
+  todayKey: string,
+): Promise<ParticipationRow | null> {
+  return db.getFirstAsync<ParticipationRow>(
+    `SELECT ${PARTICIPATION_COLUMNS} FROM participation
+     WHERE challenge_id = ? AND participation_date = ?`,
+    challengeId,
+    todayKey,
+  );
+}
+
+async function getGreenPoints(db: SQLite.SQLiteDatabase): Promise<number> {
+  const profile = await db.getFirstAsync<{ green_points: number }>(
+    "SELECT green_points FROM app_profile WHERE id = 1",
+  );
+  if (!profile) {
+    throw new Error("The local GreenPoints balance is missing.");
+  }
+  return profile.green_points;
 }
 
 function mapActivity(row: ActivityRow): ChallengeActivity {
@@ -317,6 +471,7 @@ function mapActivity(row: ActivityRow): ChallengeActivity {
   return {
     id: row.id,
     challengeId: row.challenge_id,
+    participationId: row.participation_id,
     label: row.label,
     category: row.category as ChallengeActivity["category"],
     day: row.day_label,
@@ -348,12 +503,19 @@ export async function loadPersistedAppData(): Promise<PersistedAppData> {
     `SELECT car_km_per_week, electricity_kwh_per_week
      FROM activity_assessment WHERE id = 1`,
   );
-  const progressRows = await db.getAllAsync<ProgressRow>(
-    `SELECT challenge_id, progress_count, points_awarded, started_at, completed_at
-     FROM challenge_progress`,
+  const progressRows = await db.getAllAsync<ParticipationRow>(
+    `SELECT ${PARTICIPATION_COLUMNS} FROM participation AS p
+     WHERE p.participation_date = (
+       SELECT MAX(participation_date) FROM participation
+       WHERE challenge_id = p.challenge_id
+     )`,
+  );
+  const completed = await db.getFirstAsync<{ total: number }>(
+    "SELECT COUNT(*) AS total FROM participation WHERE status = 'Completed'",
   );
   const activityRows = await db.getAllAsync<ActivityRow>(
-    `SELECT id, challenge_id, label, category, day_label, created_at, points_awarded
+    `SELECT id, challenge_id, participation_id, label, category, day_label,
+            created_at, points_awarded
      FROM activity_log ORDER BY created_at DESC`,
   );
 
@@ -389,10 +551,11 @@ export async function loadPersistedAppData(): Promise<PersistedAppData> {
       : null,
     activeChallengeId: profile.active_challenge_id,
     challengeProgress: Object.fromEntries(
-      progressRows.map((row) => [row.challenge_id, mapProgress(row)]),
+      progressRows.map((row) => [row.challenge_id, mapParticipation(row)]),
     ),
     activities: activityRows.map(mapActivity),
     greenPoints: profile.green_points,
+    completedCount: completed?.total ?? 0,
   };
 }
 
@@ -441,51 +604,104 @@ export async function saveActivityAssessment(inputs: ActivityInputs): Promise<vo
   );
 }
 
+/**
+ * Joins a challenge for today's local date. Reuses today's participation if one
+ * exists; a participation already completed today cannot be joined again. A new
+ * local day creates a new participation and leaves earlier ones untouched.
+ */
 export async function setActiveChallenge(challengeId: string): Promise<ChallengeProgress> {
   const db = await getDatabase();
-  const now = new Date().toISOString();
+  const now = new Date();
+  const todayKey = getLocalDateKey(now);
+
   await db.withTransactionAsync(async () => {
-    const existing = await db.getFirstAsync<{ completed_at: string | null }>(
-      "SELECT completed_at FROM challenge_progress WHERE challenge_id = ?",
-      challengeId,
-    );
-    if (existing?.completed_at) {
-      throw new Error("This challenge has already been completed.");
+    const existing = await getTodayParticipation(db, challengeId, todayKey);
+    const plan = planJoin(existing ? mapParticipation(existing).status : null);
+    if (plan === "reject-completed") {
+      throw new Error("This challenge has already been completed today.");
     }
 
-    await db.runAsync(
-      `INSERT OR IGNORE INTO challenge_progress (challenge_id, started_at)
-       VALUES (?, ?)`,
-      challengeId,
-      now,
-    );
+    if (plan === "create") {
+      await db.runAsync(
+        `INSERT OR IGNORE INTO participation
+           (participation_id, challenge_id, participation_date, status,
+            progress_count, joined_at)
+         VALUES (?, ?, ?, 'Joined', 0, ?)`,
+        createId(),
+        challengeId,
+        todayKey,
+        now.toISOString(),
+      );
+    }
     await db.runAsync(
       "UPDATE app_profile SET active_challenge_id = ? WHERE id = 1",
       challengeId,
     );
   });
 
-  const row = await db.getFirstAsync<ProgressRow>(
-    `SELECT challenge_id, progress_count, points_awarded, started_at, completed_at
-     FROM challenge_progress WHERE challenge_id = ?`,
-    challengeId,
-  );
+  const row = await getTodayParticipation(db, challengeId, todayKey);
   if (!row) {
     throw new Error("Could not load challenge progress after joining.");
   }
-  return mapProgress(row);
+  return mapParticipation(row);
 }
 
-function createActivityId(): string {
+/** Moves today's Joined participation to In Progress. No points are awarded. */
+export async function startChallenge(challengeId: string): Promise<ChallengeProgress> {
+  const db = await getDatabase();
+  const todayKey = getLocalDateKey();
+
+  await db.withTransactionAsync(async () => {
+    const active = await db.getFirstAsync<{ active_challenge_id: string | null }>(
+      "SELECT active_challenge_id FROM app_profile WHERE id = 1",
+    );
+    const row = await getTodayParticipation(db, challengeId, todayKey);
+    if (active?.active_challenge_id !== challengeId || !row) {
+      throw new Error("Join this challenge before starting it.");
+    }
+
+    const { status } = mapParticipation(row);
+    if (status === "In Progress") {
+      return;
+    }
+    if (!canTransition(status, "In Progress")) {
+      throw new Error(`A ${status} challenge cannot be started.`);
+    }
+
+    await db.runAsync(
+      `UPDATE participation SET status = 'In Progress'
+       WHERE participation_id = ? AND status = 'Joined'`,
+      row.participation_id,
+    );
+  });
+
+  const row = await getTodayParticipation(db, challengeId, todayKey);
+  if (!row) {
+    throw new Error("Could not load challenge progress after starting.");
+  }
+  return mapParticipation(row);
+}
+
+function createId(): string {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
+/**
+ * Records one self-reported check-in for today's In Progress participation.
+ * The check-in that reaches the target completes it and, in the same
+ * transaction, writes the single reward transaction and raises green_points.
+ * The conditional UPDATE (status and count must still match) plus the unique
+ * participation_id on green_points_transaction prevent duplicate completion
+ * and duplicate rewards, even if two check-ins overlap.
+ */
 export async function recordChallengeActivity(
   challenge: Challenge,
 ): Promise<CheckInResult> {
   const db = await getDatabase();
-  const now = new Date().toISOString();
-  const day = new Date(now).toLocaleDateString("en", { weekday: "short" }).toUpperCase();
+  const now = new Date();
+  const nowIso = now.toISOString();
+  const todayKey = getLocalDateKey(now);
+  const day = now.toLocaleDateString("en", { weekday: "short" }).toUpperCase();
   let result: CheckInResult | undefined;
 
   await db.withTransactionAsync(async () => {
@@ -496,90 +712,106 @@ export async function recordChallengeActivity(
       throw new Error("Join this challenge before logging an activity.");
     }
 
-    let progress = await db.getFirstAsync<ProgressRow>(
-      `SELECT challenge_id, progress_count, points_awarded, started_at, completed_at
-       FROM challenge_progress WHERE challenge_id = ?`,
-      challenge.id,
-    );
-    if (!progress) {
-      throw new Error("Challenge progress was not initialized.");
+    const row = await getTodayParticipation(db, challenge.id, todayKey);
+    if (!row) {
+      throw new Error("Join this challenge before logging an activity.");
     }
+    const current = mapParticipation(row);
 
-    if (progress.completed_at) {
-      const profile = await db.getFirstAsync<{ green_points: number }>(
-        "SELECT green_points FROM app_profile WHERE id = 1",
-      );
-      if (!profile) {
-        throw new Error("The local GreenPoints balance is missing.");
+    const outcome = applyCheckIn(current, challenge.targetCount, challenge.greenPoints);
+    if (!outcome.accepted) {
+      if (outcome.reason === "not-started") {
+        throw new Error("Start this challenge before logging an activity.");
       }
       result = {
         logged: false,
-        progress: mapProgress(progress),
+        progress: current,
         activity: null,
-        greenPoints: profile.green_points,
+        greenPoints: await getGreenPoints(db),
       };
       return;
     }
 
-    const nextCount = Math.min(progress.progress_count + 1, challenge.targetCount);
-    const completedAt = nextCount >= challenge.targetCount ? now : null;
-    const awardedPoints =
-      completedAt && progress.points_awarded === 0 ? challenge.greenPoints : 0;
+    const completedAt = outcome.completed ? nowIso : null;
+    const update = await db.runAsync(
+      `UPDATE participation
+       SET progress_count = ?, status = ?, completed_at = ?, awarded_points = ?
+       WHERE participation_id = ? AND status = 'In Progress' AND progress_count = ?`,
+      outcome.progressCount,
+      outcome.status,
+      completedAt,
+      outcome.pointsToAward,
+      row.participation_id,
+      row.progress_count,
+    );
+    if (update.changes !== 1) {
+      // Another check-in changed this participation first: log and award nothing.
+      const latest = await db.getFirstAsync<ParticipationRow>(
+        `SELECT ${PARTICIPATION_COLUMNS} FROM participation WHERE participation_id = ?`,
+        row.participation_id,
+      );
+      result = {
+        logged: false,
+        progress: latest ? mapParticipation(latest) : current,
+        activity: null,
+        greenPoints: await getGreenPoints(db),
+      };
+      return;
+    }
+
     const activity: ChallengeActivity = {
-      id: createActivityId(),
+      id: createId(),
       challengeId: challenge.id,
+      participationId: row.participation_id,
       label: challenge.mission,
       category: challenge.category,
       day,
-      createdAt: now,
-      pointsAwarded: awardedPoints,
+      createdAt: nowIso,
+      pointsAwarded: outcome.pointsToAward,
     };
-
     await db.runAsync(
       `INSERT INTO activity_log
-         (id, challenge_id, label, category, day_label, created_at, points_awarded)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+         (id, challenge_id, participation_id, label, category, day_label,
+          created_at, points_awarded)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
       activity.id,
       activity.challengeId,
+      row.participation_id,
       activity.label,
       activity.category,
       activity.day,
       activity.createdAt,
       activity.pointsAwarded,
     );
-    await db.runAsync(
-      `UPDATE challenge_progress
-       SET progress_count = ?, points_awarded = points_awarded + ?, completed_at = ?
-       WHERE challenge_id = ?`,
-      nextCount,
-      awardedPoints,
-      completedAt,
-      challenge.id,
-    );
-    if (awardedPoints > 0) {
+
+    if (outcome.pointsToAward > 0) {
+      await db.runAsync(
+        `INSERT INTO green_points_transaction
+           (transaction_id, participation_id, points, reason, awarded_at)
+         VALUES (?, ?, ?, ?, ?)`,
+        createId(),
+        row.participation_id,
+        outcome.pointsToAward,
+        `Completed ${challenge.title} (self-reported)`,
+        nowIso,
+      );
       await db.runAsync(
         "UPDATE app_profile SET green_points = green_points + ? WHERE id = 1",
-        awardedPoints,
+        outcome.pointsToAward,
       );
     }
 
-    const updatedProgress: ProgressRow = {
-      ...progress,
-      progress_count: nextCount,
-      points_awarded: progress.points_awarded + awardedPoints,
-      completed_at: completedAt,
-    };
-    const profile = await db.getFirstAsync<{ green_points: number }>(
-      "SELECT green_points FROM app_profile WHERE id = 1",
-    );
-    if (!profile) {
-      throw new Error("The local GreenPoints balance is missing.");
-    }
     result = {
       logged: true,
-      progress: mapProgress(updatedProgress),
+      progress: {
+        ...current,
+        status: outcome.status,
+        progressCount: outcome.progressCount,
+        pointsAwarded: outcome.pointsToAward,
+        completedAt,
+      },
       activity,
-      greenPoints: profile.green_points,
+      greenPoints: await getGreenPoints(db),
     };
   });
 

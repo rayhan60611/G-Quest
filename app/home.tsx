@@ -2,6 +2,11 @@ import { router } from "expo-router";
 import { RouteLayout } from "@/components/nova/RouteLayout";
 import { HomeScreen } from "@/components/nova/Screens";
 import { CHALLENGES } from "@/lib/challenges";
+import {
+  getDisplayProgress,
+  getLocalDateKey,
+  resolveTodayStatus,
+} from "@/lib/participation";
 import { getChallengeRecommendations } from "@/lib/recommendations";
 import { getCompletedChallengeIds, useAppStore } from "@/store/useAppStore";
 
@@ -10,17 +15,24 @@ export default function HomeRoute() {
   const challengeProgress = useAppStore((state) => state.challengeProgress);
   const answers = useAppStore((state) => state.answers);
   const greenPoints = useAppStore((state) => state.greenPoints);
+  const completedCount = useAppStore((state) => state.completedCount);
   const anonymousProfile = useAppStore((state) => state.anonymousProfile);
   const userProfile = useAppStore((state) => state.userProfile);
   const selectChallenge = useAppStore((state) => state.selectChallenge);
-  const completedChallengeIds = getCompletedChallengeIds(challengeProgress);
+  const todayKey = getLocalDateKey();
+  const completedChallengeIds = getCompletedChallengeIds(challengeProgress, todayKey);
+  const activeStatus = activeChallengeId
+    ? resolveTodayStatus(challengeProgress[activeChallengeId], todayKey)
+    : "Available";
   const activeChallenge =
-    activeChallengeId &&
-    !completedChallengeIds.includes(activeChallengeId)
+    activeChallengeId && (activeStatus === "Joined" || activeStatus === "In Progress")
       ? CHALLENGES.find((challenge) => challenge.id === activeChallengeId) ?? null
       : null;
   const progress = activeChallenge
-    ? challengeProgress[activeChallenge.id]?.progressCount ?? 0
+    ? getDisplayProgress(
+        challengeProgress[activeChallenge.id]?.progressCount ?? 0,
+        activeChallenge.targetCount,
+      )
     : 0;
   const recommendations = getChallengeRecommendations({
     answers,
@@ -40,7 +52,7 @@ export default function HomeRoute() {
         activeChallenge={activeChallenge}
         featuredChallenge={featuredChallenge}
         progress={progress}
-        completedCount={completedChallengeIds.length}
+        completedCount={completedCount}
         greenPoints={greenPoints}
         anonymousProfile={anonymousProfile}
         userProfile={userProfile}

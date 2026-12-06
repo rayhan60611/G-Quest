@@ -3,9 +3,14 @@ import type { ChallengeCategory } from "@/lib/challenges";
 import type { AnonymousProfile } from "@/lib/anonymousProfile";
 import type { UserProfile } from "@/lib/userProfile";
 
+/** Stored participation states. "Available" is derived and never stored. */
+export type ParticipationStatus = "Joined" | "In Progress" | "Completed";
+
 export type ChallengeActivity = {
   id: string;
   challengeId: string;
+  /** Null for activity recorded before participations existed. */
+  participationId: string | null;
   label: string;
   category: ChallengeCategory;
   day: string;
@@ -13,10 +18,16 @@ export type ChallengeActivity = {
   pointsAwarded: number;
 };
 
+/** One participation: a challenge on a single local calendar day. */
 export type ChallengeProgress = {
   challengeId: string;
+  participationId: string;
+  /** Local calendar date (YYYY-MM-DD) the participation belongs to. */
+  participationDate: string;
+  status: ParticipationStatus;
   progressCount: number;
   pointsAwarded: number;
+  /** When the challenge was joined. */
   startedAt: string;
   completedAt: string | null;
 };
@@ -29,7 +40,10 @@ export type PersistedAppData = {
   hasCompletedOnboarding: boolean;
   activityInputs: ActivityInputs | null;
   activeChallengeId: string | null;
+  /** Latest participation per challenge (today's, if one exists). */
   challengeProgress: Record<string, ChallengeProgress>;
   activities: ChallengeActivity[];
   greenPoints: number;
+  /** Total completed participations, including repeats on different days. */
+  completedCount: number;
 };

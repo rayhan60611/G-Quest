@@ -3,14 +3,15 @@ import { router, useLocalSearchParams } from "expo-router";
 import { RouteLayout } from "@/components/nova/RouteLayout";
 import { ChallengeDetailsScreen } from "@/components/nova/Screens";
 import { CHALLENGES } from "@/lib/challenges";
+import { getLocalDateKey, resolveTodayStatus } from "@/lib/participation";
 import { useAppStore } from "@/store/useAppStore";
 
 export default function ChallengeDetailsRoute() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const challenge = CHALLENGES.find((item) => item.id === id) ?? CHALLENGES[0];
   const joinChallenge = useAppStore((state) => state.joinChallenge);
-  const activeChallengeId = useAppStore((state) => state.activeChallengeId);
   const progress = useAppStore((state) => state.challengeProgress[challenge.id]);
+  const status = resolveTodayStatus(progress, getLocalDateKey());
   const [error, setError] = useState<string | null>(null);
 
   async function joinOrResume() {
@@ -24,14 +25,24 @@ export default function ChallengeDetailsRoute() {
     }
   }
 
+  function goBack() {
+    // After a reload or a direct link this screen can be the first in the
+    // stack, so there is nothing to go back to: open Explore instead.
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace("/recommendations");
+    }
+  }
+
   return (
     <RouteLayout screen="details" dark={false}>
       <ChallengeDetailsScreen
         challenge={challenge}
-        isResuming={activeChallengeId === challenge.id && (progress?.progressCount ?? 0) > 0}
-        isCompleted={progress?.completedAt !== null && progress?.completedAt !== undefined}
+        isResuming={status === "Joined" || status === "In Progress"}
+        isCompleted={status === "Completed"}
         error={error}
-        onBack={() => router.back()}
+        onBack={goBack}
         onJoin={joinOrResume}
       />
     </RouteLayout>

@@ -66,7 +66,8 @@ import {
   validateActivityInputs,
 } from "@/lib/carbonCalculator";
 import type { ChallengeRecommendation } from "@/lib/recommendations";
-import type { ChallengeActivity } from "@/lib/domain";
+import type { ChallengeActivity, ParticipationStatus } from "@/lib/domain";
+import { getDisplayProgress, getProgressPercent } from "@/lib/participation";
 import type { AnonymousProfile } from "@/lib/anonymousProfile";
 import type { UserProfile, UserSex } from "@/lib/userProfile";
 import { validateUserProfileDraft } from "@/lib/userProfile";
@@ -1753,7 +1754,7 @@ export function ChallengeDetailsScreen({
         ) : null}
         <PrimaryCta
           label={isCompleted
-            ? "Quest already completed"
+            ? "Completed today"
             : isResuming
               ? "Resume this quest"
               : "Join this quest"}
@@ -1850,18 +1851,24 @@ function ProgressRing({
 
 export function ActiveProgressScreen({
   challenge,
-  progress,
+  status,
+  progress: rawProgress,
   activities,
   error,
+  onStart,
   onLog,
 }: {
   challenge: Challenge;
+  status: Extract<ParticipationStatus, "Joined" | "In Progress">;
   progress: number;
   activities: ChallengeActivity[];
   error?: string | null;
+  onStart: () => void;
   onLog: () => void;
 }) {
-  const percent = Math.round((progress / challenge.targetCount) * 100);
+  const progress = getDisplayProgress(rawProgress, challenge.targetCount);
+  const percent = getProgressPercent(rawProgress, challenge.targetCount);
+  const isJoined = status === "Joined";
 
   return (
     <ScrollView
@@ -1872,7 +1879,9 @@ export function ActiveProgressScreen({
       <View className="flex-row items-center justify-between">
         <Eyebrow dark>ACTIVE QUEST  /  {challenge.category.toUpperCase()}</Eyebrow>
         <Badge className="border-white/10 bg-nova-card">
-          <Text className="text-[9px] font-bold text-white/75">IN PROGRESS</Text>
+          <Text className="text-[9px] font-bold text-white/75">
+            {isJoined ? "JOINED" : "IN PROGRESS"}
+          </Text>
         </Badge>
       </View>
       <Text className="mt-3 text-[26px] font-extrabold leading-8 text-white">
@@ -1949,10 +1958,9 @@ export function ActiveProgressScreen({
 
       <View className="mt-5">
         <PrimaryCta
-          label={progress >= challenge.targetCount ? "Quest complete" : "Log self-reported check-in"}
+          label={isJoined ? "Start quest" : "Log self-reported check-in"}
           tone="coral"
-          onPress={onLog}
-          disabled={progress >= challenge.targetCount}
+          onPress={isJoined ? onStart : onLog}
         />
         {error ? (
           <Text className="mt-2 text-center text-xs font-semibold text-nova-danger">

@@ -3,6 +3,7 @@ import { RouteLayout } from "@/components/nova/RouteLayout";
 import { CompletedScreen } from "@/components/nova/Screens";
 import { CHALLENGES } from "@/lib/challenges";
 import { calculateCarbonEstimate } from "@/lib/carbonCalculator";
+import { getDisplayProgress } from "@/lib/participation";
 import { useAppStore } from "@/store/useAppStore";
 
 export default function CompletedRoute() {
@@ -20,7 +21,7 @@ export default function CompletedRoute() {
     <RouteLayout screen="completed" dark showTabs>
       <CompletedScreen
         challenge={challenge}
-        progress={progress?.progressCount ?? 0}
+        progress={getDisplayProgress(progress?.progressCount ?? 0, challenge.targetCount)}
         pointsAwarded={progress?.pointsAwarded ?? 0}
         estimate={estimate}
         onNext={() => router.replace("/library")}
