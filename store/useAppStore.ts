@@ -5,10 +5,12 @@ import {
   recordChallengeActivity,
   saveActivityAssessment,
   saveAssessment,
+  saveLifestyleQuestionnaire as persistLifestyleQuestionnaire,
   saveUserProfile as persistUserProfile,
   setActiveChallenge,
   type CheckInResult,
 } from "@/lib/database";
+import type { LifestyleQuestionnaire } from "@/lib/lifestyleQuestionnaire";
 import { CHALLENGES } from "@/lib/challenges";
 import type { ActivityInputs } from "@/lib/carbonCalculator";
 import type {
@@ -42,6 +44,7 @@ type AppStore = PersistedAppData & {
   setStorageError: (message: string | null) => void;
   chooseAnswer: (answer: string) => Promise<void>;
   nextAssessmentStep: () => Promise<boolean>;
+  saveLifestyleQuestionnaire: (questionnaire: LifestyleQuestionnaire) => Promise<void>;
   saveActivityInputs: (inputs: ActivityInputs) => Promise<void>;
   saveUserProfile: (profile: UserProfile) => Promise<void>;
   selectChallenge: (id: string) => void;
@@ -64,6 +67,7 @@ const initialState: PersistedAppData = {
   },
   assessmentStep: 0,
   answers: {},
+  lifestyleQuestionnaire: null,
   hasCompletedOnboarding: false,
   activityInputs: null,
   activeChallengeId: null,
@@ -120,6 +124,10 @@ export const useAppStore = create<AppStore>()((set, get) => ({
     );
     set({ assessmentStep, hasCompletedOnboarding });
     return isLastStep;
+  },
+  saveLifestyleQuestionnaire: async (lifestyleQuestionnaire) => {
+    await persistLifestyleQuestionnaire(lifestyleQuestionnaire, true);
+    set({ lifestyleQuestionnaire, hasCompletedOnboarding: true });
   },
   saveActivityInputs: async (activityInputs) => {
     await saveActivityAssessment(activityInputs);

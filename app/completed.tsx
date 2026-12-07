@@ -15,6 +15,7 @@ export default function CompletedRoute() {
   const challengeProgress = useAppStore((state) => state.challengeProgress);
   const activityInputs = useAppStore((state) => state.activityInputs);
   const answers = useAppStore((state) => state.answers);
+  const lifestyleQuestionnaire = useAppStore((state) => state.lifestyleQuestionnaire);
   const completedChallengeIds = useMemo(
     () => getCompletedChallengeIds(challengeProgress),
     [challengeProgress],
@@ -32,8 +33,9 @@ export default function CompletedRoute() {
         activeChallengeId: null,
         completedChallengeIds,
         activityInputs,
+        lifestyleQuestionnaire,
       })[0] ?? null,
-    [answers, completedChallengeIds, activityInputs],
+    [answers, completedChallengeIds, activityInputs, lifestyleQuestionnaire],
   );
   const [nextRecommendation, setNextRecommendation] = useState(initialNext);
 
@@ -45,6 +47,7 @@ export default function CompletedRoute() {
       activeChallengeId: null,
       completedChallengeIds,
       activityInputs,
+      lifestyleQuestionnaire,
     })
       .then((results) => {
         if (!cancelled) {
@@ -57,7 +60,7 @@ export default function CompletedRoute() {
     return () => {
       cancelled = true;
     };
-  }, [initialNext, answers, completedChallengeIds, activityInputs]);
+  }, [initialNext, answers, completedChallengeIds, activityInputs, lifestyleQuestionnaire]);
 
   return (
     <RouteLayout screen="completed" dark showTabs>

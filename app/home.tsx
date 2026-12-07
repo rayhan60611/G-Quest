@@ -13,6 +13,7 @@ export default function HomeRoute() {
   const activeChallengeId = useAppStore((state) => state.activeChallengeId);
   const challengeProgress = useAppStore((state) => state.challengeProgress);
   const answers = useAppStore((state) => state.answers);
+  const lifestyleQuestionnaire = useAppStore((state) => state.lifestyleQuestionnaire);
   const activityInputs = useAppStore((state) => state.activityInputs);
   const greenPoints = useAppStore((state) => state.greenPoints);
   const anonymousProfile = useAppStore((state) => state.anonymousProfile);
@@ -37,8 +38,9 @@ export default function HomeRoute() {
         activeChallengeId: activeChallenge?.id ?? null,
         completedChallengeIds,
         activityInputs,
+        lifestyleQuestionnaire,
       }),
-    [answers, activeChallenge?.id, completedChallengeIds, activityInputs],
+    [answers, activeChallenge?.id, completedChallengeIds, activityInputs, lifestyleQuestionnaire],
   );
   const [recommendations, setRecommendations] = useState(initialRecommendations);
 
@@ -50,6 +52,7 @@ export default function HomeRoute() {
       activeChallengeId: activeChallenge?.id ?? null,
       completedChallengeIds,
       activityInputs,
+      lifestyleQuestionnaire,
     })
       .then((results) => {
         if (!cancelled) {
@@ -68,6 +71,7 @@ export default function HomeRoute() {
     activeChallenge?.id,
     completedChallengeIds,
     activityInputs,
+    lifestyleQuestionnaire,
   ]);
 
   const featuredChallenge = activeChallenge ?? recommendations[0]?.challenge ?? CHALLENGES[0];

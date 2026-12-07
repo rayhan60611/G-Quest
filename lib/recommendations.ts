@@ -3,6 +3,7 @@ import {
   type ActivityInputs,
 } from "./carbonCalculator";
 import { CHALLENGES, type Challenge } from "./challenges";
+import type { LifestyleQuestionnaire } from "./lifestyleQuestionnaire";
 import {
   getRecommendedChallenges,
   getRuleBasedRecommendations,
@@ -25,6 +26,7 @@ type RecommendationOptions = {
   activeChallengeId: string | null;
   completedChallengeIds: string[];
   activityInputs?: ActivityInputs | null;
+  lifestyleQuestionnaire?: LifestyleQuestionnaire | null;
 };
 
 export function toRecommenderCatalog(
@@ -49,6 +51,7 @@ export function toRecommenderCatalog(
 export function buildAssessmentProfileFromAppState(
   answers: Record<number, string>,
   activityInputs?: ActivityInputs | null,
+  lifestyleQuestionnaire?: LifestyleQuestionnaire | null,
 ): UserAssessmentProfile {
   const travel = (answers[0] ?? "").toLowerCase();
   const meals = (answers[1] ?? "").toLowerCase();
@@ -129,6 +132,7 @@ export function buildAssessmentProfileFromAppState(
     feasibleTimePerDayMins,
     estimatedWeeklyCo2eKg,
     topFootprintCategory,
+    questionnaire: lifestyleQuestionnaire ?? null,
   };
 }
 
@@ -168,8 +172,13 @@ export function getChallengeRecommendations({
   activeChallengeId,
   completedChallengeIds,
   activityInputs,
+  lifestyleQuestionnaire,
 }: RecommendationOptions): ChallengeRecommendation[] {
-  const profile = buildAssessmentProfileFromAppState(answers, activityInputs);
+  const profile = buildAssessmentProfileFromAppState(
+    answers,
+    activityInputs,
+    lifestyleQuestionnaire,
+  );
   const outputs = getRuleBasedRecommendations({
     profile,
     catalog: toRecommenderCatalog(),
@@ -187,8 +196,13 @@ export async function getRecommendedChallengesForApp({
   activeChallengeId,
   completedChallengeIds,
   activityInputs,
+  lifestyleQuestionnaire,
 }: RecommendationOptions): Promise<ChallengeRecommendation[]> {
-  const profile = buildAssessmentProfileFromAppState(answers, activityInputs);
+  const profile = buildAssessmentProfileFromAppState(
+    answers,
+    activityInputs,
+    lifestyleQuestionnaire,
+  );
   const outputs = await getRecommendedChallenges({
     profile,
     catalog: toRecommenderCatalog(),

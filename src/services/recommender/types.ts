@@ -1,3 +1,5 @@
+import type { LifestyleQuestionnaire } from "@/lib/lifestyleQuestionnaire";
+
 export type FootprintCategory = "transport" | "energy" | "diet" | "waste";
 
 export type CommuteMode =
@@ -37,6 +39,7 @@ export type UserAssessmentProfile = {
   feasibleTimePerDayMins?: number | null;
   estimatedWeeklyCo2eKg?: Partial<WeeklyCo2eBreakdown> | null;
   topFootprintCategory?: FootprintCategory | null;
+  questionnaire?: LifestyleQuestionnaire | null;
 };
 
 export type RecommenderChallengeItem = {

@@ -14,11 +14,12 @@ import type {
   ChallengeProgress,
   PersistedAppData,
 } from "@/lib/domain";
+import type { LifestyleQuestionnaire } from "@/lib/lifestyleQuestionnaire";
 
 const DATABASE_NAME = "greenquest.db";
 const LEGACY_STORAGE_KEY = "greenquest-nova-storage";
 const LEGACY_MIGRATION_KEY = "legacy_async_storage_migrated";
-const SCHEMA_VERSION = 3;
+const SCHEMA_VERSION = 4;
 
 type ProfileRow = {
   anonymous_name: string | null;
@@ -28,6 +29,7 @@ type ProfileRow = {
   user_sex: string | null;
   user_photo_data_uri: string | null;
   answers_json: string;
+  lifestyle_questionnaire_json: string | null;
   assessment_step: number;
   onboarding_complete: number;
   active_challenge_id: string | null;
@@ -259,6 +261,15 @@ async function createDatabase(): Promise<SQLite.SQLiteDatabase> {
     });
   }
 
+  if (version.user_version < 4) {
+    await db.withTransactionAsync(async () => {
+      await db.execAsync(`
+        ALTER TABLE app_profile ADD COLUMN lifestyle_questionnaire_json TEXT;
+        PRAGMA user_version = 4;
+      `);
+    });
+  }
+
   await migrateLegacyAsyncStorage(db);
   await ensureAnonymousProfile(db);
   return db;
@@ -310,7 +321,7 @@ function mapProgress(row: ProgressRow): ChallengeProgress {
 }
 
 function mapActivity(row: ActivityRow): ChallengeActivity {
-  if (!["Mobility", "Food", "Energy"].includes(row.category)) {
+  if (!["Mobility", "Food", "Energy", "Waste"].includes(row.category)) {
     throw new Error(`Unknown challenge category in local activity history: ${row.category}`);
   }
 
@@ -333,8 +344,8 @@ export async function loadPersistedAppData(): Promise<PersistedAppData> {
   const db = await getDatabase();
   const profile = await db.getFirstAsync<ProfileRow>(
     `SELECT anonymous_name, animal_avatar_id, user_name, user_age, user_sex,
-            user_photo_data_uri, answers_json, assessment_step, onboarding_complete,
-            active_challenge_id, green_points
+            user_photo_data_uri, answers_json, lifestyle_questionnaire_json,
+            assessment_step, onboarding_complete, active_challenge_id, green_points
      FROM app_profile WHERE id = 1`,
   );
   if (!profile) {
@@ -380,6 +391,9 @@ export async function loadPersistedAppData(): Promise<PersistedAppData> {
     },
     assessmentStep: profile.assessment_step,
     answers: parseAnswers(JSON.parse(profile.answers_json) as unknown),
+    lifestyleQuestionnaire: profile.lifestyle_questionnaire_json
+      ? (JSON.parse(profile.lifestyle_questionnaire_json) as LifestyleQuestionnaire)
+      : null,
     hasCompletedOnboarding: profile.onboarding_complete === 1,
     activityInputs: assessment
       ? {
@@ -421,6 +435,20 @@ export async function saveAssessment(
      WHERE id = 1`,
     JSON.stringify(answers),
     assessmentStep,
+    hasCompletedOnboarding ? 1 : 0,
+  );
+}
+
+export async function saveLifestyleQuestionnaire(
+  questionnaire: LifestyleQuestionnaire,
+  hasCompletedOnboarding: boolean,
+): Promise<void> {
+  const db = await getDatabase();
+  await db.runAsync(
+    `UPDATE app_profile
+     SET lifestyle_questionnaire_json = ?, onboarding_complete = ?
+     WHERE id = 1`,
+    JSON.stringify(questionnaire),
     hasCompletedOnboarding ? 1 : 0,
   );
 }

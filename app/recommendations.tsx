@@ -11,6 +11,7 @@ import { getCompletedChallengeIds, useAppStore } from "@/store/useAppStore";
 export default function RecommendationsRoute() {
   const selectChallenge = useAppStore((state) => state.selectChallenge);
   const answers = useAppStore((state) => state.answers);
+  const lifestyleQuestionnaire = useAppStore((state) => state.lifestyleQuestionnaire);
   const activityInputs = useAppStore((state) => state.activityInputs);
   const activeChallengeId = useAppStore((state) => state.activeChallengeId);
   const challengeProgress = useAppStore((state) => state.challengeProgress);
@@ -25,8 +26,9 @@ export default function RecommendationsRoute() {
         activeChallengeId,
         completedChallengeIds,
         activityInputs,
+        lifestyleQuestionnaire,
       }),
-    [answers, activeChallengeId, completedChallengeIds, activityInputs],
+    [answers, activeChallengeId, completedChallengeIds, activityInputs, lifestyleQuestionnaire],
   );
   const [recommendations, setRecommendations] = useState(initialRecommendations);
 
@@ -38,6 +40,7 @@ export default function RecommendationsRoute() {
       activeChallengeId,
       completedChallengeIds,
       activityInputs,
+      lifestyleQuestionnaire,
     })
       .then((results) => {
         if (!cancelled) {
@@ -56,6 +59,7 @@ export default function RecommendationsRoute() {
     activeChallengeId,
     completedChallengeIds,
     activityInputs,
+    lifestyleQuestionnaire,
   ]);
 
   function openDetails(id: string) {
