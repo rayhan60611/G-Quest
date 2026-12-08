@@ -15,6 +15,7 @@ import type {
   PersistedAppData,
 } from "@/lib/domain";
 import type { LifestyleQuestionnaire } from "@/lib/lifestyleQuestionnaire";
+import type { PointsTransaction } from "@/lib/points";
 import {
   acquireDatabaseOwnership,
   releaseDatabaseOwnership,
@@ -84,6 +85,14 @@ type ActivityRow = {
   points_awarded: number;
 };
 
+type TransactionRow = {
+  transaction_id: string;
+  participation_id: string;
+  points: number;
+  reason: string;
+  awarded_at: string;
+};
+
 type LegacyEnvelope = {
   state?: unknown;
 };
@@ -99,6 +108,12 @@ export type CheckInResult = {
   progress: ChallengeProgress;
   activity: ChallengeActivity | null;
   greenPoints: number;
+  /**
+   * The award this check-in recorded: set only by the check-in that completes
+   * a participation with a reward. Null for every other check-in, including
+   * retries and check-ins that lose a race to another one.
+   */
+  transaction: PointsTransaction | null;
 };
 
 let databasePromise: Promise<SQLite.SQLiteDatabase> | undefined;
@@ -512,6 +527,16 @@ function mapActivity(row: ActivityRow): ChallengeActivity {
   };
 }
 
+function mapTransaction(row: TransactionRow): PointsTransaction {
+  return {
+    transactionId: row.transaction_id,
+    participationId: row.participation_id,
+    points: row.points,
+    reason: row.reason,
+    awardedAt: row.awarded_at,
+  };
+}
+
 export async function initializeDatabase(): Promise<void> {
   await getDatabase();
 }
@@ -549,6 +574,12 @@ export async function loadPersistedAppData(): Promise<PersistedAppData> {
     `SELECT id, challenge_id, participation_id, label, category, day_label,
             created_at, points_awarded
      FROM activity_log ORDER BY created_at DESC`,
+  );
+  // Includes rows written by the participation migration ("Migrated completion").
+  // rowid breaks ties between awards recorded in the same millisecond.
+  const transactionRows = await db.getAllAsync<TransactionRow>(
+    `SELECT transaction_id, participation_id, points, reason, awarded_at
+     FROM green_points_transaction ORDER BY awarded_at DESC, rowid DESC`,
   );
 
   return {
@@ -590,6 +621,7 @@ export async function loadPersistedAppData(): Promise<PersistedAppData> {
     ),
     activities: activityRows.map(mapActivity),
     greenPoints: profile.green_points,
+    pointsTransactions: transactionRows.map(mapTransaction),
     completedCount: completed?.total ?? 0,
   };
 }
@@ -777,6 +809,7 @@ export async function recordChallengeActivity(
         progress: current,
         activity: null,
         greenPoints: await getGreenPoints(db),
+        transaction: null,
       };
       return;
     }
@@ -804,6 +837,7 @@ export async function recordChallengeActivity(
         progress: latest ? mapParticipation(latest) : current,
         activity: null,
         greenPoints: await getGreenPoints(db),
+        transaction: null,
       };
       return;
     }
@@ -833,16 +867,24 @@ export async function recordChallengeActivity(
       activity.pointsAwarded,
     );
 
+    let transaction: PointsTransaction | null = null;
     if (outcome.pointsToAward > 0) {
+      transaction = {
+        transactionId: createId(),
+        participationId: row.participation_id,
+        points: outcome.pointsToAward,
+        reason: `Completed ${challenge.title} (self-reported)`,
+        awardedAt: nowIso,
+      };
       await db.runAsync(
         `INSERT INTO green_points_transaction
            (transaction_id, participation_id, points, reason, awarded_at)
          VALUES (?, ?, ?, ?, ?)`,
-        createId(),
-        row.participation_id,
-        outcome.pointsToAward,
-        `Completed ${challenge.title} (self-reported)`,
-        nowIso,
+        transaction.transactionId,
+        transaction.participationId,
+        transaction.points,
+        transaction.reason,
+        transaction.awardedAt,
       );
       await db.runAsync(
         "UPDATE app_profile SET green_points = green_points + ? WHERE id = 1",
@@ -861,6 +903,7 @@ export async function recordChallengeActivity(
       },
       activity,
       greenPoints: await getGreenPoints(db),
+      transaction,
     };
   });
 

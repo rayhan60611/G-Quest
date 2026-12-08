@@ -77,6 +77,7 @@ const initialState: PersistedAppData = {
   challengeProgress: {},
   activities: [],
   greenPoints: 0,
+  pointsTransactions: [],
   completedCount: 0,
 };
 
@@ -198,7 +199,17 @@ export const useAppStore = create<AppStore>()((set, get) => ({
       const result = await recordChallengeActivity(challenge);
       // Only the check-in that performs the completion changes the total.
       const justCompleted = result.logged && result.progress.completedAt !== null;
+      const { transaction } = result;
       set((current) => ({
+        // The database returns a transaction only for the award it just wrote;
+        // the id check keeps the history free of duplicates regardless.
+        pointsTransactions:
+          transaction &&
+          !current.pointsTransactions.some(
+            (entry) => entry.transactionId === transaction.transactionId,
+          )
+            ? [transaction, ...current.pointsTransactions]
+            : current.pointsTransactions,
         challengeProgress: {
           ...current.challengeProgress,
           [challenge.id]: result.progress,

@@ -21,6 +21,7 @@ export default function HomeRoute() {
   const lifestyleQuestionnaire = useAppStore((state) => state.lifestyleQuestionnaire);
   const activityInputs = useAppStore((state) => state.activityInputs);
   const greenPoints = useAppStore((state) => state.greenPoints);
+  const pointsTransactions = useAppStore((state) => state.pointsTransactions);
   const completedCount = useAppStore((state) => state.completedCount);
   const anonymousProfile = useAppStore((state) => state.anonymousProfile);
   const userProfile = useAppStore((state) => state.userProfile);
@@ -101,6 +102,7 @@ export default function HomeRoute() {
         progress={progress}
         completedCount={completedCount}
         greenPoints={greenPoints}
+        pointsTransactions={pointsTransactions}
         anonymousProfile={anonymousProfile}
         userProfile={userProfile}
         recommendations={recommendations}

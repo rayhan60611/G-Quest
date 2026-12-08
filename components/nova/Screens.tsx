@@ -48,6 +48,11 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
 import { AnimalAvatar } from "@/components/nova/AnimalAvatar";
+import {
+  GreenPointsBalance,
+  PendingReward,
+  PointsHistoryList,
+} from "@/components/nova/PointsWidgets";
 import { cn } from "@/lib/utils";
 import {
   CHALLENGES,
@@ -67,6 +72,7 @@ import {
 } from "@/lib/carbonCalculator";
 import type { ChallengeRecommendation } from "@/lib/recommendations";
 import type { ChallengeActivity, ParticipationStatus } from "@/lib/domain";
+import type { PointsTransaction } from "@/lib/points";
 import { getDisplayProgress, getProgressPercent } from "@/lib/participation";
 import type { AnonymousProfile } from "@/lib/anonymousProfile";
 import type { UserProfile, UserSex } from "@/lib/userProfile";
@@ -1107,6 +1113,7 @@ export function HomeScreen({
   progress,
   completedCount,
   greenPoints,
+  pointsTransactions,
   anonymousProfile,
   userProfile,
   recommendations,
@@ -1120,6 +1127,8 @@ export function HomeScreen({
   progress: number;
   completedCount: number;
   greenPoints: number;
+  /** Recorded GreenPoints awards; the latest three are shown. */
+  pointsTransactions: readonly PointsTransaction[];
   anonymousProfile: AnonymousProfile;
   userProfile: UserProfile;
   recommendations: ChallengeRecommendation[];
@@ -1264,6 +1273,10 @@ export function HomeScreen({
             );
           })}
         </View>
+      </View>
+
+      <View className="mt-6">
+        <PointsHistoryList transactions={pointsTransactions} limit={3} />
       </View>
 
       <View className="mt-6">
@@ -1909,6 +1922,10 @@ export function ActiveProgressScreen({
         </View>
       </View>
 
+      <View className="mt-3">
+        <PendingReward challenge={challenge} progressCount={rawProgress} dark />
+      </View>
+
       <View className="mt-5 flex-row items-center justify-between">
         <Eyebrow dark>YOUR ACTIVITY LOG</Eyebrow>
         {activities.length > 0 ? (
@@ -1977,6 +1994,7 @@ export function CompletedScreen({
   challenge,
   progress,
   pointsAwarded,
+  greenPoints,
   estimate,
   nextRecommendation,
   onNext,
@@ -1984,6 +2002,8 @@ export function CompletedScreen({
   challenge: Challenge;
   progress: number;
   pointsAwarded: number;
+  /** The stored GreenPoints total, including this quest's reward. */
+  greenPoints: number;
   estimate: CarbonEstimate | null;
   nextRecommendation?: ChallengeRecommendation | null;
   onNext: () => void;
@@ -2054,6 +2074,10 @@ export function CompletedScreen({
           </Text>
         </View>
         <Star size={18} color={COLORS.gold} fill={COLORS.gold} />
+      </View>
+
+      <View className="mt-4 w-full">
+        <GreenPointsBalance points={greenPoints} dark />
       </View>
 
       {nextRecommendation ? (

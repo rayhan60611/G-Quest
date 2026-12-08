@@ -2,6 +2,7 @@ import type { ActivityInputs } from "@/lib/carbonCalculator";
 import type { ChallengeCategory } from "@/lib/challenges";
 import type { AnonymousProfile } from "@/lib/anonymousProfile";
 import type { LifestyleQuestionnaire } from "@/lib/lifestyleQuestionnaire";
+import type { PointsTransaction } from "@/lib/points";
 import type { UserProfile } from "@/lib/userProfile";
 
 /** Stored participation states. "Available" is derived and never stored. */
@@ -46,6 +47,11 @@ export type PersistedAppData = {
   challengeProgress: Record<string, ChallengeProgress>;
   activities: ChallengeActivity[];
   greenPoints: number;
+  /**
+   * Every recorded GreenPoints award (green_points_transaction), newest first,
+   * including awards copied from legacy challenge progress during migration.
+   */
+  pointsTransactions: PointsTransaction[];
   /** Total completed participations, including repeats on different days. */
   completedCount: number;
 };

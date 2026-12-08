@@ -14,6 +14,7 @@ import { getCompletedChallengeIds, useAppStore } from "@/store/useAppStore";
 export default function CompletedRoute() {
   const activeChallengeId = useAppStore((state) => state.activeChallengeId);
   const challengeProgress = useAppStore((state) => state.challengeProgress);
+  const greenPoints = useAppStore((state) => state.greenPoints);
   const activityInputs = useAppStore((state) => state.activityInputs);
   const answers = useAppStore((state) => state.answers);
   const lifestyleQuestionnaire = useAppStore((state) => state.lifestyleQuestionnaire);
@@ -70,6 +71,7 @@ export default function CompletedRoute() {
         challenge={challenge}
         progress={getDisplayProgress(progress?.progressCount ?? 0, challenge.targetCount)}
         pointsAwarded={progress?.pointsAwarded ?? 0}
+        greenPoints={greenPoints}
         estimate={estimate}
         nextRecommendation={nextRecommendation}
         onNext={() => router.replace("/recommendations")}
