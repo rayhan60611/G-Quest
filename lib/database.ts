@@ -209,7 +209,10 @@ async function migrateLegacyAsyncStorage(db: SQLite.SQLiteDatabase): Promise<voi
  * NULL participation_id, and app_profile.green_points is not modified.
  * challenge_progress is left in place, unused.
  */
-async function migrateToParticipations(db: SQLite.SQLiteDatabase): Promise<void> {
+async function migrateToParticipations(
+  db: SQLite.SQLiteDatabase,
+  targetVersion = 4,
+): Promise<void> {
   await db.withTransactionAsync(async () => {
     await db.execAsync(`
       CREATE TABLE IF NOT EXISTS participation (
@@ -275,7 +278,7 @@ async function migrateToParticipations(db: SQLite.SQLiteDatabase): Promise<void>
       }
     }
 
-    await db.execAsync("PRAGMA user_version = 4;");
+    await db.execAsync(`PRAGMA user_version = ${targetVersion};`);
   });
 }
 
@@ -397,6 +400,16 @@ async function prepareDatabase(db: SQLite.SQLiteDatabase): Promise<SQLite.SQLite
       }
       await db.execAsync("PRAGMA user_version = 5;");
     });
+  }
+
+  // Repair: a database from 986cd62 reached v4 through the questionnaire
+  // migration and so skipped the participation migration. The version number
+  // cannot detect it (it may already be stamped 5), so check the table itself.
+  const participationTable = await db.getFirstAsync<{ name: string }>(
+    "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'participation'",
+  );
+  if (!participationTable) {
+    await migrateToParticipations(db, SCHEMA_VERSION);
   }
 
   await migrateLegacyAsyncStorage(db);
