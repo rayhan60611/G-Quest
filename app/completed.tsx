@@ -4,6 +4,7 @@ import { RouteLayout } from "@/components/nova/RouteLayout";
 import { CompletedScreen } from "@/components/nova/Screens";
 import { CHALLENGES } from "@/lib/challenges";
 import { calculateCarbonEstimate } from "@/lib/carbonCalculator";
+import { getDisplayProgress, getLocalDateKey } from "@/lib/participation";
 import {
   getChallengeRecommendations,
   getRecommendedChallengesForApp,
@@ -16,9 +17,10 @@ export default function CompletedRoute() {
   const activityInputs = useAppStore((state) => state.activityInputs);
   const answers = useAppStore((state) => state.answers);
   const lifestyleQuestionnaire = useAppStore((state) => state.lifestyleQuestionnaire);
+  const todayKey = getLocalDateKey();
   const completedChallengeIds = useMemo(
-    () => getCompletedChallengeIds(challengeProgress),
-    [challengeProgress],
+    () => getCompletedChallengeIds(challengeProgress, todayKey),
+    [challengeProgress, todayKey],
   );
   const challenge =
     CHALLENGES.find((item) => item.id === activeChallengeId) ?? CHALLENGES[0];
@@ -66,7 +68,7 @@ export default function CompletedRoute() {
     <RouteLayout screen="completed" dark showTabs>
       <CompletedScreen
         challenge={challenge}
-        progress={progress?.progressCount ?? 0}
+        progress={getDisplayProgress(progress?.progressCount ?? 0, challenge.targetCount)}
         pointsAwarded={progress?.pointsAwarded ?? 0}
         estimate={estimate}
         nextRecommendation={nextRecommendation}

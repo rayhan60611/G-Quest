@@ -7,6 +7,7 @@ import { ActivityIndicator, Pressable, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { PortalHost } from "@rn-primitives/portal";
 import { Text } from "@/components/ui/text";
+import { DATABASE_IN_USE_MESSAGE, DatabaseInUseError } from "@/lib/databaseOwnership";
 import { BRAND_NAVY, NAV_THEME } from "@/lib/theme";
 import { isUserProfileComplete } from "@/lib/userProfile";
 import { useAppStore } from "@/store/useAppStore";
@@ -30,6 +31,10 @@ function AppStack() {
     }
 
     hydrate().catch((error: unknown) => {
+      if (error instanceof DatabaseInUseError) {
+        setStorageError(DATABASE_IN_USE_MESSAGE);
+        return;
+      }
       console.error("Could not initialize GreenQuest local storage.", error);
       setStorageError("Your saved data could not be opened. Retry to try again.");
     });

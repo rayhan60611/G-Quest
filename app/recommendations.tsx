@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { router } from "expo-router";
 import { RouteLayout } from "@/components/nova/RouteLayout";
 import { RecommendationsScreen } from "@/components/nova/Screens";
+import { getLocalDateKey } from "@/lib/participation";
 import {
   getChallengeRecommendations,
   getRecommendedChallengesForApp,
@@ -15,9 +16,10 @@ export default function RecommendationsRoute() {
   const activityInputs = useAppStore((state) => state.activityInputs);
   const activeChallengeId = useAppStore((state) => state.activeChallengeId);
   const challengeProgress = useAppStore((state) => state.challengeProgress);
+  const todayKey = getLocalDateKey();
   const completedChallengeIds = useMemo(
-    () => getCompletedChallengeIds(challengeProgress),
-    [challengeProgress],
+    () => getCompletedChallengeIds(challengeProgress, todayKey),
+    [challengeProgress, todayKey],
   );
   const initialRecommendations = useMemo(
     () =>
