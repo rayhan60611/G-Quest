@@ -6,6 +6,7 @@ import {
   EmptyActiveQuestScreen,
 } from "@/components/nova/Screens";
 import { CHALLENGES } from "@/lib/challenges";
+import { getLocalDateKey, resolveTodayStatus } from "@/lib/participation";
 import { useAppStore } from "@/store/useAppStore";
 
 export default function ActiveProgressRoute() {
@@ -13,6 +14,7 @@ export default function ActiveProgressRoute() {
   const activeChallengeId = useAppStore((state) => state.activeChallengeId);
   const challengeProgress = useAppStore((state) => state.challengeProgress);
   const activities = useAppStore((state) => state.activities);
+  const startChallenge = useAppStore((state) => state.startChallenge);
   const logActivity = useAppStore((state) => state.logActivity);
   const challenge = activeChallengeId
     ? CHALLENGES.find((item) => item.id === activeChallengeId) ?? null
@@ -20,12 +22,26 @@ export default function ActiveProgressRoute() {
   const progressRecord = challenge
     ? challengeProgress[challenge.id] ?? null
     : null;
-  const isComplete = progressRecord?.completedAt !== null &&
-    progressRecord?.completedAt !== undefined;
+  const status = resolveTodayStatus(progressRecord, getLocalDateKey());
   const progress = progressRecord?.progressCount ?? 0;
-  const challengeActivities = challenge
-    ? activities.filter((activity) => activity.challengeId === challenge.id)
+  const challengeActivities = progressRecord
+    ? activities.filter(
+        (activity) => activity.participationId === progressRecord.participationId,
+      )
     : [];
+
+  async function start() {
+    if (!challenge) {
+      return;
+    }
+    setError(null);
+    try {
+      await startChallenge(challenge.id);
+    } catch (startError) {
+      console.error("Could not start the challenge.", startError);
+      setError("This quest could not be started. Please try again.");
+    }
+  }
 
   async function logAndContinue() {
     setError(null);
@@ -40,7 +56,7 @@ export default function ActiveProgressRoute() {
     }
   }
 
-  if (!challenge || isComplete) {
+  if (!challenge || (status !== "Joined" && status !== "In Progress")) {
     return (
       <RouteLayout screen="active" dark showTabs>
         <EmptyActiveQuestScreen onExplore={() => router.push("/recommendations")} />
@@ -52,9 +68,11 @@ export default function ActiveProgressRoute() {
     <RouteLayout screen="active" dark showTabs>
       <ActiveProgressScreen
         challenge={challenge}
+        status={status}
         progress={progress}
         activities={challengeActivities}
         error={error}
+        onStart={start}
         onLog={logAndContinue}
       />
     </RouteLayout>

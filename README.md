@@ -26,7 +26,7 @@ GreenQuest / NOVA helps people explore small sustainability-related actions, tra
 - **Lifestyle onboarding:** Progressive 5-step questionnaire (`Q1–Q13`) covering transport, household electricity, food, consumer purchases, and challenge preferences with explicit tri-state optionality (`answered` / `unknown` / `skipped`).
 - **Challenge recommendations:** See challenges ranked from questionnaire answers and weekly activity estimates using an explainable rule-based engine (`src/services/recommender/ruleEngine.ts`) with an ML fallback wrapper (`index.ts`), feasibility filtering, and footprint hotspot targeting.
 - **Challenge library:** Browse and filter nine sample challenges across Mobility, Food, Energy, and Waste.
-- **Challenge tracking:** Join a challenge, log check-ins, see progress, and earn GreenPoints when a challenge is completed. Check-ins are self-reported.
+- **Challenge tracking:** Join a challenge, start it, log a self-reported check-in, and earn GreenPoints when the challenge is completed. A completed challenge becomes available again on the next local calendar day, and earlier completions stay in your history.
 - **Carbon insight:** Enter weekly car travel and home electricity use to see an indicative estimate, with category breakdowns.
 - **Local persistence:** Profile, onboarding answers, activity inputs, challenge progress, activity history, and points are stored on the device.
 - **Cross-platform UI:** Expo Router screens for Android, iOS, and web, with safe-area handling, status-bar adaptation, and animated screen transitions.
@@ -69,7 +69,7 @@ The typical first-use flow is **profile → assessment → activity input → in
 1. On startup, the app initializes `greenquest.db`, checks and applies schema migrations, and hydrates the Zustand store from SQLite.
 2. A one-time migration imports legacy onboarding answers from AsyncStorage. New app data is written to SQLite.
 3. Assessment answers and weekly activity inputs are mapped by `lib/recommendations.ts` to `src/services/recommender/`. `getRecommendedChallenges()` attempts an optional ML predictor first and falls back to `getRuleBasedRecommendations()` (feasibility filtering, footprint hotspot targeting, habit matching, and deterministic starter fallback). See [`docs/recommendation-rules.md`](docs/recommendation-rules.md) for rule details.
-4. Joining a challenge creates or resumes its progress record. Each successful check-in is saved to the local activity log. GreenPoints are awarded once when the challenge target is reached.
+4. Joining a challenge creates (or resumes) that day's participation, which moves **Joined → In Progress → Completed**: **Start quest** begins the activity, and each check-in is saved to the local activity log. GreenPoints are awarded once, in the same transaction that completes the participation, and are recorded as a reward transaction. The device's local calendar date decides the day, so the next day the challenge is Available again and a new participation is created; earlier participations are kept.
 5. The carbon calculator in `lib/carbonCalculator.ts` validates weekly input and computes a category estimate using prototype coefficients. See [`docs/carbon-estimation.md`](docs/carbon-estimation.md) for formulas, limits, and caveats.
 
 ### Carbon estimate limitations

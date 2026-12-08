@@ -1,0 +1,174 @@
+import type { ParticipationStatus } from "./domain";
+
+/**
+ * Pure participation rules (GQUEST-32 / GQUEST-48). No storage access, so the
+ * state machine, daily reset and duplicate-reward rules can be unit-tested.
+ *
+ * Flow: Available -> Joined -> In Progress -> Completed.
+ * "Available" is derived (no participation exists for the local date).
+ */
+export type ChallengeStatus = "Available" | ParticipationStatus;
+
+const TRANSITIONS: Record<ChallengeStatus, readonly ChallengeStatus[]> = {
+  Available: ["Joined"],
+  Joined: ["In Progress"],
+  "In Progress": ["Completed"],
+  Completed: [],
+};
+
+export function isParticipationStatus(value: unknown): value is ParticipationStatus {
+  return value === "Joined" || value === "In Progress" || value === "Completed";
+}
+
+export function canTransition(from: ChallengeStatus, to: ChallengeStatus): boolean {
+  return TRANSITIONS[from].includes(to);
+}
+
+/** Local calendar date of the device as YYYY-MM-DD (not UTC). */
+export function getLocalDateKey(date: Date = new Date()): string {
+  const year = String(date.getFullYear()).padStart(4, "0");
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+type TodayCandidate = {
+  participationDate: string;
+  status: ParticipationStatus;
+};
+
+/**
+ * Status of a challenge today. A participation from an earlier local date no
+ * longer counts, so the challenge is Available again.
+ */
+export function resolveTodayStatus(
+  progress: TodayCandidate | null | undefined,
+  todayKey: string,
+): ChallengeStatus {
+  return progress && progress.participationDate === todayKey
+    ? progress.status
+    : "Available";
+}
+
+/** Challenge ids completed on the given local date. */
+export function getCompletedTodayIds(
+  progressByChallenge: Record<string, TodayCandidate & { challengeId: string }>,
+  todayKey: string,
+): string[] {
+  return Object.values(progressByChallenge)
+    .filter(
+      (record) =>
+        record.participationDate === todayKey && record.status === "Completed",
+    )
+    .map((record) => record.challengeId);
+}
+
+export type JoinPlan = "create" | "reuse" | "reject-completed";
+
+/** What joining does, given today's participation status (null when none). */
+export function planJoin(todayStatus: ParticipationStatus | null): JoinPlan {
+  if (todayStatus === null) {
+    return "create";
+  }
+  return todayStatus === "Completed" ? "reject-completed" : "reuse";
+}
+
+export type CheckInOutcome =
+  | {
+      accepted: true;
+      status: ParticipationStatus;
+      progressCount: number;
+      completed: boolean;
+      pointsToAward: number;
+    }
+  | { accepted: false; reason: "not-started" | "already-completed" };
+
+/**
+ * Applies one self-reported check-in. Only an In Progress participation can
+ * accept it. The check-in that reaches the target completes the participation
+ * and is the only one that awards points. A count already at or above the
+ * target (a migrated record) completes without being incremented further.
+ */
+export function applyCheckIn(
+  current: { status: ChallengeStatus; progressCount: number },
+  targetCount: number,
+  rewardPoints: number,
+): CheckInOutcome {
+  if (!Number.isInteger(targetCount) || targetCount < 1) {
+    throw new Error("A challenge target must be a positive whole number.");
+  }
+  if (current.status === "Completed") {
+    return { accepted: false, reason: "already-completed" };
+  }
+  if (current.status !== "In Progress") {
+    return { accepted: false, reason: "not-started" };
+  }
+
+  const progressCount =
+    current.progressCount >= targetCount
+      ? current.progressCount
+      : current.progressCount + 1;
+  const completed = progressCount >= targetCount;
+  return {
+    accepted: true,
+    status: completed ? "Completed" : "In Progress",
+    progressCount,
+    completed,
+    pointsToAward: completed ? Math.max(0, rewardPoints) : 0,
+  };
+}
+
+/** Progress as a percentage, never above 100. */
+export function getProgressPercent(progressCount: number, targetCount: number): number {
+  if (targetCount <= 0) {
+    return 0;
+  }
+  return Math.min(100, Math.max(0, Math.round((progressCount / targetCount) * 100)));
+}
+
+/** Progress count for display, never above the target. */
+export function getDisplayProgress(progressCount: number, targetCount: number): number {
+  return Math.min(Math.max(progressCount, 0), targetCount);
+}
+
+export type LegacyProgress = {
+  progress_count: number;
+  points_awarded: number;
+  started_at: string;
+  completed_at: string | null;
+};
+
+export type MigratedParticipation = {
+  status: ParticipationStatus;
+  participationDate: string;
+  progressCount: number;
+  awardedPoints: number;
+  joinedAt: string;
+  completedAt: string | null;
+};
+
+/**
+ * Maps a pre-participation challenge_progress row. It never completes a record
+ * or changes points: only a row that was already completed becomes Completed,
+ * and the status of an incomplete row does not depend on the challenge target.
+ */
+export function mapLegacyProgress(row: LegacyProgress): MigratedParticipation {
+  const status: ParticipationStatus = row.completed_at
+    ? "Completed"
+    : row.progress_count > 0
+      ? "In Progress"
+      : "Joined";
+  const dateSource = new Date(row.completed_at ?? row.started_at);
+  if (Number.isNaN(dateSource.getTime())) {
+    throw new Error("Saved challenge progress has an invalid date and was not migrated.");
+  }
+
+  return {
+    status,
+    participationDate: getLocalDateKey(dateSource),
+    progressCount: row.progress_count,
+    awardedPoints: row.points_awarded,
+    joinedAt: row.started_at,
+    completedAt: row.completed_at,
+  };
+}
