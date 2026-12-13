@@ -1,0 +1,9 @@
+"activity","total","available","missing","missing_pct","zero","negative","positive"
+"Household grid proxy",10,10,0,0,0,0,10
+"Motorcycle",104,104,0,0,0,0,104
+"Passenger car",3120,2324,796,25.5128,104,0,2220
+"Public transport - bus",20,20,0,0,0,0,20
+"Public transport - ferry",15,15,0,0,0,0,15
+"Public transport - rail",20,20,0,0,0,0,20
+"Road fuel proxy",120,120,0,0,0,0,120
+"Taxi",20,20,0,0,0,0,20

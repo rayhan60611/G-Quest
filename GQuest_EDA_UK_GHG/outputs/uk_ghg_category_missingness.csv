@@ -1,0 +1,34 @@
+"Level 1","total","available","missing","missing_pct","zero","negative","positive"
+"Freighting goods",1352,1156,196,14.497,0,0,1156
+"Managed assets- vehicles",1232,948,284,23.0519,0,0,948
+"Business travel- land",912,672,240,26.3158,0,0,672
+"Passenger vehicles",864,624,240,27.7778,104,0,520
+"Delivery vehicles",736,648,88,11.9565,32,0,616
+"Refrigerant & other",498,359,139,27.9116,1,0,358
+"Fuels",472,468,4,0.8475,0,0,468
+"SECR kWh pass & delivery vehs",438,383,55,12.5571,38,0,345
+"WTT- delivery vehs & freight",338,289,49,14.497,0,0,289
+"UK electricity T&D for EVs",304,272,32,10.5263,0,0,272
+"UK electricity for EVs",304,272,32,10.5263,0,0,272
+"Waste disposal",294,139,155,52.7211,0,0,139
+"WTT- pass vehs & travel- land",228,168,60,26.3158,0,0,168
+"Material use",168,71,97,57.7381,1,0,70
+"WTT- fuels",118,114,4,3.3898,0,0,114
+"Business travel- air",112,112,0,0,0,0,112
+"SECR kWh UK electricity for EVs",76,68,8,10.5263,0,0,68
+"Outside of scopes",58,56,2,3.4483,0,0,56
+"Hotel stay",55,39,16,29.0909,0,0,39
+"WTT- bioenergy",51,49,2,3.9216,2,0,47
+"Bioenergy",51,49,2,3.9216,0,0,49
+"WTT- business travel- air",28,28,0,0,0,0,28
+"Business travel- sea",12,12,0,0,0,0,12
+"Heat and steam",8,8,0,0,0,0,8
+"Transmission and distribution",8,8,0,0,0,0,8
+"Managed assets- electricity",4,4,0,0,0,0,4
+"UK electricity",4,4,0,0,0,0,4
+"WTT- heat and steam",3,3,0,0,0,0,3
+"WTT- business travel- sea",3,3,0,0,0,0,3
+"Homeworking",3,3,0,0,0,0,3
+"WTT- UK electricity",2,2,0,0,0,0,2
+"Water supply",2,2,0,0,0,0,2
+"Water treatment",2,2,0,0,0,0,2

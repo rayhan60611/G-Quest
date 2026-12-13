@@ -1,0 +1,850 @@
+"Level 1","Level 2","Level 3","Level 4","total","available","missing","missing_pct","zero","negative","positive"
+"Freighting goods","Vans","Class I (up to 1.305 tonnes)",,84,36,48,57.1429,0,0,36
+"Freighting goods","Vans","Class II (1.305 to 1.74 tonnes)",,84,36,48,57.1429,0,0,36
+"Freighting goods","Vans","Class III (1.74 to 3.5 tonnes)",,84,48,36,42.8571,0,0,48
+"Freighting goods","Vans","Average (up to 3.5 tonnes)",,84,84,0,0,0,0,84
+"Business travel- land","Cars (by market segment)","Mini",,64,32,32,50,0,0,32
+"Business travel- land","Cars (by market segment)","Supermini",,64,40,24,37.5,0,0,40
+"Business travel- land","Cars (by market segment)","Lower medium",,64,40,24,37.5,0,0,40
+"Business travel- land","Cars (by market segment)","Upper medium",,64,40,24,37.5,0,0,40
+"Business travel- land","Cars (by market segment)","Executive",,64,40,24,37.5,0,0,40
+"Business travel- land","Cars (by market segment)","Luxury",,64,40,24,37.5,0,0,40
+"Business travel- land","Cars (by market segment)","Sports",,64,40,24,37.5,0,0,40
+"Business travel- land","Cars (by market segment)","Dual purpose 4X4",,64,40,24,37.5,0,0,40
+"Business travel- land","Cars (by market segment)","MPV",,64,40,24,37.5,0,0,40
+"Business travel- land","Cars (by size)","Small car",,64,48,16,25,0,0,48
+"Business travel- land","Cars (by size)","Medium car",,64,64,0,0,0,0,64
+"Business travel- land","Cars (by size)","Large car",,64,64,0,0,0,0,64
+"Business travel- land","Cars (by size)","Average car",,64,64,0,0,0,0,64
+"Managed assets- vehicles","Managed cars (by market segment)","Mini",,64,32,32,50,0,0,32
+"Managed assets- vehicles","Managed cars (by market segment)","Supermini",,64,40,24,37.5,0,0,40
+"Managed assets- vehicles","Managed cars (by market segment)","Lower medium",,64,40,24,37.5,0,0,40
+"Managed assets- vehicles","Managed cars (by market segment)","Upper medium",,64,40,24,37.5,0,0,40
+"Managed assets- vehicles","Managed cars (by market segment)","Executive",,64,40,24,37.5,0,0,40
+"Managed assets- vehicles","Managed cars (by market segment)","Luxury",,64,40,24,37.5,0,0,40
+"Managed assets- vehicles","Managed cars (by market segment)","Sports",,64,40,24,37.5,0,0,40
+"Managed assets- vehicles","Managed cars (by market segment)","Dual purpose 4X4",,64,40,24,37.5,0,0,40
+"Managed assets- vehicles","Managed cars (by market segment)","MPV",,64,40,24,37.5,0,0,40
+"Managed assets- vehicles","Managed cars (by size)","Small car",,64,48,16,25,0,0,48
+"Managed assets- vehicles","Managed cars (by size)","Medium car",,64,64,0,0,0,0,64
+"Managed assets- vehicles","Managed cars (by size)","Large car",,64,64,0,0,0,0,64
+"Managed assets- vehicles","Managed cars (by size)","Average car",,64,64,0,0,0,0,64
+"Passenger vehicles","Cars (by market segment)","Mini",,64,32,32,50,8,0,24
+"Passenger vehicles","Cars (by market segment)","Supermini",,64,40,24,37.5,8,0,32
+"Passenger vehicles","Cars (by market segment)","Lower medium",,64,40,24,37.5,8,0,32
+"Passenger vehicles","Cars (by market segment)","Upper medium",,64,40,24,37.5,8,0,32
+"Passenger vehicles","Cars (by market segment)","Executive",,64,40,24,37.5,8,0,32
+"Passenger vehicles","Cars (by market segment)","Luxury",,64,40,24,37.5,8,0,32
+"Passenger vehicles","Cars (by market segment)","Sports",,64,40,24,37.5,8,0,32
+"Passenger vehicles","Cars (by market segment)","Dual purpose 4X4",,64,40,24,37.5,8,0,32
+"Passenger vehicles","Cars (by market segment)","MPV",,64,40,24,37.5,8,0,32
+"Passenger vehicles","Cars (by size)","Small car",,64,48,16,25,8,0,40
+"Passenger vehicles","Cars (by size)","Medium car",,64,64,0,0,8,0,56
+"Passenger vehicles","Cars (by size)","Large car",,64,64,0,0,8,0,56
+"Passenger vehicles","Cars (by size)","Average car",,64,64,0,0,8,0,56
+"Delivery vehicles","Vans","Class I (up to 1.305 tonnes)",,56,24,32,57.1429,8,0,16
+"Delivery vehicles","Vans","Class II (1.305 to 1.74 tonnes)",,56,24,32,57.1429,8,0,16
+"Delivery vehicles","Vans","Class III (1.74 to 3.5 tonnes)",,56,32,24,42.8571,8,0,24
+"Delivery vehicles","Vans","Average (up to 3.5 tonnes)",,56,56,0,0,8,0,48
+"Freighting goods","HGV (non-refrigerated, all diesel)","Rigid (>3.5 - 7.5 tonnes)",,48,44,4,8.3333,0,0,44
+"Freighting goods","HGV (non-refrigerated, all diesel)","Rigid (>7.5 tonnes-17 tonnes)",,48,44,4,8.3333,0,0,44
+"Freighting goods","HGV (non-refrigerated, all diesel)","Rigid (>17 tonnes)",,48,44,4,8.3333,0,0,44
+"Freighting goods","HGV (non-refrigerated, all diesel)","Average non-refrigerated rigids",,48,44,4,8.3333,0,0,44
+"Freighting goods","HGV (non-refrigerated, all diesel)","Articulated (>3.5 - 33t)",,48,44,4,8.3333,0,0,44
+"Freighting goods","HGV (non-refrigerated, all diesel)","Articulated (>33t)",,48,44,4,8.3333,0,0,44
+"Freighting goods","HGV (non-refrigerated, all diesel)","Average non-refrigerated artics",,48,44,4,8.3333,0,0,44
+"Freighting goods","HGV (non-refrigerated, all diesel)","Average non-refrigerated HGVs",,48,44,4,8.3333,0,0,44
+"Freighting goods","HGV (refrigerated, all diesel)","Rigid (>3.5 - 7.5 tonnes)",,48,44,4,8.3333,0,0,44
+"Freighting goods","HGV (refrigerated, all diesel)","Rigid (>7.5 tonnes-17 tonnes)",,48,44,4,8.3333,0,0,44
+"Freighting goods","HGV (refrigerated, all diesel)","Rigid (>17 tonnes)",,48,44,4,8.3333,0,0,44
+"Freighting goods","HGV (refrigerated, all diesel)","Articulated (>3.5 - 33t)",,48,44,4,8.3333,0,0,44
+"Freighting goods","HGV (refrigerated, all diesel)","Articulated (>33t)",,48,44,4,8.3333,0,0,44
+"Freighting goods","HGV (refrigerated, all diesel)","Average refrigerated rigids",,48,44,4,8.3333,0,0,44
+"Freighting goods","HGV (refrigerated, all diesel)","Average refrigerated artics",,48,44,4,8.3333,0,0,44
+"Freighting goods","HGV (refrigerated, all diesel)","Average refrigerated HGVs",,48,44,4,8.3333,0,0,44
+"Delivery vehicles","HGV (non-refrigerated, all diesel)","Rigid (>3.5 - 7.5 tonnes)",,32,32,0,0,0,0,32
+"Delivery vehicles","HGV (non-refrigerated, all diesel)","Rigid (>7.5 tonnes-17 tonnes)",,32,32,0,0,0,0,32
+"Delivery vehicles","HGV (non-refrigerated, all diesel)","Rigid (>17 tonnes)",,32,32,0,0,0,0,32
+"Delivery vehicles","HGV (non-refrigerated, all diesel)","Average non-refrigerated rigids",,32,32,0,0,0,0,32
+"Delivery vehicles","HGV (non-refrigerated, all diesel)","Articulated (>3.5 - 33t)",,32,32,0,0,0,0,32
+"Delivery vehicles","HGV (non-refrigerated, all diesel)","Articulated (>33t)",,32,32,0,0,0,0,32
+"Delivery vehicles","HGV (non-refrigerated, all diesel)","Average non-refrigerated artics",,32,32,0,0,0,0,32
+"Delivery vehicles","HGV (non-refrigerated, all diesel)","Average non-refrigerated HGVs",,32,32,0,0,0,0,32
+"Delivery vehicles","HGV (refrigerated, all diesel)","Rigid (>3.5 - 7.5 tonnes)",,32,32,0,0,0,0,32
+"Delivery vehicles","HGV (refrigerated, all diesel)","Rigid (>7.5 tonnes-17 tonnes)",,32,32,0,0,0,0,32
+"Delivery vehicles","HGV (refrigerated, all diesel)","Rigid (>17 tonnes)",,32,32,0,0,0,0,32
+"Delivery vehicles","HGV (refrigerated, all diesel)","Articulated (>3.5 - 33t)",,32,32,0,0,0,0,32
+"Delivery vehicles","HGV (refrigerated, all diesel)","Articulated (>33t)",,32,32,0,0,0,0,32
+"Delivery vehicles","HGV (refrigerated, all diesel)","Average refrigerated rigids",,32,32,0,0,0,0,32
+"Delivery vehicles","HGV (refrigerated, all diesel)","Average refrigerated artics",,32,32,0,0,0,0,32
+"Delivery vehicles","HGV (refrigerated, all diesel)","Average refrigerated HGVs",,32,32,0,0,0,0,32
+"Managed assets- vehicles","Managed vans","Class I (up to 1.305 tonnes)",,28,12,16,57.1429,0,0,12
+"Managed assets- vehicles","Managed vans","Class II (1.305 to 1.74 tonnes)",,28,12,16,57.1429,0,0,12
+"Managed assets- vehicles","Managed vans","Class III (1.74 to 3.5 tonnes)",,28,16,12,42.8571,0,0,16
+"Managed assets- vehicles","Managed vans","Average (up to 3.5 tonnes)",,28,28,0,0,0,0,28
+"UK electricity T&D for EVs","Vans","Class I (up to 1.305 tonnes)",,24,12,12,50,0,0,12
+"UK electricity T&D for EVs","Vans","Class II (1.305 to 1.74 tonnes)",,24,12,12,50,0,0,12
+"UK electricity T&D for EVs","Vans","Class III (1.74 to 3.5 tonnes)",,24,24,0,0,0,0,24
+"UK electricity T&D for EVs","Vans","Average (up to 3.5 tonnes)",,24,24,0,0,0,0,24
+"UK electricity for EVs","Vans","Class I (up to 1.305 tonnes)",,24,12,12,50,0,0,12
+"UK electricity for EVs","Vans","Class II (1.305 to 1.74 tonnes)",,24,12,12,50,0,0,12
+"UK electricity for EVs","Vans","Class III (1.74 to 3.5 tonnes)",,24,24,0,0,0,0,24
+"UK electricity for EVs","Vans","Average (up to 3.5 tonnes)",,24,24,0,0,0,0,24
+"WTT- delivery vehs & freight","WTT- vans","Class I (up to 1.305 tonnes)",,21,9,12,57.1429,0,0,9
+"WTT- delivery vehs & freight","WTT- vans","Class II (1.305 to 1.74 tonnes)",,21,9,12,57.1429,0,0,9
+"WTT- delivery vehs & freight","WTT- vans","Class III (1.74 to 3.5 tonnes)",,21,12,9,42.8571,0,0,12
+"WTT- delivery vehs & freight","WTT- vans","Average (up to 3.5 tonnes)",,21,21,0,0,0,0,21
+"SECR kWh pass & delivery vehs","Vans","Class I (up to 1.305 tonnes)",,21,9,12,57.1429,3,0,6
+"SECR kWh pass & delivery vehs","Vans","Class II (1.305 to 1.74 tonnes)",,21,9,12,57.1429,3,0,6
+"SECR kWh pass & delivery vehs","Vans","Class III (1.74 to 3.5 tonnes)",,21,12,9,42.8571,3,0,9
+"SECR kWh pass & delivery vehs","Vans","Average (up to 3.5 tonnes)",,21,21,0,0,3,0,18
+"Fuels","Gaseous fuels","Butane",,16,16,0,0,0,0,16
+"Fuels","Gaseous fuels","CNG",,16,16,0,0,0,0,16
+"Fuels","Gaseous fuels","LNG",,16,16,0,0,0,0,16
+"Fuels","Gaseous fuels","LPG",,16,16,0,0,0,0,16
+"Fuels","Gaseous fuels","Natural gas",,16,16,0,0,0,0,16
+"Fuels","Gaseous fuels","Natural gas (100% mineral blend)",,16,16,0,0,0,0,16
+"Fuels","Gaseous fuels","Other petroleum gas",,16,16,0,0,0,0,16
+"Fuels","Gaseous fuels","Propane",,16,16,0,0,0,0,16
+"Fuels","Liquid fuels","Aviation turbine fuel",,16,16,0,0,0,0,16
+"Fuels","Liquid fuels","Burning oil",,16,16,0,0,0,0,16
+"Fuels","Liquid fuels","Diesel (average biofuel blend)",,16,16,0,0,0,0,16
+"Fuels","Liquid fuels","Diesel (100% mineral diesel)",,16,16,0,0,0,0,16
+"Fuels","Liquid fuels","Fuel oil",,16,16,0,0,0,0,16
+"Fuels","Liquid fuels","Gas oil",,16,16,0,0,0,0,16
+"Fuels","Liquid fuels","Lubricants",,16,16,0,0,0,0,16
+"Fuels","Liquid fuels","Naphtha",,16,16,0,0,0,0,16
+"Fuels","Liquid fuels","Petrol (average biofuel blend)",,16,16,0,0,0,0,16
+"Fuels","Liquid fuels","Petrol (100% mineral petrol)",,16,16,0,0,0,0,16
+"Fuels","Liquid fuels","Processed fuel oils - residual oil",,16,16,0,0,0,0,16
+"Fuels","Liquid fuels","Processed fuel oils - distillate oil",,16,16,0,0,0,0,16
+"Fuels","Liquid fuels","Refinery miscellaneous",,16,12,4,25,0,0,12
+"Fuels","Liquid fuels","Waste oils",,16,16,0,0,0,0,16
+"Fuels","Liquid fuels","Marine gas oil",,16,16,0,0,0,0,16
+"Fuels","Liquid fuels","Marine fuel oil",,16,16,0,0,0,0,16
+"Fuels","Liquid fuels","Aviation spirit",,16,16,0,0,0,0,16
+"UK electricity T&D for EVs","Cars (by market segment)","Mini",,16,8,8,50,0,0,8
+"UK electricity T&D for EVs","Cars (by market segment)","Supermini",,16,16,0,0,0,0,16
+"UK electricity T&D for EVs","Cars (by market segment)","Lower medium",,16,16,0,0,0,0,16
+"UK electricity T&D for EVs","Cars (by market segment)","Upper medium",,16,16,0,0,0,0,16
+"UK electricity T&D for EVs","Cars (by market segment)","Executive",,16,16,0,0,0,0,16
+"UK electricity T&D for EVs","Cars (by market segment)","Luxury",,16,16,0,0,0,0,16
+"UK electricity T&D for EVs","Cars (by market segment)","Sports",,16,16,0,0,0,0,16
+"UK electricity T&D for EVs","Cars (by market segment)","Dual purpose 4X4",,16,16,0,0,0,0,16
+"UK electricity T&D for EVs","Cars (by market segment)","MPV",,16,16,0,0,0,0,16
+"UK electricity T&D for EVs","Cars (by size)","Small car",,16,16,0,0,0,0,16
+"UK electricity T&D for EVs","Cars (by size)","Medium car",,16,16,0,0,0,0,16
+"UK electricity T&D for EVs","Cars (by size)","Large car",,16,16,0,0,0,0,16
+"UK electricity T&D for EVs","Cars (by size)","Average car",,16,16,0,0,0,0,16
+"WTT- pass vehs & travel- land","WTT- cars (by market segment)","Mini",,16,8,8,50,0,0,8
+"WTT- pass vehs & travel- land","WTT- cars (by market segment)","Supermini",,16,10,6,37.5,0,0,10
+"WTT- pass vehs & travel- land","WTT- cars (by market segment)","Lower medium",,16,10,6,37.5,0,0,10
+"WTT- pass vehs & travel- land","WTT- cars (by market segment)","Upper medium",,16,10,6,37.5,0,0,10
+"WTT- pass vehs & travel- land","WTT- cars (by market segment)","Executive",,16,10,6,37.5,0,0,10
+"WTT- pass vehs & travel- land","WTT- cars (by market segment)","Luxury",,16,10,6,37.5,0,0,10
+"WTT- pass vehs & travel- land","WTT- cars (by market segment)","Sports",,16,10,6,37.5,0,0,10
+"WTT- pass vehs & travel- land","WTT- cars (by market segment)","Dual purpose 4X4",,16,10,6,37.5,0,0,10
+"WTT- pass vehs & travel- land","WTT- cars (by market segment)","MPV",,16,10,6,37.5,0,0,10
+"WTT- pass vehs & travel- land","WTT- cars (by size)","Small car",,16,12,4,25,0,0,12
+"WTT- pass vehs & travel- land","WTT- cars (by size)","Medium car",,16,16,0,0,0,0,16
+"WTT- pass vehs & travel- land","WTT- cars (by size)","Large car",,16,16,0,0,0,0,16
+"WTT- pass vehs & travel- land","WTT- cars (by size)","Average car",,16,16,0,0,0,0,16
+"Managed assets- vehicles","Managed HGV (non-refrigerated, all diesel)","Rigid (>3.5 - 7.5 tonnes)",,16,16,0,0,0,0,16
+"Managed assets- vehicles","Managed HGV (non-refrigerated, all diesel)","Rigid (>7.5 tonnes-17 tonnes)",,16,16,0,0,0,0,16
+"Managed assets- vehicles","Managed HGV (non-refrigerated, all diesel)","Rigid (>17 tonnes)",,16,16,0,0,0,0,16
+"Managed assets- vehicles","Managed HGV (non-refrigerated, all diesel)","Average non-refrigerated rigids",,16,16,0,0,0,0,16
+"Managed assets- vehicles","Managed HGV (non-refrigerated, all diesel)","Articulated (>3.5 - 33t)",,16,16,0,0,0,0,16
+"Managed assets- vehicles","Managed HGV (non-refrigerated, all diesel)","Articulated (>33t)",,16,16,0,0,0,0,16
+"Managed assets- vehicles","Managed HGV (non-refrigerated, all diesel)","Average non-refrigerated artics",,16,16,0,0,0,0,16
+"Managed assets- vehicles","Managed HGV (non-refrigerated, all diesel)","Average non-refrigerated HGVs",,16,16,0,0,0,0,16
+"Managed assets- vehicles","Managed HGV (refrigerated, all diesel)","Rigid (>3.5 - 7.5 tonnes)",,16,16,0,0,0,0,16
+"Managed assets- vehicles","Managed HGV (refrigerated, all diesel)","Rigid (>7.5 tonnes-17 tonnes)",,16,16,0,0,0,0,16
+"Managed assets- vehicles","Managed HGV (refrigerated, all diesel)","Rigid (>17 tonnes)",,16,16,0,0,0,0,16
+"Managed assets- vehicles","Managed HGV (refrigerated, all diesel)","Articulated (>3.5 - 33t)",,16,16,0,0,0,0,16
+"Managed assets- vehicles","Managed HGV (refrigerated, all diesel)","Articulated (>33t)",,16,16,0,0,0,0,16
+"Managed assets- vehicles","Managed HGV (refrigerated, all diesel)","Average refrigerated rigids",,16,16,0,0,0,0,16
+"Managed assets- vehicles","Managed HGV (refrigerated, all diesel)","Average refrigerated artics",,16,16,0,0,0,0,16
+"Managed assets- vehicles","Managed HGV (refrigerated, all diesel)","Average refrigerated HGVs",,16,16,0,0,0,0,16
+"SECR kWh pass & delivery vehs","Cars (by size)","Small car",,16,12,4,25,2,0,10
+"SECR kWh pass & delivery vehs","Cars (by size)","Medium car",,16,16,0,0,2,0,14
+"SECR kWh pass & delivery vehs","Cars (by size)","Large car",,16,16,0,0,2,0,14
+"SECR kWh pass & delivery vehs","Cars (by size)","Average car",,16,16,0,0,2,0,14
+"UK electricity for EVs","Cars (by market segment)","Mini",,16,8,8,50,0,0,8
+"UK electricity for EVs","Cars (by market segment)","Supermini",,16,16,0,0,0,0,16
+"UK electricity for EVs","Cars (by market segment)","Lower medium",,16,16,0,0,0,0,16
+"UK electricity for EVs","Cars (by market segment)","Upper medium",,16,16,0,0,0,0,16
+"UK electricity for EVs","Cars (by market segment)","Executive",,16,16,0,0,0,0,16
+"UK electricity for EVs","Cars (by market segment)","Luxury",,16,16,0,0,0,0,16
+"UK electricity for EVs","Cars (by market segment)","Sports",,16,16,0,0,0,0,16
+"UK electricity for EVs","Cars (by market segment)","Dual purpose 4X4",,16,16,0,0,0,0,16
+"UK electricity for EVs","Cars (by market segment)","MPV",,16,16,0,0,0,0,16
+"UK electricity for EVs","Cars (by size)","Small car",,16,16,0,0,0,0,16
+"UK electricity for EVs","Cars (by size)","Medium car",,16,16,0,0,0,0,16
+"UK electricity for EVs","Cars (by size)","Large car",,16,16,0,0,0,0,16
+"UK electricity for EVs","Cars (by size)","Average car",,16,16,0,0,0,0,16
+"Fuels","Solid fuels","Coal (industrial)",,12,12,0,0,0,0,12
+"Fuels","Solid fuels","Coal (electricity generation)",,12,12,0,0,0,0,12
+"Fuels","Solid fuels","Coal (domestic)",,12,12,0,0,0,0,12
+"Fuels","Solid fuels","Coking coal",,12,12,0,0,0,0,12
+"Fuels","Solid fuels","Petroleum coke",,12,12,0,0,0,0,12
+"Fuels","Solid fuels","Coal (electricity generation - home produced coal only)",,12,12,0,0,0,0,12
+"WTT- delivery vehs & freight","WTT- HGV (non-refrigerated, all diesel)","Rigid (>3.5 - 7.5 tonnes)",,12,11,1,8.3333,0,0,11
+"WTT- delivery vehs & freight","WTT- HGV (non-refrigerated, all diesel)","Rigid (>7.5 tonnes-17 tonnes)",,12,11,1,8.3333,0,0,11
+"WTT- delivery vehs & freight","WTT- HGV (non-refrigerated, all diesel)","Rigid (>17 tonnes)",,12,11,1,8.3333,0,0,11
+"WTT- delivery vehs & freight","WTT- HGV (non-refrigerated, all diesel)","Average non-refrigerated rigids",,12,11,1,8.3333,0,0,11
+"WTT- delivery vehs & freight","WTT- HGV (non-refrigerated, all diesel)","Articulated (>3.5 - 33t)",,12,11,1,8.3333,0,0,11
+"WTT- delivery vehs & freight","WTT- HGV (non-refrigerated, all diesel)","Articulated (>33t)",,12,11,1,8.3333,0,0,11
+"WTT- delivery vehs & freight","WTT- HGV (non-refrigerated, all diesel)","Average non-refrigerated artics",,12,11,1,8.3333,0,0,11
+"WTT- delivery vehs & freight","WTT- HGV (non-refrigerated, all diesel)","Average non-refrigerated HGVs",,12,11,1,8.3333,0,0,11
+"WTT- delivery vehs & freight","WTT- HGV (refrigerated, all diesel)","Rigid (>3.5 - 7.5 tonnes)",,12,11,1,8.3333,0,0,11
+"WTT- delivery vehs & freight","WTT- HGV (refrigerated, all diesel)","Rigid (>7.5 tonnes-17 tonnes)",,12,11,1,8.3333,0,0,11
+"WTT- delivery vehs & freight","WTT- HGV (refrigerated, all diesel)","Rigid (>17 tonnes)",,12,11,1,8.3333,0,0,11
+"WTT- delivery vehs & freight","WTT- HGV (refrigerated, all diesel)","Articulated (>3.5 - 33t)",,12,11,1,8.3333,0,0,11
+"WTT- delivery vehs & freight","WTT- HGV (refrigerated, all diesel)","Articulated (>33t)",,12,11,1,8.3333,0,0,11
+"WTT- delivery vehs & freight","WTT- HGV (refrigerated, all diesel)","Average refrigerated rigids",,12,11,1,8.3333,0,0,11
+"WTT- delivery vehs & freight","WTT- HGV (refrigerated, all diesel)","Average refrigerated artics",,12,11,1,8.3333,0,0,11
+"WTT- delivery vehs & freight","WTT- HGV (refrigerated, all diesel)","Average refrigerated HGVs",,12,11,1,8.3333,0,0,11
+"SECR kWh pass & delivery vehs","HGV (non-refrigerated, all diesel)","Rigid (>3.5 - 7.5 tonnes)",,12,11,1,8.3333,0,0,11
+"SECR kWh pass & delivery vehs","HGV (non-refrigerated, all diesel)","Rigid (>7.5 tonnes-17 tonnes)",,12,11,1,8.3333,0,0,11
+"SECR kWh pass & delivery vehs","HGV (non-refrigerated, all diesel)","Rigid (>17 tonnes)",,12,11,1,8.3333,0,0,11
+"SECR kWh pass & delivery vehs","HGV (non-refrigerated, all diesel)","Average non-refrigerated rigids",,12,11,1,8.3333,0,0,11
+"SECR kWh pass & delivery vehs","HGV (non-refrigerated, all diesel)","Articulated (>3.5 - 33t)",,12,11,1,8.3333,0,0,11
+"SECR kWh pass & delivery vehs","HGV (non-refrigerated, all diesel)","Articulated (>33t)",,12,11,1,8.3333,0,0,11
+"SECR kWh pass & delivery vehs","HGV (non-refrigerated, all diesel)","Average non-refrigerated artics",,12,11,1,8.3333,0,0,11
+"SECR kWh pass & delivery vehs","HGV (non-refrigerated, all diesel)","Average non-refrigerated HGVs",,12,11,1,8.3333,0,0,11
+"SECR kWh pass & delivery vehs","HGV (refrigerated, all diesel)","Rigid (>3.5 - 7.5 tonnes)",,12,11,1,8.3333,0,0,11
+"SECR kWh pass & delivery vehs","HGV (refrigerated, all diesel)","Rigid (>7.5 tonnes-17 tonnes)",,12,11,1,8.3333,0,0,11
+"SECR kWh pass & delivery vehs","HGV (refrigerated, all diesel)","Rigid (>17 tonnes)",,12,11,1,8.3333,0,0,11
+"SECR kWh pass & delivery vehs","HGV (refrigerated, all diesel)","Articulated (>3.5 - 33t)",,12,11,1,8.3333,0,0,11
+"SECR kWh pass & delivery vehs","HGV (refrigerated, all diesel)","Articulated (>33t)",,12,11,1,8.3333,0,0,11
+"SECR kWh pass & delivery vehs","HGV (refrigerated, all diesel)","Average refrigerated rigids",,12,11,1,8.3333,0,0,11
+"SECR kWh pass & delivery vehs","HGV (refrigerated, all diesel)","Average refrigerated artics",,12,11,1,8.3333,0,0,11
+"SECR kWh pass & delivery vehs","HGV (refrigerated, all diesel)","Average refrigerated HGVs",,12,11,1,8.3333,0,0,11
+"SECR kWh pass & delivery vehs","Cars (by market segment)","Mini",,10,8,2,20,2,0,6
+"SECR kWh pass & delivery vehs","Cars (by market segment)","Supermini",,10,10,0,0,2,0,8
+"SECR kWh pass & delivery vehs","Cars (by market segment)","Lower medium",,10,10,0,0,2,0,8
+"SECR kWh pass & delivery vehs","Cars (by market segment)","Upper medium",,10,10,0,0,2,0,8
+"SECR kWh pass & delivery vehs","Cars (by market segment)","Executive",,10,10,0,0,2,0,8
+"SECR kWh pass & delivery vehs","Cars (by market segment)","Luxury",,10,10,0,0,2,0,8
+"SECR kWh pass & delivery vehs","Cars (by market segment)","Sports",,10,10,0,0,2,0,8
+"SECR kWh pass & delivery vehs","Cars (by market segment)","Dual purpose 4X4",,10,10,0,0,2,0,8
+"SECR kWh pass & delivery vehs","Cars (by market segment)","MPV",,10,10,0,0,2,0,8
+"Business travel- air","Flights","Domestic, to/from UK","Average passenger",8,8,0,0,0,0,8
+"Business travel- air","Flights","Short-haul, to/from UK","Average passenger",8,8,0,0,0,0,8
+"Business travel- air","Flights","Short-haul, to/from UK","Economy class",8,8,0,0,0,0,8
+"Business travel- air","Flights","Short-haul, to/from UK","Business class",8,8,0,0,0,0,8
+"Business travel- air","Flights","Long-haul, to/from UK","Average passenger",8,8,0,0,0,0,8
+"Business travel- air","Flights","Long-haul, to/from UK","Economy class",8,8,0,0,0,0,8
+"Business travel- air","Flights","Long-haul, to/from UK","Business class",8,8,0,0,0,0,8
+"Business travel- air","Flights","Long-haul, to/from UK","Premium economy class",8,8,0,0,0,0,8
+"Business travel- air","Flights","Long-haul, to/from UK","First class",8,8,0,0,0,0,8
+"Business travel- air","Flights","International, to/from non-UK","Average passenger",8,8,0,0,0,0,8
+"Business travel- air","Flights","International, to/from non-UK","Economy class",8,8,0,0,0,0,8
+"Business travel- air","Flights","International, to/from non-UK","Business class",8,8,0,0,0,0,8
+"Business travel- air","Flights","International, to/from non-UK","Premium economy class",8,8,0,0,0,0,8
+"Business travel- air","Flights","International, to/from non-UK","First class",8,8,0,0,0,0,8
+"Business travel- land","Motorbike","Small",,8,8,0,0,0,0,8
+"Business travel- land","Motorbike","Medium",,8,8,0,0,0,0,8
+"Business travel- land","Motorbike","Large",,8,8,0,0,0,0,8
+"Business travel- land","Motorbike","Average",,8,8,0,0,0,0,8
+"Business travel- land","Taxis","Regular taxi",,8,8,0,0,0,0,8
+"Business travel- land","Taxis","Black cab",,8,8,0,0,0,0,8
+"Freighting goods","Freight flights","Domestic, to/from UK",,8,8,0,0,0,0,8
+"Freighting goods","Freight flights","Short-haul, to/from UK",,8,8,0,0,0,0,8
+"Freighting goods","Freight flights","Long-haul, to/from UK",,8,8,0,0,0,0,8
+"Freighting goods","Freight flights","International, to/from non-UK",,8,8,0,0,0,0,8
+"Managed assets- vehicles","Managed motorbikes","Small",,8,8,0,0,0,0,8
+"Managed assets- vehicles","Managed motorbikes","Medium",,8,8,0,0,0,0,8
+"Managed assets- vehicles","Managed motorbikes","Large",,8,8,0,0,0,0,8
+"Managed assets- vehicles","Managed motorbikes","Average",,8,8,0,0,0,0,8
+"Passenger vehicles","Motorbike","Small",,8,8,0,0,0,0,8
+"Passenger vehicles","Motorbike","Medium",,8,8,0,0,0,0,8
+"Passenger vehicles","Motorbike","Large",,8,8,0,0,0,0,8
+"Passenger vehicles","Motorbike","Average",,8,8,0,0,0,0,8
+"Waste disposal","Construction","Aggregates",,7,3,4,57.1429,0,0,3
+"Waste disposal","Construction","Average construction",,7,3,4,57.1429,0,0,3
+"Waste disposal","Construction","Asbestos",,7,1,6,85.7143,0,0,1
+"Waste disposal","Construction","Asphalt",,7,3,4,57.1429,0,0,3
+"Waste disposal","Construction","Bricks",,7,2,5,71.4286,0,0,2
+"Waste disposal","Construction","Concrete",,7,3,4,57.1429,0,0,3
+"Waste disposal","Construction","Insulation",,7,2,5,71.4286,0,0,2
+"Waste disposal","Construction","Metals",,7,2,5,71.4286,0,0,2
+"Waste disposal","Construction","Soils",,7,2,5,71.4286,0,0,2
+"Waste disposal","Construction","Mineral oil",,7,2,5,71.4286,0,0,2
+"Waste disposal","Construction","Plasterboard",,7,2,5,71.4286,0,0,2
+"Waste disposal","Construction","Tyres",,7,1,6,85.7143,0,0,1
+"Waste disposal","Construction","Wood",,7,4,3,42.8571,0,0,4
+"Waste disposal","Other","Books",,7,4,3,42.8571,0,0,4
+"Waste disposal","Other","Glass",,7,4,3,42.8571,0,0,4
+"Waste disposal","Other","Clothing",,7,3,4,57.1429,0,0,3
+"Waste disposal","Electrical items","WEEE - fridges and freezers",,7,2,5,71.4286,0,0,2
+"Waste disposal","Electrical items","WEEE - large",,7,3,4,57.1429,0,0,3
+"Waste disposal","Electrical items","WEEE - mixed",,7,3,4,57.1429,0,0,3
+"Waste disposal","Electrical items","WEEE - small",,7,3,4,57.1429,0,0,3
+"Waste disposal","Electrical items","Batteries",,7,2,5,71.4286,0,0,2
+"Waste disposal","Metal","Metal: aluminium cans and foil (excl. forming)",,7,4,3,42.8571,0,0,4
+"Waste disposal","Metal","Metal: mixed cans",,7,4,3,42.8571,0,0,4
+"Waste disposal","Metal","Metal: scrap metal",,7,4,3,42.8571,0,0,4
+"Waste disposal","Metal","Metal: steel cans",,7,4,3,42.8571,0,0,4
+"Waste disposal","Plastic","Plastics: average plastics",,7,4,3,42.8571,0,0,4
+"Waste disposal","Plastic","Plastics: average plastic film",,7,4,3,42.8571,0,0,4
+"Waste disposal","Plastic","Plastics: average plastic rigid",,7,4,3,42.8571,0,0,4
+"Waste disposal","Plastic","Plastics: HDPE (incl. forming)",,7,4,3,42.8571,0,0,4
+"Waste disposal","Plastic","Plastics: LDPE and LLDPE (incl. forming)",,7,4,3,42.8571,0,0,4
+"Waste disposal","Plastic","Plastics: PET (incl. forming)",,7,4,3,42.8571,0,0,4
+"Waste disposal","Plastic","Plastics: PP (incl. forming)",,7,4,3,42.8571,0,0,4
+"Waste disposal","Plastic","Plastics: PS (incl. forming)",,7,4,3,42.8571,0,0,4
+"Waste disposal","Plastic","Plastics: PVC (incl. forming)",,7,4,3,42.8571,0,0,4
+"Waste disposal","Paper","Paper and board: board",,7,4,3,42.8571,0,0,4
+"Waste disposal","Paper","Paper and board: mixed",,7,4,3,42.8571,0,0,4
+"Waste disposal","Paper","Paper and board: paper",,7,4,3,42.8571,0,0,4
+"Waste disposal","Refuse","Household residual waste",,7,5,2,28.5714,0,0,5
+"Waste disposal","Refuse","Organic: food and drink waste",,7,4,3,42.8571,0,0,4
+"Waste disposal","Refuse","Organic: garden waste",,7,4,3,42.8571,0,0,4
+"Waste disposal","Refuse","Organic: mixed food and garden waste",,7,4,3,42.8571,0,0,4
+"Waste disposal","Refuse","Commercial and industrial waste",,7,4,3,42.8571,0,0,4
+"SECR kWh UK electricity for EVs","Vans","Class I (up to 1.305 tonnes)",,6,3,3,50,0,0,3
+"SECR kWh UK electricity for EVs","Vans","Class II (1.305 to 1.74 tonnes)",,6,3,3,50,0,0,3
+"SECR kWh UK electricity for EVs","Vans","Class III (1.74 to 3.5 tonnes)",,6,6,0,0,0,0,6
+"SECR kWh UK electricity for EVs","Vans","Average (up to 3.5 tonnes)",,6,6,0,0,0,0,6
+"Heat and steam","Heat and steam","Onsite heat and steam","kWh",4,4,0,0,0,0,4
+"Heat and steam","Heat and steam","District heat and steam","kWh",4,4,0,0,0,0,4
+"WTT- fuels","Gaseous fuels","Butane",,4,4,0,0,0,0,4
+"WTT- fuels","Gaseous fuels","CNG",,4,4,0,0,0,0,4
+"WTT- fuels","Gaseous fuels","LNG",,4,4,0,0,0,0,4
+"WTT- fuels","Gaseous fuels","LPG",,4,4,0,0,0,0,4
+"WTT- fuels","Gaseous fuels","Natural gas",,4,4,0,0,0,0,4
+"WTT- fuels","Gaseous fuels","Natural gas (100% mineral blend)",,4,4,0,0,0,0,4
+"WTT- fuels","Gaseous fuels","Other petroleum gas",,4,4,0,0,0,0,4
+"WTT- fuels","Gaseous fuels","Propane",,4,4,0,0,0,0,4
+"WTT- fuels","Liquid fuels","Aviation turbine fuel",,4,4,0,0,0,0,4
+"WTT- fuels","Liquid fuels","Burning oil",,4,4,0,0,0,0,4
+"WTT- fuels","Liquid fuels","Diesel (average biofuel blend)",,4,4,0,0,0,0,4
+"WTT- fuels","Liquid fuels","Diesel (100% mineral diesel)",,4,4,0,0,0,0,4
+"WTT- fuels","Liquid fuels","Fuel oil",,4,4,0,0,0,0,4
+"WTT- fuels","Liquid fuels","Gas oil",,4,4,0,0,0,0,4
+"WTT- fuels","Liquid fuels","Lubricants",,4,3,1,25,0,0,3
+"WTT- fuels","Liquid fuels","Naphtha",,4,3,1,25,0,0,3
+"WTT- fuels","Liquid fuels","Petrol (average biofuel blend)",,4,4,0,0,0,0,4
+"WTT- fuels","Liquid fuels","Petrol (100% mineral petrol)",,4,4,0,0,0,0,4
+"WTT- fuels","Liquid fuels","Processed fuel oils - residual oil",,4,4,0,0,0,0,4
+"WTT- fuels","Liquid fuels","Processed fuel oils - distillate oil",,4,4,0,0,0,0,4
+"WTT- fuels","Liquid fuels","Refinery miscellaneous",,4,3,1,25,0,0,3
+"WTT- fuels","Liquid fuels","Waste oils",,4,3,1,25,0,0,3
+"WTT- fuels","Liquid fuels","Marine gas oil",,4,4,0,0,0,0,4
+"WTT- fuels","Liquid fuels","Marine fuel oil",,4,4,0,0,0,0,4
+"WTT- fuels","Liquid fuels","Aviation spirit",,4,4,0,0,0,0,4
+"Transmission and distribution","T&D- UK electricity","Electricity: UK","kWh",4,4,0,0,0,0,4
+"Transmission and distribution","Distribution - district heat & steam","5% loss","kWh",4,4,0,0,0,0,4
+"Material use","Construction","Aggregates",,4,3,1,25,0,0,3
+"Material use","Construction","Average construction",,4,1,3,75,0,0,1
+"Material use","Construction","Asbestos",,4,1,3,75,0,0,1
+"Material use","Construction","Asphalt",,4,3,1,25,0,0,3
+"Material use","Construction","Bricks",,4,1,3,75,0,0,1
+"Material use","Construction","Concrete",,4,2,2,50,0,0,2
+"Material use","Construction","Insulation",,4,2,2,50,0,0,2
+"Material use","Construction","Metals",,4,2,2,50,0,0,2
+"Material use","Construction","Soils",,4,1,3,75,0,0,1
+"Material use","Construction","Mineral oil",,4,2,2,50,0,0,2
+"Material use","Construction","Plasterboard",,4,2,2,50,0,0,2
+"Material use","Construction","Tyres",,4,2,2,50,0,0,2
+"Material use","Construction","Wood",,4,3,1,25,1,0,2
+"Material use","Other","Books",,4,0,4,100,0,0,0
+"Material use","Other","Glass",,4,2,2,50,0,0,2
+"Material use","Other","Clothing",,4,2,2,50,0,0,2
+"Material use","Other","Food and drink",,4,1,3,75,0,0,1
+"Material use","Organic","Compost derived from garden waste",,4,1,3,75,0,0,1
+"Material use","Organic","Compost derived from food and garden waste",,4,1,3,75,0,0,1
+"Material use","Electrical items","Electrical items - fridges and freezers",,4,1,3,75,0,0,1
+"Material use","Electrical items","Electrical items - large",,4,1,3,75,0,0,1
+"Material use","Electrical items","Electrical items - IT",,4,1,3,75,0,0,1
+"Material use","Electrical items","Electrical items - small",,4,1,3,75,0,0,1
+"Material use","Electrical items","Batteries - Alkaline",,4,1,3,75,0,0,1
+"Material use","Electrical items","Batteries - Li ion",,4,1,3,75,0,0,1
+"Material use","Electrical items","Batteries - NiMh",,4,1,3,75,0,0,1
+"Material use","Metal","Metal: aluminium cans and foil (excl. forming)",,4,2,2,50,0,0,2
+"Material use","Metal","Metal: mixed cans",,4,2,2,50,0,0,2
+"Material use","Metal","Metal: scrap metal",,4,2,2,50,0,0,2
+"Material use","Metal","Metal: steel cans",,4,2,2,50,0,0,2
+"Material use","Plastic","Plastics: average plastics",,4,2,2,50,0,0,2
+"Material use","Plastic","Plastics: average plastic film",,4,2,2,50,0,0,2
+"Material use","Plastic","Plastics: average plastic rigid",,4,2,2,50,0,0,2
+"Material use","Plastic","Plastics: HDPE (incl. forming)",,4,2,2,50,0,0,2
+"Material use","Plastic","Plastics: LDPE and LLDPE (incl. forming)",,4,2,2,50,0,0,2
+"Material use","Plastic","Plastics: PET (incl. forming)",,4,2,2,50,0,0,2
+"Material use","Plastic","Plastics: PP (incl. forming)",,4,2,2,50,0,0,2
+"Material use","Plastic","Plastics: PS (incl. forming)",,4,2,2,50,0,0,2
+"Material use","Plastic","Plastics: PVC (incl. forming)",,4,2,2,50,0,0,2
+"Material use","Paper","Paper and board: board",,4,2,2,50,0,0,2
+"Material use","Paper","Paper and board: mixed",,4,2,2,50,0,0,2
+"Material use","Paper","Paper and board: paper",,4,2,2,50,0,0,2
+"Business travel- sea","Ferry","Foot passenger",,4,4,0,0,0,0,4
+"Business travel- sea","Ferry","Car passenger",,4,4,0,0,0,0,4
+"Business travel- sea","Ferry","Average (all passenger)",,4,4,0,0,0,0,4
+"Business travel- land","Bus","Local bus (not London)",,4,4,0,0,0,0,4
+"Business travel- land","Bus","Local London bus",,4,4,0,0,0,0,4
+"Business travel- land","Bus","Average local bus",,4,4,0,0,0,0,4
+"Business travel- land","Bus","Coach",,4,4,0,0,0,0,4
+"Business travel- land","Rail","National rail",,4,4,0,0,0,0,4
+"Business travel- land","Rail","International rail",,4,4,0,0,0,0,4
+"Business travel- land","Rail","Light rail and tram",,4,4,0,0,0,0,4
+"Business travel- land","Rail","London Underground",,4,4,0,0,0,0,4
+"Freighting goods","Rail","Freight train",,4,4,0,0,0,0,4
+"Freighting goods","Sea tanker","Crude tanker","80,000–119,999 dwt",4,4,0,0,0,0,4
+"Freighting goods","Sea tanker","Crude tanker","60,000–79,999 dwt",4,4,0,0,0,0,4
+"Freighting goods","Sea tanker","Crude tanker","10,000–59,999 dwt",4,4,0,0,0,0,4
+"Freighting goods","Sea tanker","Crude tanker","0–9999 dwt",4,4,0,0,0,0,4
+"Freighting goods","Sea tanker","Crude tanker","Average",4,4,0,0,0,0,4
+"Freighting goods","Sea tanker","Crude tanker","200,000+ dwt",4,4,0,0,0,0,4
+"Freighting goods","Sea tanker","Crude tanker","120,000–199,999 dwt",4,4,0,0,0,0,4
+"Freighting goods","Sea tanker","Products tanker ","Average",4,4,0,0,0,0,4
+"Freighting goods","Sea tanker","Products tanker ","60,000+ dwt",4,4,0,0,0,0,4
+"Freighting goods","Sea tanker","Products tanker ","20,000–59,999 dwt",4,4,0,0,0,0,4
+"Freighting goods","Sea tanker","Products tanker ","10,000–19,999 dwt",4,4,0,0,0,0,4
+"Freighting goods","Sea tanker","Products tanker ","5000–9999 dwt",4,4,0,0,0,0,4
+"Freighting goods","Sea tanker","Products tanker ","0–4999 dwt",4,4,0,0,0,0,4
+"Freighting goods","Sea tanker","Chemical tanker ","Average",4,4,0,0,0,0,4
+"Freighting goods","Sea tanker","Chemical tanker ","10,000–19,999 dwt",4,4,0,0,0,0,4
+"Freighting goods","Sea tanker","Chemical tanker ","5000–9999 dwt",4,4,0,0,0,0,4
+"Freighting goods","Sea tanker","Chemical tanker ","0–4999 dwt",4,4,0,0,0,0,4
+"Freighting goods","Sea tanker","Chemical tanker ","20,000+ dwt",4,4,0,0,0,0,4
+"Freighting goods","Sea tanker","LNG tanker","Average",4,4,0,0,0,0,4
+"Freighting goods","Sea tanker","LNG tanker","200,000+ m3",4,4,0,0,0,0,4
+"Freighting goods","Sea tanker","LNG tanker","0–199,999 m3",4,4,0,0,0,0,4
+"Freighting goods","Sea tanker","LPG Tanker","Average",4,4,0,0,0,0,4
+"Freighting goods","Sea tanker","LPG Tanker","50,000+ m3",4,4,0,0,0,0,4
+"Freighting goods","Sea tanker","LPG Tanker","0–49,999 m3",4,4,0,0,0,0,4
+"Freighting goods","Cargo ship","Bulk carrier","0–9999 dwt",4,4,0,0,0,0,4
+"Freighting goods","Cargo ship","Bulk carrier","Average",4,4,0,0,0,0,4
+"Freighting goods","Cargo ship","Bulk carrier","100,000–199,999 dwt",4,4,0,0,0,0,4
+"Freighting goods","Cargo ship","Bulk carrier","60,000–99,999 dwt",4,4,0,0,0,0,4
+"Freighting goods","Cargo ship","Bulk carrier","35,000–59,999 dwt",4,4,0,0,0,0,4
+"Freighting goods","Cargo ship","Bulk carrier","10,000–34,999 dwt",4,4,0,0,0,0,4
+"Freighting goods","Cargo ship","Bulk carrier","200,000+ dwt",4,4,0,0,0,0,4
+"Freighting goods","Cargo ship","General cargo","Average",4,4,0,0,0,0,4
+"Freighting goods","Cargo ship","General cargo","5000–9999 dwt",4,4,0,0,0,0,4
+"Freighting goods","Cargo ship","General cargo","0–4999 dwt",4,4,0,0,0,0,4
+"Freighting goods","Cargo ship","General cargo","10,000+ dwt",4,4,0,0,0,0,4
+"Freighting goods","Cargo ship","General cargo","10,000+ dwt 100+ TEU",4,4,0,0,0,0,4
+"Freighting goods","Cargo ship","General cargo","5000–9999 dwt 100+ TEU",4,4,0,0,0,0,4
+"Freighting goods","Cargo ship","General cargo","0–4999 dwt 100+ TEU",4,4,0,0,0,0,4
+"Freighting goods","Cargo ship","Container ship","Average",4,4,0,0,0,0,4
+"Freighting goods","Cargo ship","Container ship","8000+ TEU",4,4,0,0,0,0,4
+"Freighting goods","Cargo ship","Container ship","5000–7999 TEU",4,4,0,0,0,0,4
+"Freighting goods","Cargo ship","Container ship","3000–4999 TEU",4,4,0,0,0,0,4
+"Freighting goods","Cargo ship","Container ship","2000–2999 TEU",4,4,0,0,0,0,4
+"Freighting goods","Cargo ship","Container ship","1000–1999 TEU",4,4,0,0,0,0,4
+"Freighting goods","Cargo ship","Container ship","0–999 TEU",4,4,0,0,0,0,4
+"Freighting goods","Cargo ship","Vehicle transport","Average",4,4,0,0,0,0,4
+"Freighting goods","Cargo ship","Vehicle transport","4000+ CEU",4,4,0,0,0,0,4
+"Freighting goods","Cargo ship","Vehicle transport","0–3999 CEU",4,4,0,0,0,0,4
+"Freighting goods","Cargo ship","RoRo-Ferry","Average",4,4,0,0,0,0,4
+"Freighting goods","Cargo ship","RoRo-Ferry","2000+ LM",4,4,0,0,0,0,4
+"Freighting goods","Cargo ship","RoRo-Ferry","0–1999 LM",4,4,0,0,0,0,4
+"Freighting goods","Cargo ship","Large RoPax ferry","Average",4,4,0,0,0,0,4
+"Freighting goods","Cargo ship","Refrigerated cargo"," All dwt",4,4,0,0,0,0,4
+"Managed assets- electricity","Electricity generated","Electricity: UK","kWh",4,4,0,0,0,0,4
+"UK electricity","Electricity generated","Electricity: UK","kWh",4,4,0,0,0,0,4
+"SECR kWh UK electricity for EVs","Cars (by market segment)","Mini",,4,2,2,50,0,0,2
+"SECR kWh UK electricity for EVs","Cars (by market segment)","Supermini",,4,4,0,0,0,0,4
+"SECR kWh UK electricity for EVs","Cars (by market segment)","Lower medium",,4,4,0,0,0,0,4
+"SECR kWh UK electricity for EVs","Cars (by market segment)","Upper medium",,4,4,0,0,0,0,4
+"SECR kWh UK electricity for EVs","Cars (by market segment)","Executive",,4,4,0,0,0,0,4
+"SECR kWh UK electricity for EVs","Cars (by market segment)","Luxury",,4,4,0,0,0,0,4
+"SECR kWh UK electricity for EVs","Cars (by market segment)","Sports",,4,4,0,0,0,0,4
+"SECR kWh UK electricity for EVs","Cars (by market segment)","Dual purpose 4X4",,4,4,0,0,0,0,4
+"SECR kWh UK electricity for EVs","Cars (by market segment)","MPV",,4,4,0,0,0,0,4
+"SECR kWh UK electricity for EVs","Cars (by size)","Small car",,4,4,0,0,0,0,4
+"SECR kWh UK electricity for EVs","Cars (by size)","Medium car",,4,4,0,0,0,0,4
+"SECR kWh UK electricity for EVs","Cars (by size)","Large car",,4,4,0,0,0,0,4
+"SECR kWh UK electricity for EVs","Cars (by size)","Average car",,4,4,0,0,0,0,4
+"WTT- fuels","Solid fuels","Coal (industrial)",,3,3,0,0,0,0,3
+"WTT- fuels","Solid fuels","Coal (electricity generation)",,3,3,0,0,0,0,3
+"WTT- fuels","Solid fuels","Coal (domestic)",,3,3,0,0,0,0,3
+"WTT- fuels","Solid fuels","Coking coal",,3,3,0,0,0,0,3
+"WTT- fuels","Solid fuels","Petroleum coke",,3,3,0,0,0,0,3
+"WTT- fuels","Solid fuels","Coal (electricity generation - home produced coal only)",,3,3,0,0,0,0,3
+"WTT- bioenergy","WTT- biofuel","Biodiesel ME (from Tallow)",,3,3,0,0,0,0,3
+"WTT- bioenergy","WTT- biofuel","Bioethanol",,3,3,0,0,0,0,3
+"WTT- bioenergy","WTT- biofuel","Biodiesel ME",,3,3,0,0,0,0,3
+"WTT- bioenergy","WTT- biofuel","Biomethane (compressed)",,3,2,1,33.3333,0,0,2
+"WTT- bioenergy","WTT- biofuel","Biodiesel ME (from used cooking oil)",,3,3,0,0,0,0,3
+"WTT- bioenergy","WTT- biofuel","Biodiesel HVO",,3,3,0,0,0,0,3
+"WTT- bioenergy","WTT- biofuel","Biopropane",,3,3,0,0,0,0,3
+"WTT- bioenergy","WTT- biofuel","Development diesel",,3,3,0,0,0,0,3
+"WTT- bioenergy","WTT- biofuel","Development petrol",,3,3,0,0,0,0,3
+"WTT- bioenergy","WTT- biofuel","Off road biodiesel",,3,3,0,0,0,0,3
+"WTT- bioenergy","WTT- biofuel","Biomethane (liquified)",,3,2,1,33.3333,0,0,2
+"WTT- bioenergy","WTT- biofuel","Methanol (bio)",,3,3,0,0,0,0,3
+"WTT- bioenergy","WTT- biofuel","Avtur (renewable)",,3,3,0,0,0,0,3
+"Bioenergy","Biofuel","Bioethanol",,3,3,0,0,0,0,3
+"Bioenergy","Biofuel","Biodiesel ME",,3,3,0,0,0,0,3
+"Bioenergy","Biofuel","Biomethane (compressed)",,3,2,1,33.3333,0,0,2
+"Bioenergy","Biofuel","Biodiesel ME (from used cooking oil)",,3,3,0,0,0,0,3
+"Bioenergy","Biofuel","Biodiesel ME (from tallow)",,3,3,0,0,0,0,3
+"Bioenergy","Biofuel","Biodiesel HVO",,3,3,0,0,0,0,3
+"Bioenergy","Biofuel","Biopropane",,3,3,0,0,0,0,3
+"Bioenergy","Biofuel","Development diesel",,3,3,0,0,0,0,3
+"Bioenergy","Biofuel","Development petrol",,3,3,0,0,0,0,3
+"Bioenergy","Biofuel","Off road biodiesel",,3,3,0,0,0,0,3
+"Bioenergy","Biofuel","Biomethane (liquified)",,3,2,1,33.3333,0,0,2
+"Bioenergy","Biofuel","Methanol (bio)",,3,3,0,0,0,0,3
+"Bioenergy","Biofuel","Avtur (renewable)",,3,3,0,0,0,0,3
+"Refrigerant & other","Fluorinated ethers","HFE-125",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Fluorinated ethers","HFE-134",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Fluorinated ethers","HFE-143a",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Fluorinated ethers","HCFE-235da2",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Fluorinated ethers","HFE-245cb2",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Fluorinated ethers","HFE-245fa2",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Fluorinated ethers","HFE-254cb2",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Fluorinated ethers","HFE-347mcc3",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Fluorinated ethers","HFE-347pcf2",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Fluorinated ethers","HFE-356pcc3",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Fluorinated ethers","HFE-449sl (HFE-7100)",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Fluorinated ethers","HFE-569sf2 (HFE-7200)",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Fluorinated ethers","HFE-43-10pccc124 (H-Galden1040x)",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Fluorinated ethers","HFE-236ca12 (HG-10)",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Fluorinated ethers","HFE-338pcc13 (HG-01)",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Other products","Trifluoromethyl sulphur pentafluoride",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Other products","PFPMIE",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Other products","Dimethylether",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Other products","Methylene chloride",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Other products","Methyl chloride",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Other products","R290 = propane",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Other products","R600A = isobutane",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Other products","R600 = butane",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Other products","R601 = pentane",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Other products","R601A = isopentane",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Other products","R170 = ethane",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Other products","R1270 = propene",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Other products","R1234yf*",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Other products","R1234ze*",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Kyoto protocol products","Carbon dioxide",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Kyoto protocol products","Methane",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Kyoto protocol products","Nitrous oxide",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Kyoto protocol products","HFC-23",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Kyoto protocol products","HFC-32",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Kyoto protocol products","HFC-41",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Kyoto protocol products","HFC-125",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Kyoto protocol products","HFC-134",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Kyoto protocol products","HFC-134a",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Kyoto protocol products","HFC-143",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Kyoto protocol products","HFC-143a",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Kyoto protocol products","HFC-152a",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Kyoto protocol products","HFC-227ea",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Kyoto protocol products","HFC-236fa",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Kyoto protocol products","HFC-245fa",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Kyoto protocol products","HFC-43-I0mee",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Kyoto protocol products","Perfluoromethane (PFC-14)",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Kyoto protocol products","Perfluoroethane (PFC-116)",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Kyoto protocol products","Perfluoropropane (PFC-218)",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Kyoto protocol products","Perfluorocyclobutane (PFC-318)",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Kyoto protocol products","Perfluorobutane (PFC-3-1-10)",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Kyoto protocol products","Perfluoropentane (PFC-4-1-12)",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Kyoto protocol products","Perfluorohexane (PFC-5-1-14)",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Kyoto protocol products","PFC-9-1-18",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Kyoto protocol products","Perfluorocyclopropane",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Kyoto protocol products","Sulphur hexafluoride (SF6)",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Kyoto protocol products","HFC-152",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Kyoto protocol products","HFC-161",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Kyoto protocol products","HFC-236cb",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Kyoto protocol products","HFC-236ea",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Kyoto protocol products","HFC-245ca",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Kyoto protocol products","HFC-365mfc",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Kyoto protocol products","Nitrogen trifluoride",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R408A",,3,3,0,0,0,0,3
+"Refrigerant & other","Blends","R409A",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R409B",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R410A",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R410B",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R411A",,3,3,0,0,0,0,3
+"Refrigerant & other","Blends","R411B",,3,3,0,0,0,0,3
+"Refrigerant & other","Blends","R412A",,3,3,0,0,0,0,3
+"Refrigerant & other","Blends","R413A",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R414A",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R414B",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R415A",,3,3,0,0,0,0,3
+"Refrigerant & other","Blends","R415B",,3,3,0,0,0,0,3
+"Refrigerant & other","Blends","R416A",,3,3,0,0,0,0,3
+"Refrigerant & other","Blends","R417A",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R417B",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R417C",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R418A",,3,3,0,0,0,0,3
+"Refrigerant & other","Blends","R419A",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R419B",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R420A",,3,3,0,0,0,0,3
+"Refrigerant & other","Blends","R421A",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R421B",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R422A",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R422B",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R422C",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R422D",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R422E",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R423A",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R424A",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R425A",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R426A",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R427A",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R428A",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R429A",,3,3,0,0,0,0,3
+"Refrigerant & other","Blends","R430A",,3,3,0,0,0,0,3
+"Refrigerant & other","Blends","R431A",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R432A",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R433A",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R433B",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R433C",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R434A",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R435A",,3,3,0,0,0,0,3
+"Refrigerant & other","Blends","R436A",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R436B",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R437A",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R438A",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R439A",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R440A",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R441A",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R442A",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R443A",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R444A",,3,3,0,0,0,0,3
+"Refrigerant & other","Blends","R445A",,3,3,0,0,0,0,3
+"Refrigerant & other","Blends","R500",,3,3,0,0,0,0,3
+"Refrigerant & other","Blends","R501",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R502",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R503",,3,3,0,0,0,0,3
+"Refrigerant & other","Blends","R504",,3,3,0,0,0,0,3
+"Refrigerant & other","Blends","R505",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R506",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R507A",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R508A",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R508B",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R509A",,3,3,0,0,0,0,3
+"Refrigerant & other","Blends","R510A",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R511A",,3,3,0,0,1,0,2
+"Refrigerant & other","Blends","R512A",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R401A",,3,3,0,0,0,0,3
+"Refrigerant & other","Blends","R401B",,3,3,0,0,0,0,3
+"Refrigerant & other","Blends","R401C",,3,3,0,0,0,0,3
+"Refrigerant & other","Blends","R402A",,3,3,0,0,0,0,3
+"Refrigerant & other","Blends","R402B",,3,3,0,0,0,0,3
+"Refrigerant & other","Blends","R403A",,3,3,0,0,0,0,3
+"Refrigerant & other","Blends","R403B",,3,3,0,0,0,0,3
+"Refrigerant & other","Blends","R404A",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R405A",,3,3,0,0,0,0,3
+"Refrigerant & other","Blends","R406A",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R407A",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R407B",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R407C",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R407D",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R407E",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Blends","R407F",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Montreal protocol products","CFC-11/R11 = trichlorofluoromethane",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Montreal protocol products","CFC-12/R12 = dichlorodifluoromethane",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Montreal protocol products","CFC-13",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Montreal protocol products","CFC-113",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Montreal protocol products","CFC-114",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Montreal protocol products","CFC-115",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Montreal protocol products","Halon-1211",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Montreal protocol products","Halon-1301",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Montreal protocol products","Halon-2402",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Montreal protocol products","Carbon tetrachloride",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Montreal protocol products","Methyl bromide",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Montreal protocol products","Methyl chloroform",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Montreal protocol products","HCFC-22/R22 = chlorodifluoromethane",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Montreal protocol products","HCFC-123",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Montreal protocol products","HCFC-124",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Montreal protocol products","HCFC-141b",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Montreal protocol products","HCFC-142b",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Montreal protocol products","HCFC-225ca",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Montreal protocol products","HCFC-225cb",,3,2,1,33.3333,0,0,2
+"Refrigerant & other","Montreal protocol products","HCFC-21",,3,2,1,33.3333,0,0,2
+"Outside of scopes","Biofuel","Biodiesel ME (from Tallow)",,3,3,0,0,0,0,3
+"Outside of scopes","Biofuel","Bioethanol",,3,3,0,0,0,0,3
+"Outside of scopes","Biofuel","Biodiesel ME",,3,3,0,0,0,0,3
+"Outside of scopes","Biofuel","Biomethane (compressed)",,3,2,1,33.3333,0,0,2
+"Outside of scopes","Biofuel","Biodiesel ME (from used cooking oil)",,3,3,0,0,0,0,3
+"Outside of scopes","Biofuel","Biodiesel HVO",,3,3,0,0,0,0,3
+"Outside of scopes","Biofuel","Biopropane",,3,3,0,0,0,0,3
+"Outside of scopes","Biofuel","Development diesel",,3,3,0,0,0,0,3
+"Outside of scopes","Biofuel","Development petrol",,3,3,0,0,0,0,3
+"Outside of scopes","Biofuel","Off road biodiesel",,3,3,0,0,0,0,3
+"Outside of scopes","Biofuel","Biomethane (liquified)",,3,2,1,33.3333,0,0,2
+"Outside of scopes","Biofuel","Methanol (bio)",,3,3,0,0,0,0,3
+"Outside of scopes","Biofuel","Avtur (renewable)",,3,3,0,0,0,0,3
+"Outside of scopes","Forecourt fuels containing biofuel","Diesel (average biofuel blend)",,3,3,0,0,0,0,3
+"Outside of scopes","Forecourt fuels containing biofuel","Petrol (average biofuel blend)",,3,3,0,0,0,0,3
+"WTT- bioenergy","WTT- biomass","Wood logs",,2,2,0,0,0,0,2
+"WTT- bioenergy","WTT- biomass","Wood chips",,2,2,0,0,0,0,2
+"WTT- bioenergy","WTT- biomass","Wood pellets",,2,2,0,0,0,0,2
+"WTT- bioenergy","WTT- biomass","Grass/straw",,2,2,0,0,0,0,2
+"WTT- bioenergy","WTT- biogas","Biogas",,2,2,0,0,0,0,2
+"WTT- bioenergy","WTT- biogas","Landfill gas",,2,2,0,0,2,0,0
+"Water supply","Water supply","Water supply",,2,2,0,0,0,0,2
+"Water treatment","Water treatment","Water treatment",,2,2,0,0,0,0,2
+"Bioenergy","Biomass","Wood logs",,2,2,0,0,0,0,2
+"Bioenergy","Biomass","Wood chips",,2,2,0,0,0,0,2
+"Bioenergy","Biomass","Wood pellets",,2,2,0,0,0,0,2
+"Bioenergy","Biomass","Grass/straw",,2,2,0,0,0,0,2
+"Bioenergy","Biogas","Biogas",,2,2,0,0,0,0,2
+"Bioenergy","Biogas","Landfill gas",,2,2,0,0,0,0,2
+"WTT- business travel- air","WTT- flights","Domestic, to/from UK","Average passenger",2,2,0,0,0,0,2
+"WTT- business travel- air","WTT- flights","Short-haul, to/from UK","Average passenger",2,2,0,0,0,0,2
+"WTT- business travel- air","WTT- flights","Short-haul, to/from UK","Economy class",2,2,0,0,0,0,2
+"WTT- business travel- air","WTT- flights","Short-haul, to/from UK","Business class",2,2,0,0,0,0,2
+"WTT- business travel- air","WTT- flights","Long-haul, to/from UK","Average passenger",2,2,0,0,0,0,2
+"WTT- business travel- air","WTT- flights","Long-haul, to/from UK","Economy class",2,2,0,0,0,0,2
+"WTT- business travel- air","WTT- flights","Long-haul, to/from UK","Business class",2,2,0,0,0,0,2
+"WTT- business travel- air","WTT- flights","Long-haul, to/from UK","Premium economy class",2,2,0,0,0,0,2
+"WTT- business travel- air","WTT- flights","Long-haul, to/from UK","First class",2,2,0,0,0,0,2
+"WTT- business travel- air","WTT- flights","International, to/from non-UK","Average passenger",2,2,0,0,0,0,2
+"WTT- business travel- air","WTT- flights","International, to/from non-UK","Economy class",2,2,0,0,0,0,2
+"WTT- business travel- air","WTT- flights","International, to/from non-UK","Business class",2,2,0,0,0,0,2
+"WTT- business travel- air","WTT- flights","International, to/from non-UK","Premium economy class",2,2,0,0,0,0,2
+"WTT- business travel- air","WTT- flights","International, to/from non-UK","First class",2,2,0,0,0,0,2
+"WTT- pass vehs & travel- land","WTT- motorbike","Small",,2,2,0,0,0,0,2
+"WTT- pass vehs & travel- land","WTT- motorbike","Medium",,2,2,0,0,0,0,2
+"WTT- pass vehs & travel- land","WTT- motorbike","Large",,2,2,0,0,0,0,2
+"WTT- pass vehs & travel- land","WTT- motorbike","Average",,2,2,0,0,0,0,2
+"WTT- pass vehs & travel- land","WTT- taxis","Regular taxi",,2,2,0,0,0,0,2
+"WTT- pass vehs & travel- land","WTT- taxis","Black cab",,2,2,0,0,0,0,2
+"WTT- delivery vehs & freight","WTT- freight flights","Domestic, to/from UK",,2,2,0,0,0,0,2
+"WTT- delivery vehs & freight","WTT- freight flights","Short-haul, to/from UK",,2,2,0,0,0,0,2
+"WTT- delivery vehs & freight","WTT- freight flights","Long-haul, to/from UK",,2,2,0,0,0,0,2
+"WTT- delivery vehs & freight","WTT- freight flights","International, to/from non-UK",,2,2,0,0,0,0,2
+"Outside of scopes","Biomass","Wood logs",,2,2,0,0,0,0,2
+"Outside of scopes","Biomass","Wood chips",,2,2,0,0,0,0,2
+"Outside of scopes","Biomass","Wood pellets",,2,2,0,0,0,0,2
+"Outside of scopes","Biomass","Grass/straw",,2,2,0,0,0,0,2
+"Outside of scopes","Biogas","Biogas",,2,2,0,0,0,0,2
+"Outside of scopes","Biogas","Landfill gas",,2,2,0,0,0,0,2
+"SECR kWh pass & delivery vehs","Motorbike","Small",,2,2,0,0,0,0,2
+"SECR kWh pass & delivery vehs","Motorbike","Medium",,2,2,0,0,0,0,2
+"SECR kWh pass & delivery vehs","Motorbike","Large",,2,2,0,0,0,0,2
+"SECR kWh pass & delivery vehs","Motorbike","Average",,2,2,0,0,0,0,2
+"WTT- UK electricity","WTT- UK electricity (generation)","Electricity: UK","kWh",1,1,0,0,0,0,1
+"WTT- UK electricity","WTT- UK electricity (T&D)","Electricity: UK","kWh",1,1,0,0,0,0,1
+"WTT- heat and steam","WTT- heat and steam","Onsite heat and steam","kWh",1,1,0,0,0,0,1
+"WTT- heat and steam","WTT- heat and steam","District heat and steam","kWh",1,1,0,0,0,0,1
+"WTT- heat and steam","WTT- district heat & steam distribution","5% loss","kWh",1,1,0,0,0,0,1
+"WTT- business travel- sea","WTT- ferry","Foot passenger",,1,1,0,0,0,0,1
+"WTT- business travel- sea","WTT- ferry","Car passenger",,1,1,0,0,0,0,1
+"WTT- business travel- sea","WTT- ferry","Average (all passenger)",,1,1,0,0,0,0,1
+"WTT- pass vehs & travel- land","WTT- bus","Local bus (not London)",,1,1,0,0,0,0,1
+"WTT- pass vehs & travel- land","WTT- bus","Local London bus",,1,1,0,0,0,0,1
+"WTT- pass vehs & travel- land","WTT- bus","Average local bus",,1,1,0,0,0,0,1
+"WTT- pass vehs & travel- land","WTT- bus","Coach",,1,1,0,0,0,0,1
+"WTT- pass vehs & travel- land","WTT- rail","National rail",,1,1,0,0,0,0,1
+"WTT- pass vehs & travel- land","WTT- rail","International rail",,1,1,0,0,0,0,1
+"WTT- pass vehs & travel- land","WTT- rail","Light rail and tram",,1,1,0,0,0,0,1
+"WTT- pass vehs & travel- land","WTT- rail","London Underground",,1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- rail","Freight train",,1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- sea tanker","Crude tanker","80,000–119,999 dwt",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- sea tanker","Crude tanker","60,000–79,999 dwt",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- sea tanker","Crude tanker","10,000–59,999 dwt",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- sea tanker","Crude tanker","0–9999 dwt",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- sea tanker","Crude tanker","Average",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- sea tanker","Crude tanker","200,000+ dwt",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- sea tanker","Crude tanker","120,000–199,999 dwt",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- sea tanker","Products tanker ","Average",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- sea tanker","Products tanker ","60,000+ dwt",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- sea tanker","Products tanker ","20,000–59,999 dwt",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- sea tanker","Products tanker ","10,000–19,999 dwt",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- sea tanker","Products tanker ","5000–9999 dwt",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- sea tanker","Products tanker ","0–4999 dwt",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- sea tanker","Chemical tanker ","Average",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- sea tanker","Chemical tanker ","10,000–19,999 dwt",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- sea tanker","Chemical tanker ","5000–9999 dwt",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- sea tanker","Chemical tanker ","0–4999 dwt",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- sea tanker","Chemical tanker ","20,000+ dwt",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- sea tanker","LNG tanker","Average",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- sea tanker","LNG tanker","200,000+ m3",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- sea tanker","LNG tanker","0–199,999 m3",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- sea tanker","LPG tanker","Average",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- sea tanker","LPG tanker","50,000+ m3",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- sea tanker","LPG tanker","0–49,999 m3",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- cargo ship","Bulk carrier","0–9999 dwt",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- cargo ship","Bulk carrier","Average",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- cargo ship","Bulk carrier","100,000–199,999 dwt",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- cargo ship","Bulk carrier","60,000–99,999 dwt",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- cargo ship","Bulk carrier","35,000–59,999 dwt",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- cargo ship","Bulk carrier","10,000–34,999 dwt",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- cargo ship","Bulk carrier","200,000+ dwt",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- cargo ship","General cargo","Average",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- cargo ship","General cargo","5000–9999 dwt",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- cargo ship","General cargo","0–4999 dwt",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- cargo ship","General cargo","10,000+ dwt",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- cargo ship","General cargo","10,000+ dwt 100+ TEU",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- cargo ship","General cargo","5000–9999 dwt 100+ TEU",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- cargo ship","General cargo","0–4999 dwt 100+ TEU",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- cargo ship","Container ship","Average",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- cargo ship","Container ship","8000+ TEU",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- cargo ship","Container ship","5000–7999 TEU",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- cargo ship","Container ship","3000–4999 TEU",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- cargo ship","Container ship","2000–2999 TEU",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- cargo ship","Container ship","1000–1999 TEU",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- cargo ship","Container ship","0–999 TEU",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- cargo ship","Vehicle transport","Average",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- cargo ship","Vehicle transport","4000+ CEU",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- cargo ship","Vehicle transport","0–3999 CEU",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- cargo ship","RoRo-Ferry","Average",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- cargo ship","RoRo-Ferry","2000+ LM",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- cargo ship","RoRo-Ferry","0–1999 LM",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- cargo ship","Large RoPax ferry","Average",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- cargo ship","Refrigerated cargo"," All dwt",1,1,0,0,0,0,1
+"Hotel stay","Hotel stay","UK",,1,1,0,0,0,0,1
+"Hotel stay","Hotel stay","UK (London)",,1,1,0,0,0,0,1
+"Hotel stay","Hotel stay","Argentina",,1,0,1,100,0,0,0
+"Hotel stay","Hotel stay","Australia",,1,1,0,0,0,0,1
+"Hotel stay","Hotel stay","Austria",,1,0,1,100,0,0,0
+"Hotel stay","Hotel stay","Belgium",,1,1,0,0,0,0,1
+"Hotel stay","Hotel stay","Brazil",,1,1,0,0,0,0,1
+"Hotel stay","Hotel stay","Canada",,1,1,0,0,0,0,1
+"Hotel stay","Hotel stay","Chile",,1,1,0,0,0,0,1
+"Hotel stay","Hotel stay","China",,1,1,0,0,0,0,1
+"Hotel stay","Hotel stay","Colombia",,1,1,0,0,0,0,1
+"Hotel stay","Hotel stay","Costa Rica",,1,1,0,0,0,0,1
+"Hotel stay","Hotel stay","Czech Republic",,1,0,1,100,0,0,0
+"Hotel stay","Hotel stay","Egypt",,1,1,0,0,0,0,1
+"Hotel stay","Hotel stay","Fiji",,1,0,1,100,0,0,0
+"Hotel stay","Hotel stay","Finland",,1,0,1,100,0,0,0
+"Hotel stay","Hotel stay","France",,1,1,0,0,0,0,1
+"Hotel stay","Hotel stay","Germany",,1,1,0,0,0,0,1
+"Hotel stay","Hotel stay","Greece",,1,0,1,100,0,0,0
+"Hotel stay","Hotel stay","Hong Kong, China",,1,1,0,0,0,0,1
+"Hotel stay","Hotel stay","India",,1,1,0,0,0,0,1
+"Hotel stay","Hotel stay","Indonesia",,1,1,0,0,0,0,1
+"Hotel stay","Hotel stay","Ireland",,1,0,1,100,0,0,0
+"Hotel stay","Hotel stay","Israel",,1,0,1,100,0,0,0
+"Hotel stay","Hotel stay","Italy",,1,1,0,0,0,0,1
+"Hotel stay","Hotel stay","Japan",,1,1,0,0,0,0,1
+"Hotel stay","Hotel stay","Jordan",,1,1,0,0,0,0,1
+"Hotel stay","Hotel stay","Kazakhstan",,1,0,1,100,0,0,0
+"Hotel stay","Hotel stay","Korea",,1,1,0,0,0,0,1
+"Hotel stay","Hotel stay","Macau, China",,1,0,1,100,0,0,0
+"Hotel stay","Hotel stay","Malaysia",,1,1,0,0,0,0,1
+"Hotel stay","Hotel stay","Maldives",,1,1,0,0,0,0,1
+"Hotel stay","Hotel stay","Mexico",,1,1,0,0,0,0,1
+"Hotel stay","Hotel stay","Netherlands",,1,1,0,0,0,0,1
+"Hotel stay","Hotel stay","New Zealand",,1,0,1,100,0,0,0
+"Hotel stay","Hotel stay","Oman",,1,1,0,0,0,0,1
+"Hotel stay","Hotel stay","Panama",,1,0,1,100,0,0,0
+"Hotel stay","Hotel stay","Peru",,1,0,1,100,0,0,0
+"Hotel stay","Hotel stay","Philippines",,1,1,0,0,0,0,1
+"Hotel stay","Hotel stay","Poland",,1,0,1,100,0,0,0
+"Hotel stay","Hotel stay","Portugal",,1,1,0,0,0,0,1
+"Hotel stay","Hotel stay","Qatar",,1,1,0,0,0,0,1
+"Hotel stay","Hotel stay","Romania",,1,0,1,100,0,0,0
+"Hotel stay","Hotel stay","Russian Federation",,1,1,0,0,0,0,1
+"Hotel stay","Hotel stay","Saudi Arabia",,1,1,0,0,0,0,1
+"Hotel stay","Hotel stay","Singapore",,1,1,0,0,0,0,1
+"Hotel stay","Hotel stay","South Africa",,1,1,0,0,0,0,1
+"Hotel stay","Hotel stay","Spain",,1,1,0,0,0,0,1
+"Hotel stay","Hotel stay","Switzerland",,1,1,0,0,0,0,1
+"Hotel stay","Hotel stay","Taiwan, China",,1,0,1,100,0,0,0
+"Hotel stay","Hotel stay","Thailand",,1,1,0,0,0,0,1
+"Hotel stay","Hotel stay","Turkey",,1,1,0,0,0,0,1
+"Hotel stay","Hotel stay","United Arab Emirates",,1,1,0,0,0,0,1
+"Hotel stay","Hotel stay","United States",,1,1,0,0,0,0,1
+"Hotel stay","Hotel stay","Vietnam",,1,1,0,0,0,0,1
+"Homeworking","Office Equipment",,,1,1,0,0,0,0,1
+"Homeworking","Heating",,,1,1,0,0,0,0,1
+"Homeworking","Homeworking (office equipment + heating)",,,1,1,0,0,0,0,1
+"Outside of scopes","Electricity generated","Electricity: UK",,1,1,0,0,0,0,1

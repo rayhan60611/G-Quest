@@ -1,0 +1,6 @@
+"activity","raw_quantity","raw_unit","allocation","weekly_quantity","unit","factor","factor_unit","source","kg_co2e_week"
+"car",100,"passenger-km/week","one traveller; occupancy embedded",100,"passenger-km",0.164,"kg CO2e/passenger-km","https://www.umweltbundesamt.de/system/files/medien/366/bilder/dateien/vtv_2024_pv_tab_pdf.pdf",16.4
+"bus",30,"passenger-km/week","one traveller; occupancy embedded",30,"passenger-km",0.09,"kg CO2e/passenger-km","https://www.umweltbundesamt.de/system/files/medien/366/bilder/dateien/vtv_2024_pv_tab_pdf.pdf",2.7
+"regional",60,"passenger-km/week","one traveller; occupancy embedded",60,"passenger-km",0.044,"kg CO2e/passenger-km","https://www.umweltbundesamt.de/system/files/medien/366/bilder/dateien/vtv_2024_pv_tab_pdf.pdf",2.64
+"power",216.5,"household kWh/month","2 residents; 4.33 weeks/month",25,"kWh",0.406,"kg CO2e/kWh","https://www.umweltbundesamt.de/system/files/medien/11850/publikationen/2026-03/16_2026_CC.pdf",10.15
+"Covered activities only",,,,,,,,,31.89

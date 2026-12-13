@@ -1,0 +1,30 @@
+"test","expected_kg","observed_kg","display_kg","status","unavailable","pass"
+"100 personal car km","16.399999999999999","16.400000000000002","16.40","covered",,TRUE
+"30 local bus km","2.7000000000000002","2.6999999999999997","2.70","covered",,TRUE
+"60 regional rail km","2.6400000000000001","2.6399999999999997","2.64","covered",,TRUE
+"25 personal kWh","10.15","10.15","10.15","covered",,TRUE
+"Four covered activities","31.890000000000001","31.890000000000001","31.89","covered",,TRUE
+"240 monthly kWh shared by two","11.243076923076924","11.243076923076924","11.24","covered",,TRUE
+"Confirmed zero distance","0","0","0.00","covered",,TRUE
+"Confirmed zero electricity","0","0","0.00","covered",,TRUE
+"Missing electricity",,,,"unavailable","electricity_household:missing_quantity",TRUE
+"Missing distance",,,,"unavailable","car_average:missing_quantity",TRUE
+"Negative distance",,,,"unavailable","car_average:invalid_quantity",TRUE
+"Negative electricity",,,,"unavailable","electricity_household:invalid_quantity",TRUE
+"Invalid residents 0",,,,"unavailable","electricity_household:invalid_residents",TRUE
+"Invalid residents -1",,,,"unavailable","electricity_household:invalid_residents",TRUE
+"Invalid residents 1.5",,,,"unavailable","electricity_household:invalid_residents",TRUE
+"Invalid residents NA_real_",,,,"unavailable","electricity_household:invalid_residents",TRUE
+"Invalid residents NULL",,,,"unavailable","electricity_household:invalid_residents",TRUE
+"Unsupported motorcycle",,,,"unavailable","motorcycle:unsupported",TRUE
+"Vehicle distance rejected",,,,"unavailable","car_average:incompatible_unit",TRUE
+"No second occupancy division",,,,"unavailable","car_average:occupancy_already_embedded",TRUE
+"Charging unresolved","7","7.0000000000000009","7.00","partial","electricity_household:charging_overlap_risk",TRUE
+"Charging removed from 240 kWh","18.243076923076924","18.243076923076924","18.24","covered",,TRUE
+"Generic bus",,,,"unavailable","bus:ambiguous_service",TRUE
+"Generic train",,,,"unavailable","train:ambiguous_service",TRUE
+"Partial coverage","16.399999999999999","16.400000000000002","16.40","partial","motorcycle:unsupported|train:ambiguous_service",TRUE
+"Optional coach disabled",,,,"unavailable","bus_long_distance:inactive",TRUE
+"Walking assumption excluded",,,,"unavailable","walking:assumption_only",TRUE
+"Conventional cycle excluded",,,,"unavailable","cycling_conventional:assumption_only",TRUE
+"Pedelec explicitly enabled","0.029999999999999999","0.029999999999999999","0.03","covered",,TRUE

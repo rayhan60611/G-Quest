@@ -1,0 +1,193 @@
+"Level 1","Level 2","UOM","total","available","missing","missing_pct","zero","negative","positive"
+"Business travel- land","Cars (by market segment)","miles",288,176,112,38.8889,0,0,176
+"Business travel- land","Cars (by market segment)","km",288,176,112,38.8889,0,0,176
+"Managed assets- vehicles","Managed cars (by market segment)","miles",288,176,112,38.8889,0,0,176
+"Managed assets- vehicles","Managed cars (by market segment)","km",288,176,112,38.8889,0,0,176
+"Passenger vehicles","Cars (by market segment)","miles",288,176,112,38.8889,36,0,140
+"Passenger vehicles","Cars (by market segment)","km",288,176,112,38.8889,36,0,140
+"Refrigerant & other","Blends","kg",252,195,57,22.619,1,0,194
+"Business travel- land","Cars (by size)","miles",128,120,8,6.25,0,0,120
+"Business travel- land","Cars (by size)","km",128,120,8,6.25,0,0,120
+"Freighting goods","HGV (non-refrigerated, all diesel)","miles",128,128,0,0,0,0,128
+"Freighting goods","HGV (non-refrigerated, all diesel)","tonne.km",128,96,32,25,0,0,96
+"Freighting goods","HGV (non-refrigerated, all diesel)","km",128,128,0,0,0,0,128
+"Freighting goods","HGV (refrigerated, all diesel)","miles",128,128,0,0,0,0,128
+"Freighting goods","HGV (refrigerated, all diesel)","tonne.km",128,96,32,25,0,0,96
+"Freighting goods","HGV (refrigerated, all diesel)","km",128,128,0,0,0,0,128
+"Managed assets- vehicles","Managed cars (by size)","miles",128,120,8,6.25,0,0,120
+"Managed assets- vehicles","Managed cars (by size)","km",128,120,8,6.25,0,0,120
+"Managed assets- vehicles","Managed HGV (non-refrigerated, all diesel)","km",128,128,0,0,0,0,128
+"Managed assets- vehicles","Managed HGV (refrigerated, all diesel)","km",128,128,0,0,0,0,128
+"Passenger vehicles","Cars (by size)","miles",128,120,8,6.25,16,0,104
+"Passenger vehicles","Cars (by size)","km",128,120,8,6.25,16,0,104
+"Delivery vehicles","HGV (non-refrigerated, all diesel)","miles",128,128,0,0,0,0,128
+"Delivery vehicles","HGV (non-refrigerated, all diesel)","km",128,128,0,0,0,0,128
+"Delivery vehicles","HGV (refrigerated, all diesel)","miles",128,128,0,0,0,0,128
+"Delivery vehicles","HGV (refrigerated, all diesel)","km",128,128,0,0,0,0,128
+"Freighting goods","Cargo ship","tonne.km",116,116,0,0,0,0,116
+"Business travel- air","Flights","passenger.km",112,112,0,0,0,0,112
+"Freighting goods","Vans","miles",112,68,44,39.2857,0,0,68
+"Freighting goods","Vans","tonne.km",112,68,44,39.2857,0,0,68
+"Freighting goods","Vans","km",112,68,44,39.2857,0,0,68
+"Managed assets- vehicles","Managed vans","km",112,68,44,39.2857,0,0,68
+"Delivery vehicles","Vans","miles",112,68,44,39.2857,16,0,52
+"Delivery vehicles","Vans","km",112,68,44,39.2857,16,0,52
+"Refrigerant & other","Kyoto protocol products","kg",99,66,33,33.3333,0,0,66
+"Freighting goods","Sea tanker","tonne.km",96,96,0,0,0,0,96
+"Waste disposal","Construction","tonnes",91,30,61,67.033,0,0,30
+"UK electricity T&D for EVs","Cars (by market segment)","miles",72,68,4,5.5556,0,0,68
+"UK electricity T&D for EVs","Cars (by market segment)","km",72,68,4,5.5556,0,0,68
+"WTT- pass vehs & travel- land","WTT- cars (by market segment)","miles",72,44,28,38.8889,0,0,44
+"WTT- pass vehs & travel- land","WTT- cars (by market segment)","km",72,44,28,38.8889,0,0,44
+"UK electricity for EVs","Cars (by market segment)","miles",72,68,4,5.5556,0,0,68
+"UK electricity for EVs","Cars (by market segment)","km",72,68,4,5.5556,0,0,68
+"Fuels","Liquid fuels","tonnes",68,68,0,0,0,0,68
+"Fuels","Liquid fuels","litres",68,64,4,5.8824,0,0,64
+"Fuels","Liquid fuels","kWh (Net CV)",68,68,0,0,0,0,68
+"Fuels","Liquid fuels","kWh (Gross CV)",68,68,0,0,0,0,68
+"Waste disposal","Plastic","tonnes",63,36,27,42.8571,0,0,36
+"Refrigerant & other","Montreal protocol products","kg",60,40,20,33.3333,0,0,40
+"Hotel stay","Hotel stay","Room per night",55,39,16,29.0909,0,0,39
+"Material use","Construction","tonnes",52,25,27,51.9231,1,0,24
+"Refrigerant & other","Fluorinated ethers","kg",45,30,15,33.3333,0,0,30
+"SECR kWh pass & delivery vehs","Cars (by market segment)","miles",45,44,1,2.2222,9,0,35
+"SECR kWh pass & delivery vehs","Cars (by market segment)","km",45,44,1,2.2222,9,0,35
+"Refrigerant & other","Other products","kg",42,28,14,33.3333,0,0,28
+"Material use","Plastic","tonnes",36,18,18,50,0,0,18
+"Waste disposal","Electrical items","tonnes",35,13,22,62.8571,0,0,13
+"Waste disposal","Refuse","tonnes",35,21,14,40,0,0,21
+"Fuels","Gaseous fuels","tonnes",32,32,0,0,0,0,32
+"Fuels","Gaseous fuels","kWh (Net CV)",32,32,0,0,0,0,32
+"Fuels","Gaseous fuels","kWh (Gross CV)",32,32,0,0,0,0,32
+"UK electricity T&D for EVs","Cars (by size)","miles",32,32,0,0,0,0,32
+"UK electricity T&D for EVs","Cars (by size)","km",32,32,0,0,0,0,32
+"UK electricity T&D for EVs","Vans","miles",32,24,8,25,0,0,24
+"UK electricity T&D for EVs","Vans","tonne.km",32,24,8,25,0,0,24
+"UK electricity T&D for EVs","Vans","km",32,24,8,25,0,0,24
+"WTT- pass vehs & travel- land","WTT- cars (by size)","miles",32,30,2,6.25,0,0,30
+"WTT- pass vehs & travel- land","WTT- cars (by size)","km",32,30,2,6.25,0,0,30
+"Freighting goods","Freight flights","tonne.km",32,32,0,0,0,0,32
+"WTT- delivery vehs & freight","WTT- HGV (non-refrigerated, all diesel)","miles",32,32,0,0,0,0,32
+"WTT- delivery vehs & freight","WTT- HGV (non-refrigerated, all diesel)","tonne.km",32,24,8,25,0,0,24
+"WTT- delivery vehs & freight","WTT- HGV (non-refrigerated, all diesel)","km",32,32,0,0,0,0,32
+"WTT- delivery vehs & freight","WTT- HGV (refrigerated, all diesel)","miles",32,32,0,0,0,0,32
+"WTT- delivery vehs & freight","WTT- HGV (refrigerated, all diesel)","tonne.km",32,24,8,25,0,0,24
+"WTT- delivery vehs & freight","WTT- HGV (refrigerated, all diesel)","km",32,32,0,0,0,0,32
+"SECR kWh pass & delivery vehs","Cars (by size)","miles",32,30,2,6.25,4,0,26
+"SECR kWh pass & delivery vehs","Cars (by size)","km",32,30,2,6.25,4,0,26
+"SECR kWh pass & delivery vehs","HGV (non-refrigerated, all diesel)","miles",32,32,0,0,0,0,32
+"SECR kWh pass & delivery vehs","HGV (non-refrigerated, all diesel)","tonne.km",32,24,8,25,0,0,24
+"SECR kWh pass & delivery vehs","HGV (non-refrigerated, all diesel)","km",32,32,0,0,0,0,32
+"SECR kWh pass & delivery vehs","HGV (refrigerated, all diesel)","miles",32,32,0,0,0,0,32
+"SECR kWh pass & delivery vehs","HGV (refrigerated, all diesel)","tonne.km",32,24,8,25,0,0,24
+"SECR kWh pass & delivery vehs","HGV (refrigerated, all diesel)","km",32,32,0,0,0,0,32
+"UK electricity for EVs","Cars (by size)","miles",32,32,0,0,0,0,32
+"UK electricity for EVs","Cars (by size)","km",32,32,0,0,0,0,32
+"UK electricity for EVs","Vans","miles",32,24,8,25,0,0,24
+"UK electricity for EVs","Vans","tonne.km",32,24,8,25,0,0,24
+"UK electricity for EVs","Vans","km",32,24,8,25,0,0,24
+"WTT- delivery vehs & freight","WTT- cargo ship","tonne.km",29,29,0,0,0,0,29
+"Material use","Electrical items","tonnes",28,7,21,75,0,0,7
+"Waste disposal","Metal","tonnes",28,16,12,42.8571,0,0,16
+"WTT- business travel- air","WTT- flights","passenger.km",28,28,0,0,0,0,28
+"WTT- delivery vehs & freight","WTT- vans","miles",28,17,11,39.2857,0,0,17
+"WTT- delivery vehs & freight","WTT- vans","tonne.km",28,17,11,39.2857,0,0,17
+"WTT- delivery vehs & freight","WTT- vans","km",28,17,11,39.2857,0,0,17
+"SECR kWh pass & delivery vehs","Vans","miles",28,17,11,39.2857,4,0,13
+"SECR kWh pass & delivery vehs","Vans","tonne.km",28,17,11,39.2857,4,0,13
+"SECR kWh pass & delivery vehs","Vans","km",28,17,11,39.2857,4,0,13
+"Fuels","Gaseous fuels","litres",24,24,0,0,0,0,24
+"Fuels","Solid fuels","tonnes",24,24,0,0,0,0,24
+"Fuels","Solid fuels","kWh (Net CV)",24,24,0,0,0,0,24
+"Fuels","Solid fuels","kWh (Gross CV)",24,24,0,0,0,0,24
+"WTT- delivery vehs & freight","WTT- sea tanker","tonne.km",24,24,0,0,0,0,24
+"Waste disposal","Other","tonnes",21,11,10,47.619,0,0,11
+"Waste disposal","Paper","tonnes",21,12,9,42.8571,0,0,12
+"SECR kWh UK electricity for EVs","Cars (by market segment)","miles",18,17,1,5.5556,0,0,17
+"SECR kWh UK electricity for EVs","Cars (by market segment)","km",18,17,1,5.5556,0,0,17
+"WTT- fuels","Liquid fuels","tonnes",17,17,0,0,0,0,17
+"WTT- fuels","Liquid fuels","litres",17,13,4,23.5294,0,0,13
+"WTT- fuels","Liquid fuels","kWh (Net CV)",17,17,0,0,0,0,17
+"WTT- fuels","Liquid fuels","kWh (Gross CV)",17,17,0,0,0,0,17
+"Material use","Other","tonnes",16,5,11,68.75,0,0,5
+"Material use","Metal","tonnes",16,8,8,50,0,0,8
+"Business travel- land","Motorbike","miles",16,16,0,0,0,0,16
+"Business travel- land","Motorbike","km",16,16,0,0,0,0,16
+"Business travel- land","Bus","passenger.km",16,16,0,0,0,0,16
+"Business travel- land","Rail","passenger.km",16,16,0,0,0,0,16
+"Managed assets- vehicles","Managed motorbikes","miles",16,16,0,0,0,0,16
+"Managed assets- vehicles","Managed motorbikes","km",16,16,0,0,0,0,16
+"Passenger vehicles","Motorbike","miles",16,16,0,0,0,0,16
+"Passenger vehicles","Motorbike","km",16,16,0,0,0,0,16
+"WTT- bioenergy","WTT- biofuel","litres",13,11,2,15.3846,0,0,11
+"WTT- bioenergy","WTT- biofuel","GJ",13,13,0,0,0,0,13
+"WTT- bioenergy","WTT- biofuel","kg",13,13,0,0,0,0,13
+"Bioenergy","Biofuel","litres",13,11,2,15.3846,0,0,11
+"Bioenergy","Biofuel","GJ",13,13,0,0,0,0,13
+"Bioenergy","Biofuel","kg",13,13,0,0,0,0,13
+"Outside of scopes","Biofuel","litres",13,11,2,15.3846,0,0,11
+"Outside of scopes","Biofuel","GJ",13,13,0,0,0,0,13
+"Outside of scopes","Biofuel","kg",13,13,0,0,0,0,13
+"Material use","Paper","tonnes",12,6,6,50,0,0,6
+"Business travel- sea","Ferry","passenger.km",12,12,0,0,0,0,12
+"Fuels","Gaseous fuels","cubic metres",8,8,0,0,0,0,8
+"Heat and steam","Heat and steam","kWh",8,8,0,0,0,0,8
+"WTT- fuels","Gaseous fuels","tonnes",8,8,0,0,0,0,8
+"WTT- fuels","Gaseous fuels","kWh (Net CV)",8,8,0,0,0,0,8
+"WTT- fuels","Gaseous fuels","kWh (Gross CV)",8,8,0,0,0,0,8
+"Material use","Organic","tonnes",8,2,6,75,0,0,2
+"Business travel- land","Taxis","passenger.km",8,8,0,0,0,0,8
+"Business travel- land","Taxis","km",8,8,0,0,0,0,8
+"WTT- delivery vehs & freight","WTT- freight flights","tonne.km",8,8,0,0,0,0,8
+"SECR kWh UK electricity for EVs","Cars (by size)","miles",8,8,0,0,0,0,8
+"SECR kWh UK electricity for EVs","Cars (by size)","km",8,8,0,0,0,0,8
+"SECR kWh UK electricity for EVs","Vans","miles",8,6,2,25,0,0,6
+"SECR kWh UK electricity for EVs","Vans","tonne.km",8,6,2,25,0,0,6
+"SECR kWh UK electricity for EVs","Vans","km",8,6,2,25,0,0,6
+"WTT- fuels","Gaseous fuels","litres",6,6,0,0,0,0,6
+"WTT- fuels","Solid fuels","tonnes",6,6,0,0,0,0,6
+"WTT- fuels","Solid fuels","kWh (Net CV)",6,6,0,0,0,0,6
+"WTT- fuels","Solid fuels","kWh (Gross CV)",6,6,0,0,0,0,6
+"WTT- bioenergy","WTT- biomass","tonnes",4,4,0,0,0,0,4
+"WTT- bioenergy","WTT- biomass","kWh",4,4,0,0,0,0,4
+"Transmission and distribution","T&D- UK electricity","kWh",4,4,0,0,0,0,4
+"Transmission and distribution","Distribution - district heat & steam","kWh",4,4,0,0,0,0,4
+"Bioenergy","Biomass","tonnes",4,4,0,0,0,0,4
+"Bioenergy","Biomass","kWh",4,4,0,0,0,0,4
+"WTT- pass vehs & travel- land","WTT- motorbike","miles",4,4,0,0,0,0,4
+"WTT- pass vehs & travel- land","WTT- motorbike","km",4,4,0,0,0,0,4
+"WTT- pass vehs & travel- land","WTT- bus","passenger.km",4,4,0,0,0,0,4
+"WTT- pass vehs & travel- land","WTT- rail","passenger.km",4,4,0,0,0,0,4
+"Freighting goods","Rail","tonne.km",4,4,0,0,0,0,4
+"Managed assets- electricity","Electricity generated","kWh",4,4,0,0,0,0,4
+"Outside of scopes","Biomass","tonnes",4,4,0,0,0,0,4
+"Outside of scopes","Biomass","kWh",4,4,0,0,0,0,4
+"SECR kWh pass & delivery vehs","Motorbike","miles",4,4,0,0,0,0,4
+"SECR kWh pass & delivery vehs","Motorbike","km",4,4,0,0,0,0,4
+"UK electricity","Electricity generated","kWh",4,4,0,0,0,0,4
+"WTT- business travel- sea","WTT- ferry","passenger.km",3,3,0,0,0,0,3
+"WTT- fuels","Gaseous fuels","cubic metres",2,2,0,0,0,0,2
+"WTT- bioenergy","WTT- biogas","tonnes",2,2,0,0,1,0,1
+"WTT- bioenergy","WTT- biogas","kWh",2,2,0,0,1,0,1
+"WTT- heat and steam","WTT- heat and steam","kWh",2,2,0,0,0,0,2
+"Bioenergy","Biogas","tonnes",2,2,0,0,0,0,2
+"Bioenergy","Biogas","kWh",2,2,0,0,0,0,2
+"WTT- pass vehs & travel- land","WTT- taxis","passenger.km",2,2,0,0,0,0,2
+"WTT- pass vehs & travel- land","WTT- taxis","km",2,2,0,0,0,0,2
+"Outside of scopes","Biogas","tonnes",2,2,0,0,0,0,2
+"Outside of scopes","Biogas","kWh",2,2,0,0,0,0,2
+"Outside of scopes","Forecourt fuels containing biofuel","tonnes",2,2,0,0,0,0,2
+"Outside of scopes","Forecourt fuels containing biofuel","litres",2,2,0,0,0,0,2
+"Outside of scopes","Forecourt fuels containing biofuel","kWh",2,2,0,0,0,0,2
+"WTT- UK electricity","WTT- UK electricity (generation)","kWh",1,1,0,0,0,0,1
+"WTT- UK electricity","WTT- UK electricity (T&D)","kWh",1,1,0,0,0,0,1
+"WTT- heat and steam","WTT- district heat & steam distribution","kWh",1,1,0,0,0,0,1
+"Water supply","Water supply","million litres",1,1,0,0,0,0,1
+"Water supply","Water supply","cubic metres",1,1,0,0,0,0,1
+"Water treatment","Water treatment","million litres",1,1,0,0,0,0,1
+"Water treatment","Water treatment","cubic metres",1,1,0,0,0,0,1
+"WTT- delivery vehs & freight","WTT- rail","tonne.km",1,1,0,0,0,0,1
+"Homeworking","Office Equipment","per FTE Working Hour",1,1,0,0,0,0,1
+"Homeworking","Heating","per FTE Working Hour",1,1,0,0,0,0,1
+"Homeworking","Homeworking (office equipment + heating)","per FTE Working Hour",1,1,0,0,0,0,1
+"Outside of scopes","Electricity generated","kWh",1,1,0,0,0,0,1

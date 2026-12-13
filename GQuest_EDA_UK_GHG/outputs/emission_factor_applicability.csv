@@ -1,0 +1,17 @@
+"activity","de_key","uk_key","input","requirement","applicability","recommended_source"
+"Average car","car","car","Personal passenger-km/week","Personal travel only; do not divide again by Q4","Clarify Q1","https://www.umweltbundesamt.de/system/files/medien/366/bilder/dateien/vtv_2024_pv_tab_pdf.pdf"
+"Petrol car","petrol","petrol","Personal passenger-km/week","Requires fuel-specific input","Future","https://www.umweltbundesamt.de/system/files/medien/366/bilder/dateien/vtv_2024_pv_tab_pdf.pdf"
+"Diesel car","diesel","diesel","Personal passenger-km/week","Requires fuel-specific input","Future","https://www.umweltbundesamt.de/system/files/medien/366/bilder/dateien/vtv_2024_pv_tab_pdf.pdf"
+"Hybrid car","hybrid","hybrid","Personal passenger-km/week","Confirm hybrid definition and plug-in share","Future","https://www.umweltbundesamt.de/system/files/medien/366/bilder/dateien/vtv_2024_pv_tab_pdf.pdf"
+"Battery electric car","bev","bev","Personal passenger-km/week","Identify BEV and exclude home charging overlap","Future","https://www.umweltbundesamt.de/system/files/medien/366/bilder/dateien/vtv_2024_pv_tab_pdf.pdf"
+"Local bus","bus","bus","Personal passenger-km/week","Confirm Q2 local service","Split Q2","https://www.umweltbundesamt.de/system/files/medien/366/bilder/dateien/vtv_2024_pv_tab_pdf.pdf"
+"Scheduled coach","coach","coach","Personal passenger-km/week","Scheduled long-distance bus only","Split Q2","https://www.umweltbundesamt.de/system/files/medien/366/bilder/dateien/vtv_2024_pv_tab_pdf.pdf"
+"Regional rail","regional","rail","Personal passenger-km/week","Confirm Q3 regional","Split Q3","https://www.umweltbundesamt.de/system/files/medien/366/bilder/dateien/vtv_2024_pv_tab_pdf.pdf"
+"Long-distance rail","long","rail","Personal passenger-km/week","Confirm Q3 long-distance","Split Q3","https://www.umweltbundesamt.de/system/files/medien/366/bilder/dateien/vtv_2024_pv_tab_pdf.pdf"
+"Metro","urban","metro","Personal passenger-km/week","Combined urban class only; no separate mode rate","Future","https://www.umweltbundesamt.de/system/files/medien/366/bilder/dateien/vtv_2024_pv_tab_pdf.pdf"
+"Tram","urban","tram","Personal passenger-km/week","Combined urban class only; no separate mode rate","Future","https://www.umweltbundesamt.de/system/files/medien/366/bilder/dateien/vtv_2024_pv_tab_pdf.pdf"
+"Motorcycle",,"motorcycle","Vehicle-km and occupancy if supported","No matching TREMOD table row","Unsupported",
+"Household electricity","power","power","Household kWh/month and residents","Q5 and Q6; exclude transport charging; equal shares","National proxy","https://www.umweltbundesamt.de/system/files/medien/11850/publikationen/2026-03/16_2026_CC.pdf"
+"Walking",,,"Personal km/week","Zero propulsion only; no lifecycle factor","Qualitative",
+"Conventional bicycle",,,"Personal km/week","Zero propulsion only; no lifecycle factor","Qualitative",
+"Pedelec","pedelec",,"Personal km/week","Electric assist; energy included","Future","https://www.umweltbundesamt.de/system/files/medien/366/bilder/dateien/vtv_2024_pv_tab_pdf.pdf"
