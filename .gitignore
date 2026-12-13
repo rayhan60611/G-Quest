@@ -39,3 +39,26 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Local development execution reports
+/Prompt_Output/
+**/codex_phase_*_output.txt
+
+# Local credentials, temporary files and caches
+.env
+.env.*
+!.env.example
+*.tmp
+.cache/
+__pycache__/
+.pytest_cache/
+.r-library/
+
+# Private survey inputs
+**/survey/responses/
+**/survey/raw/
+**/survey/responses*.csv
+**/survey_responses.*
+**/raw_survey_responses.*
+**/datasets/raw/*
+!**/datasets/raw/.gitkeep
