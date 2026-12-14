@@ -67,6 +67,23 @@ Behavioural impact has yet to be evaluated. Formal academic approval is pending.
 
 The typical first-use flow is **profile → assessment → activity input → insights → home**. The bottom navigation provides **Home**, **Explore** (recommendations), **Active**, and **Impact** (insights). The Library and Challenge Details can be opened from relevant screens.
 
+## 8-Screen Showcase
+
+| 01 · Welcome | 02 · Home | 03 · Lifestyle Assessment | 04 · Carbon Insight |
+| :---: | :---: | :---: | :---: |
+| <img src="requirements/01_Welcome.svg" alt="01 Welcome screen" width="180" /> | <img src="requirements/02_Home.svg" alt="02 Home screen" width="180" /> | <img src="requirements/03_Lifestyle_Assessment.svg" alt="03 Lifestyle Assessment screen" width="180" /> | <img src="requirements/04_Carbon_Insight.svg" alt="04 Carbon Insight screen" width="180" /> |
+
+| 05 · Smart Recommendations | 06 · Challenge Library | 07 · Challenge Details | 08 · Completed (Progress) |
+| :---: | :---: | :---: | :---: |
+| <img src="requirements/05_Smart_Recommendations.svg" alt="05 Smart Recommendations screen" width="180" /> | <img src="requirements/06_Challenge_Library.svg" alt="06 Challenge Library screen" width="180" /> | <img src="requirements/07_Challenge_Details.svg" alt="07 Challenge Details screen" width="180" /> | <img src="requirements/08_Challenge_Progress_Completed.svg" alt="08 Challenge Progress Completed screen" width="180" /> |
+
+<details>
+<summary>Bonus variant: 08 · Active Progress</summary>
+<p align="center">
+  <img src="requirements/BONUS_08_Active_Progress_Variant.svg" alt="Active Progress variant screen" width="200" />
+</p>
+</details>
+
 ## Lifestyle Assessment Questionnaire (Q1–Q13)
 
 The `/assessment` screen implements the **GQUEST-23** progressive questionnaire (`Intro / Privacy Note → Steps 1–5 → Review & Edit → Summary`). Every field is stored in SQLite using an explicit tri-state contract (`{ state: 'answered' | 'unknown' | 'skipped', value }`), so missing or unknown answers are never silently converted to `0`.
