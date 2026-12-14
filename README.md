@@ -49,6 +49,54 @@ Behavioural impact has yet to be evaluated. Formal academic approval is pending.
 - **History and rewards.** Review active and completed activities, GreenPoints totals and transaction history. Completion earns points once per challenge per local day. Points measure participation and do not certify avoided emissions. See [reward rules](docs/points-and-rewards.md).
 - **Environmental awareness.** Enter weekly car travel and electricity use to view indicative estimates in Insights. See [calculation boundaries](#carbon-estimation).
 
+## Screens
+
+| Route | Screen | What it does |
+| --- | --- | --- |
+| `/` | Welcome / profile setup | Collects required profile details, then starts onboarding or returns the user to their next step. |
+| `/assessment` | Lifestyle assessment | Progressive `Q1–Q13` tri-state questionnaire with conditional fields, validation, and review/edit. |
+| `/activity` | Weekly activity input | Collects car kilometres and home electricity use for the estimate. |
+| `/home` | Home dashboard | Shows points, completed challenges, the active quest, and suggested challenges with tailored reasons. |
+| `/recommendations` | Smart recommendations | Displays ranked challenges, footprint/habit reasons, and estimated weekly CO₂e potential. |
+| `/library` | Challenge library | Searches and filters the challenge catalog across Mobility, Food, Energy, and Waste. |
+| `/details/[id]` | Challenge details | Shows a selected challenge and lets the user join or resume it. |
+| `/active` | Active progress | Shows the active challenge, check-ins, and progress toward its target. |
+| `/completed` | Completion | Celebrates a completed challenge, shows points awarded, and suggests the next quest. |
+| `/insights` | Carbon insight | Displays the estimate based on saved weekly activity inputs. |
+| `/profile` | Profile | Updates the user's saved profile and optional photo. |
+
+The typical first-use flow is **profile → assessment → activity input → insights → home**. The bottom navigation provides **Home**, **Explore** (recommendations), **Active**, and **Impact** (insights). The Library and Challenge Details can be opened from relevant screens.
+
+## Lifestyle Assessment Questionnaire (Q1–Q13)
+
+The `/assessment` screen implements the **GQUEST-23** progressive questionnaire (`Intro / Privacy Note → Steps 1–5 → Review & Edit → Summary`). Every field is stored in SQLite using an explicit tri-state contract (`{ state: 'answered' | 'unknown' | 'skipped', value }`), so missing or unknown answers are never silently converted to `0`.
+
+| Step | ID | Field | Type / Unit | Rules & Notes |
+| --- | --- | --- | --- | --- |
+| **1. Transport** | Q1 | `car_km_week` | Decimal `≥ 0` (`km/week`) | Personal travel as driver or passenger |
+| | Q2 | `bus_km_week` | Decimal `≥ 0` (`km/week`) | Weekly bus travel |
+| | Q3 | `train_km_week` | Decimal `≥ 0` (`km/week`) | Weekly train / rail travel |
+| | Q4 | `car_occupants_avg` | Integer `≥ 1` (`persons`) | **Conditional:** shown only when `car_km_week > 0`; cleared otherwise |
+| **2. Household Electricity** | Q5 | `electricity_kwh_month` | Decimal `≥ 0` (`kWh/month`) | Optional estimate from an electricity bill |
+| | Q6 | `household_size` | Integer `≥ 1` (`persons`) | **Conditional:** shown only when `electricity_kwh_month > 0`; never assumed to be `1` |
+| **3. Food** | Q7 | `beef_meals_week` | Integer `≥ 0` (`meals/week`) | Shapes recommendations only |
+| | Q8 | `chicken_meals_week` | Integer `≥ 0` (`meals/week`) | Shapes recommendations only |
+| | Q9 | `vegetarian_meals_week` | Integer `≥ 0` (`meals/week`) | Meals without meat or fish; recommendations only |
+| **4. Consumer Purchases** | Q10 | `clothing_items_month` | Integer `≥ 0` (`items/month`) | New clothing items (excluding second-hand); recommendations only |
+| | Q11 | `electronics_items_year` | Integer `≥ 0` (`items/year`) | Devices (phone, laptop, tablet; not accessories); recommendations only |
+| **5. Challenge Preferences** | Q12 | `preferred_focus` | Single choice | `Transport`, `Home energy`, `Food`, `Shopping`, or `No preference` |
+| | Q13 | `time_budget_band` | Single choice | `Under 30 min`, `30-60 min`, `1-2 hours`, `Over 2 hours`, or `Not sure` |
+
+> **Partial coverage & honesty:** Only answered Transport (`Q1–Q4`) and Electricity (`Q5–Q6` with `household_size`) inputs contribute to the indicative partial CO₂e estimate. If all numeric estimate inputs are unknown or skipped, the app displays `"Insufficient information for a carbon estimate"` rather than `0 kg CO₂e`.
+
+## How it works
+
+1. On startup, the app initializes `greenquest.db`, checks and applies schema migrations, and hydrates the Zustand store from SQLite.
+2. A one-time migration imports legacy onboarding answers from AsyncStorage. New app data is written to SQLite.
+3. Assessment answers and weekly activity inputs are mapped by `lib/recommendations.ts` to `src/services/recommender/`. `getRecommendedChallenges()` attempts an optional ML predictor first and falls back to `getRuleBasedRecommendations()`. See [`docs/recommendation-rules.md`](docs/recommendation-rules.md) for rule details.
+4. Joining a challenge creates (or resumes) that day's participation, which moves **Joined → In Progress → Completed**: **Start quest** begins the activity, and each check-in is saved to the local activity log. GreenPoints are awarded once, in the same transaction that completes the participation, and are recorded as a reward transaction. The device's local calendar date decides the day, so the next day the challenge is Available again and a new participation is created; earlier participations are kept.
+5. The carbon calculator in `lib/carbonCalculator.ts` validates weekly input and computes a category estimate using prototype coefficients. See [`docs/carbon-estimation.md`](docs/carbon-estimation.md) for formulas, limits, and caveats.
+
 ## How recommendations work
 
 The [application bridge](lib/recommendations.ts) combines assessment answers, activity inputs and preferences with the catalogue and participation history. The [rule engine](src/services/recommender/ruleEngine.ts) filters prior participation and checks feasibility, including available time and equipment. It ranks candidates using factors including habits, difficulty and preferred focus. If none qualify, it can return starter challenges or fall back to the catalogue, so the usual filters are not guaranteed in that path.
