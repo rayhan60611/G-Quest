@@ -1,7 +1,6 @@
 import type { ActivityInputs } from "@/lib/carbonCalculator";
 import type { ChallengeCategory } from "@/lib/challenges";
 import type { AnonymousProfile } from "@/lib/anonymousProfile";
-import type { LifestyleQuestionnaire } from "@/lib/lifestyleQuestionnaire";
 import type { PointsTransaction } from "@/lib/points";
 import type { UserProfile } from "@/lib/userProfile";
 
@@ -39,7 +38,8 @@ export type PersistedAppData = {
   userProfile: UserProfile;
   assessmentStep: number;
   answers: Record<number, string>;
-  lifestyleQuestionnaire: LifestyleQuestionnaire | null;
+  /** Untrusted JSON. Decode by version before exposing to consumers. */
+  lifestyleQuestionnaire: unknown;
   hasCompletedOnboarding: boolean;
   activityInputs: ActivityInputs | null;
   activeChallengeId: string | null;

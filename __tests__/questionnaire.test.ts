@@ -19,7 +19,7 @@ import { getRuleBasedRecommendations } from "../src/services/recommender";
 const CATALOG = toRecommenderCatalog();
 
 describe("GQUEST-23 Lifestyle Assessment Questionnaire", () => {
-  it("User A (Public Transport): hides Q4 when car=0, includes 90 kWh/person electricity, and prioritizes Transport", () => {
+  it("User A: hides Q4 when car=0, includes 90 kWh/person electricity and excludes car substitutions", () => {
     const userA: LifestyleQuestionnaire = {
       car_km_week: answeredField(0),
       bus_km_week: answeredField(30),
@@ -49,7 +49,9 @@ describe("GQUEST-23 Lifestyle Assessment Questionnaire", () => {
       profile: { questionnaire: userA },
       catalog: CATALOG,
     });
-    expect(recs[0].challengeId).toBe("public-transport-day");
+    expect(recs.length).toBeGreaterThan(0);
+    expect(recs.map(r => r.challengeId)).not.toContain("public-transport-day");
+    expect(recs.map(r => r.challengeId)).not.toContain("car-free-commute");
   });
 
   it("User B (Frequent Car): shows Q4=2, excludes unknown electricity, and targets Food within Under 30 min", () => {

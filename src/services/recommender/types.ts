@@ -74,6 +74,7 @@ export type RecommendationOutput = {
 };
 
 export type RecommenderInput = {
+  ruleBasedRecommendationInputs?: import("../../../lib/questionnaireAdapters").RuleBasedRecommendationInputs | null;
   profile: UserAssessmentProfile | null | undefined;
   catalog: RecommenderChallengeItem[];
   history?: UserParticipationHistory | null;

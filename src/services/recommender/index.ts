@@ -1,4 +1,4 @@
-import { getRuleBasedRecommendations } from "./ruleEngine";
+import { eligibleLegacyCandidates, getRuleBasedRecommendations } from "./ruleEngine";
 import type {
   MlModelPredictor,
   RecommendationOutput,
@@ -20,7 +20,9 @@ function isValidMlOutput(
     return false;
   }
 
-  const catalogIds = new Set(input.catalog.map((item) => item.id));
+  const { feasible } = eligibleLegacyCandidates(input);
+  const catalogIds = new Set(feasible.map(item => item.id));
+  if (new Set(items.map(item => item?.challengeId)).size !== items.length) return false;
   return items.every(
     (item) =>
       typeof item?.challengeId === "string" &&
@@ -36,15 +38,14 @@ export async function getRecommendedChallenges(
   input: RecommenderInput,
   mlPredictor?: MlModelPredictor | null,
 ): Promise<RecommendationOutput[]> {
+  if (input.ruleBasedRecommendationInputs !== undefined) return getRuleBasedRecommendations(input);
+  const count = Math.min(3, input.limit ?? 3);
+  if (!Number.isInteger(count) || count < 1) return [];
   if (mlPredictor) {
     try {
       const mlResults = await mlPredictor(input);
       if (isValidMlOutput(mlResults, input)) {
-        const sliced =
-          typeof input.limit === "number" && input.limit > 0
-            ? mlResults.slice(0, input.limit)
-            : mlResults;
-        return sliced.map((item) => ({
+        return mlResults.slice(0, count).map((item) => ({
           ...item,
           source: "ml",
         }));
@@ -54,5 +55,5 @@ export async function getRecommendedChallenges(
     }
   }
 
-  return getRuleBasedRecommendations(input);
+  return getRuleBasedRecommendations({ ...input, limit: count });
 }

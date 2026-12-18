@@ -14,7 +14,8 @@ import type {
   ChallengeProgress,
   PersistedAppData,
 } from "@/lib/domain";
-import type { LifestyleQuestionnaire } from "@/lib/lifestyleQuestionnaire";
+import type { LifestyleQuestionnaireV2 } from "./questionnaireV2";
+import { decodeAssessment, parseStoredAssessment, validV2 } from "./questionnaireStorage";
 import type { PointsTransaction } from "@/lib/points";
 import {
   acquireDatabaseOwnership,
@@ -605,9 +606,7 @@ export async function loadPersistedAppData(): Promise<PersistedAppData> {
     },
     assessmentStep: profile.assessment_step,
     answers: parseAnswers(JSON.parse(profile.answers_json) as unknown),
-    lifestyleQuestionnaire: profile.lifestyle_questionnaire_json
-      ? (JSON.parse(profile.lifestyle_questionnaire_json) as LifestyleQuestionnaire)
-      : null,
+    lifestyleQuestionnaire: parseStoredAssessment(profile.lifestyle_questionnaire_json),
     hasCompletedOnboarding: profile.onboarding_complete === 1,
     activityInputs: assessment
       ? {
@@ -656,17 +655,37 @@ export async function saveAssessment(
 }
 
 export async function saveLifestyleQuestionnaire(
-  questionnaire: LifestyleQuestionnaire,
-  hasCompletedOnboarding: boolean,
-): Promise<void> {
+  questionnaire: LifestyleQuestionnaireV2,
+): Promise<LifestyleQuestionnaireV2> {
+  const json = JSON.stringify(questionnaire);
+  const snapshot = parseStoredAssessment(json);
+  if (!validV2(questionnaire) || !validV2(snapshot)) {
+    throw new Error("Please review the assessment before saving.");
+  }
   const db = await getDatabase();
-  await db.runAsync(
-    `UPDATE app_profile
-     SET lifestyle_questionnaire_json = ?, onboarding_complete = ?
-     WHERE id = 1`,
-    JSON.stringify(questionnaire),
-    hasCompletedOnboarding ? 1 : 0,
-  );
+  await db.withTransactionAsync(async () => {
+    const row = await db.getFirstAsync<{ lifestyle_questionnaire_json: string | null }>(
+      "SELECT lifestyle_questionnaire_json FROM app_profile WHERE id = 1",
+    );
+    if (!row) throw new Error("Missing local profile.");
+    const raw = row.lifestyle_questionnaire_json;
+    const previous = decodeAssessment(parseStoredAssessment(raw));
+    if (previous.kind === "unsupported") throw new Error("Unsupported assessment version.");
+    if (previous.kind === "legacy" || previous.kind === "malformed") {
+      // Never replace a prior backup, even if an older app wrote another record.
+      await db.runAsync(
+        "INSERT INTO app_meta (key, value) VALUES (?, ?)",
+        "assessment_backup_" + previous.kind + "_" + createId(),
+        raw,
+      );
+    }
+    const result = await db.runAsync(
+      "UPDATE app_profile SET lifestyle_questionnaire_json = ?, onboarding_complete = 1 WHERE id = 1",
+      json,
+    );
+    if (result.changes !== 1) throw new Error("Assessment was not saved.");
+  });
+  return snapshot;
 }
 
 export async function saveActivityAssessment(inputs: ActivityInputs): Promise<void> {

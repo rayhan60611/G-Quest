@@ -11,7 +11,9 @@ import {
   startChallenge as persistStartChallenge,
   type CheckInResult,
 } from "@/lib/database";
-import type { LifestyleQuestionnaire } from "@/lib/lifestyleQuestionnaire";
+import type { LifestyleQuestionnaireV2 } from "@/lib/questionnaireV2";
+import { decodeAssessment, type StoredAssessment } from "@/lib/questionnaireStorage";
+import { buildCarbonEstimatorInputs, buildRuleBasedRecommendationInputs } from "@/lib/questionnaireAdapters";
 import { getCompletedTodayIds } from "@/lib/participation";
 import { CHALLENGES } from "@/lib/challenges";
 import type { ActivityInputs } from "@/lib/carbonCalculator";
@@ -36,7 +38,17 @@ export type ScreenId =
   | "insights"
   | "profile";
 
-type AppStore = PersistedAppData & {
+function assessmentState(record: StoredAssessment) {
+  const saved = record.kind === "v2" ? record.answers : null;
+  return {
+    assessment: record,
+    lifestyleQuestionnaire: record.kind === "legacy" ? record.legacy : null,
+    carbonEstimatorInputs: saved ? buildCarbonEstimatorInputs(saved) : null,
+    ruleBasedRecommendationInputs: saved ? buildRuleBasedRecommendationInputs(saved) : null,
+  };
+}
+
+type AppStore = Omit<PersistedAppData, "lifestyleQuestionnaire"> & ReturnType<typeof assessmentState> & {
   hydrated: boolean;
   storageError: string | null;
   selectedChallengeId: string | null;
@@ -46,7 +58,7 @@ type AppStore = PersistedAppData & {
   setStorageError: (message: string | null) => void;
   chooseAnswer: (answer: string) => Promise<void>;
   nextAssessmentStep: () => Promise<boolean>;
-  saveLifestyleQuestionnaire: (questionnaire: LifestyleQuestionnaire) => Promise<void>;
+  saveLifestyleQuestionnaire: (questionnaire: LifestyleQuestionnaireV2) => Promise<void>;
   saveActivityInputs: (inputs: ActivityInputs) => Promise<void>;
   saveUserProfile: (profile: UserProfile) => Promise<void>;
   selectChallenge: (id: string) => void;
@@ -93,6 +105,7 @@ function runExclusive<T>(task: () => Promise<T>): Promise<T> {
 function applyPersistedData(data: PersistedAppData) {
   return {
     ...data,
+    ...assessmentState(decodeAssessment(data.lifestyleQuestionnaire)),
     selectedChallengeId: data.activeChallengeId,
     hydrated: true,
     storageError: null,
@@ -101,6 +114,7 @@ function applyPersistedData(data: PersistedAppData) {
 
 export const useAppStore = create<AppStore>()((set, get) => ({
   ...initialState,
+  ...assessmentState({ kind: "empty" }),
   hydrated: false,
   storageError: null,
   selectedChallengeId: null,
@@ -139,10 +153,11 @@ export const useAppStore = create<AppStore>()((set, get) => ({
     set({ assessmentStep, hasCompletedOnboarding });
     return isLastStep;
   },
-  saveLifestyleQuestionnaire: async (lifestyleQuestionnaire) => {
-    await persistLifestyleQuestionnaire(lifestyleQuestionnaire, true);
-    set({ lifestyleQuestionnaire, hasCompletedOnboarding: true });
-  },
+  saveLifestyleQuestionnaire: (questionnaire) =>
+    runExclusive(async () => {
+      const answers = await persistLifestyleQuestionnaire(questionnaire);
+      set({ ...assessmentState({ kind: "v2", answers }), hasCompletedOnboarding: true });
+    }),
   saveActivityInputs: async (activityInputs) => {
     await saveActivityAssessment(activityInputs);
     set({ activityInputs });
