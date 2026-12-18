@@ -181,7 +181,7 @@ describe("ruleEngine (getRuleBasedRecommendations)", () => {
     expect(ids).not.toContain("reusable-kit");
   });
 
-  it("falls back deterministically when no feasible uncompleted challenges match", () => {
+  it("returns no starters when even the shortest challenge exceeds the time budget", () => {
     const results = getRuleBasedRecommendations({
       profile: {
         ...PROFILES.S03,
@@ -190,11 +190,7 @@ describe("ruleEngine (getRuleBasedRecommendations)", () => {
       catalog: CATALOG,
     });
 
-    expect(results.length).toBeGreaterThan(0);
-    const ids = results.map((r) => r.challengeId);
-    const sorted = [...ids].sort((a, b) => a.localeCompare(b));
-    expect(ids).toEqual(sorted);
-    expect(results[0].reason).toMatch(/starter habit/i);
+    expect(results).toEqual([]);
   });
 });
 

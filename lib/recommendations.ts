@@ -1,3 +1,6 @@
+import type { ChallengeProgress } from "./domain";
+import { resolveTodayStatus } from "./participation";
+import type { RuleBasedRecommendationInputs } from "./questionnaireAdapters";
 import {
   calculateCarbonEstimate,
   type ActivityInputs,
@@ -5,8 +8,8 @@ import {
 import { CHALLENGES, type Challenge } from "./challenges";
 import type { LifestyleQuestionnaire } from "./lifestyleQuestionnaire";
 import {
-  getRecommendedChallenges,
   getRuleBasedRecommendations,
+  type RecommenderInput,
   type RecommendationOutput,
   type RecommendationSource,
   type RecommenderChallengeItem,
@@ -24,6 +27,9 @@ export type ChallengeRecommendation = {
 type RecommendationOptions = {
   answers: Record<number, string>;
   activeChallengeId: string | null;
+  activeChallengeIds?: string[];
+  skippedChallengeIds?: string[];
+  ruleBasedRecommendationInputs?: RecommenderInput["ruleBasedRecommendationInputs"];
   completedChallengeIds: string[];
   activityInputs?: ActivityInputs | null;
   lifestyleQuestionnaire?: LifestyleQuestionnaire | null;
@@ -153,7 +159,7 @@ function mapOutputsToAppRecommendations(
       const reason =
         output.challengeId === "public-transport-day" &&
         travel.includes("public transport")
-          ? `You selected public transport in your routine—this habit can cut an estimated ~${challenge.estimatedWeeklyCo2eReductionKg.toFixed(1)} kg CO₂e/week.`
+          ? "You selected public transport in your routine."
           : output.reason;
 
       return {
@@ -167,50 +173,44 @@ function mapOutputsToAppRecommendations(
     .filter((item): item is ChallengeRecommendation => item !== null);
 }
 
-export function getChallengeRecommendations({
-  answers,
-  activeChallengeId,
-  completedChallengeIds,
-  activityInputs,
-  lifestyleQuestionnaire,
-}: RecommendationOptions): ChallengeRecommendation[] {
-  const profile = buildAssessmentProfileFromAppState(
-    answers,
-    activityInputs,
-    lifestyleQuestionnaire,
-  );
+export function getChallengeRecommendations(options: RecommendationOptions): ChallengeRecommendation[] {
+  const { answers, activityInputs, lifestyleQuestionnaire, ruleBasedRecommendationInputs } = options;
+  const legacy = ruleBasedRecommendationInputs === undefined;
   const outputs = getRuleBasedRecommendations({
-    profile,
+    profile: legacy ? buildAssessmentProfileFromAppState(answers, activityInputs, lifestyleQuestionnaire) : null,
+    ruleBasedRecommendationInputs,
     catalog: toRecommenderCatalog(),
+    limit: 3,
     history: {
-      activeChallengeIds: activeChallengeId ? [activeChallengeId] : [],
-      completedChallengeIds,
+      activeChallengeIds: [
+        ...(options.activeChallengeIds ?? []),
+        ...(options.activeChallengeId ? [options.activeChallengeId] : []),
+      ],
+      completedChallengeIds: options.completedChallengeIds,
+      skippedChallengeIds: options.skippedChallengeIds,
     },
   });
-
-  return mapOutputsToAppRecommendations(outputs, answers);
+  return mapOutputsToAppRecommendations(outputs, legacy ? answers : {});
 }
 
-export async function getRecommendedChallengesForApp({
-  answers,
-  activeChallengeId,
-  completedChallengeIds,
-  activityInputs,
-  lifestyleQuestionnaire,
-}: RecommendationOptions): Promise<ChallengeRecommendation[]> {
-  const profile = buildAssessmentProfileFromAppState(
-    answers,
-    activityInputs,
-    lifestyleQuestionnaire,
-  );
-  const outputs = await getRecommendedChallenges({
-    profile,
-    catalog: toRecommenderCatalog(),
-    history: {
-      activeChallengeIds: activeChallengeId ? [activeChallengeId] : [],
-      completedChallengeIds,
-    },
-  });
+export async function getRecommendedChallengesForApp(options: RecommendationOptions) {
+  return getChallengeRecommendations(options);
+}
 
-  return mapOutputsToAppRecommendations(outputs, answers);
+export function recommendationsForToday(
+  inputs: RuleBasedRecommendationInputs | null,
+  progress: Record<string, ChallengeProgress>,
+  today: string,
+) {
+  const activeChallengeIds: string[] = [];
+  const completedChallengeIds: string[] = [];
+  for (const participation of Object.values(progress)) {
+    const status = resolveTodayStatus(participation, today);
+    if (status === "Completed") completedChallengeIds.push(participation.challengeId);
+    if (status === "Joined" || status === "In Progress") activeChallengeIds.push(participation.challengeId);
+  }
+  return getChallengeRecommendations({
+    answers: {}, activeChallengeId: null, activeChallengeIds, completedChallengeIds,
+    ruleBasedRecommendationInputs: inputs,
+  });
 }

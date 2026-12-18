@@ -1,3 +1,4 @@
+import { rankLifestyleChallenges } from "./lifestyleRules";
 import {
   calculateQuestionnaireEstimate,
   type LifestyleQuestionnaire,
@@ -212,7 +213,11 @@ export function isChallengeFeasible(
     return true;
   }
 
-  if (challenge.requiresBicycle) {
+  if ((challenge.id === "car-free-commute" || challenge.id === "public-transport-day") &&
+      profile.questionnaire?.car_km_week.value === 0) return false;
+
+  // Legacy profiles have no short-trip walking answer.
+  if (challenge.requiresBicycle || challenge.id === "car-free-commute") {
     if (profile.hasBicycle === false) {
       return false;
     }
@@ -246,52 +251,12 @@ export function isChallengeFeasible(
 
 function buildReason(
   challenge: RecommenderChallengeItem,
-  profile: UserAssessmentProfile | null | undefined,
   hotspot: FootprintCategory | null,
-  isFallback: boolean,
 ): string {
-  const est = challenge.estimatedWeeklyCo2eReductionKg.toFixed(1);
-
-  if (isFallback || !profile) {
-    return `A low-barrier starter habit that can cut an estimated ~${est} kg CO₂e/week.`;
-  }
-
   if (hotspot && challenge.category === hotspot) {
-    return `${CATEGORY_LABELS[hotspot]} is your largest estimated footprint area—building this habit can cut ~${est} kg CO₂e/week.`;
+    return `${CATEGORY_LABELS[hotspot]} is your largest estimated footprint area. This challenge focuses on that area.`;
   }
-
-  if (profile.commuteMode === "car" && challenge.category === "transport") {
-    return `You commute by car—swapping trips can cut an estimated ~${est} kg CO₂e/week.`;
-  }
-
-  if (
-    profile.commuteMode === "public_transit" &&
-    challenge.tags?.includes("public_transit")
-  ) {
-    return `Fits your public-transit routine and can cut an estimated ~${est} kg CO₂e/week.`;
-  }
-
-  if (profile.heatingHabit === "high" && challenge.category === "energy") {
-    return `With high home heating/energy use, this habit can cut an estimated ~${est} kg CO₂e/week.`;
-  }
-
-  if (
-    profile.dietType === "omnivore_frequent_meat" &&
-    challenge.category === "diet"
-  ) {
-    return `Plant-forward swaps fit your diet profile and can cut an estimated ~${est} kg CO₂e/week.`;
-  }
-
-  if (
-    (profile.singleUsePlasticFreq === "often" ||
-      profile.singleUsePlasticFreq === "always") &&
-    (challenge.category === "waste" ||
-      challenge.tags?.includes("reusable_plastic"))
-  ) {
-    return `Cutting back on single-use plastics can save an estimated ~${est} kg CO₂e/week.`;
-  }
-
-  return `A practical ${challenge.difficulty} habit that can cut an estimated ~${est} kg CO₂e/week.`;
+  return `This ${challenge.difficulty} challenge takes ${challenge.requiredTimePerDayMins} minutes a day.`;
 }
 
 function scoreChallenge(
@@ -372,55 +337,37 @@ function scoreChallenge(
   return roundScore(score);
 }
 
-export function getRuleBasedRecommendations(
-  input: RecommenderInput,
-): RecommendationOutput[] {
-  const { catalog, history, limit } = input;
+function candidates({ catalog, history }: RecommenderInput) {
+  const excluded = new Set([
+    ...(history?.activeChallengeIds ?? []),
+    ...(history?.completedChallengeIds ?? []),
+    ...(history?.skippedChallengeIds ?? []),
+  ]);
+  return catalog.filter(item => {
+    if (excluded.has(item.id)) return false;
+    excluded.add(item.id);
+    return true;
+  });
+}
+
+export function eligibleLegacyCandidates(input: RecommenderInput) {
   const profile = enrichProfileFromQuestionnaire(input.profile);
-  if (!Array.isArray(catalog) || catalog.length === 0) {
-    return [];
+  const feasible = candidates(input).filter(item => isChallengeFeasible(item, profile));
+  return { profile, feasible };
+}
+
+export function getRuleBasedRecommendations(input: RecommenderInput): RecommendationOutput[] {
+  const { catalog, history, limit, ruleBasedRecommendationInputs: answers } = input;
+  if (!Array.isArray(catalog) || !catalog.length) return [];
+  const count = Math.min(3, limit ?? 3);
+  if (!Number.isInteger(count) || count < 1) return [];
+  // An explicit null means this app user has no validated V2 answers yet.
+  if (answers !== undefined) {
+    return answers ? rankLifestyleChallenges(candidates(input), answers, count) : [];
   }
-
-  const activeSet = new Set(history?.activeChallengeIds ?? []);
-  const completedSet = new Set(history?.completedChallengeIds ?? []);
-  const skippedSet = new Set(history?.skippedChallengeIds ?? []);
-
-  const uncompleted = catalog.filter(
-    (item) =>
-      !activeSet.has(item.id) &&
-      !completedSet.has(item.id) &&
-      !skippedSet.has(item.id),
-  );
-
-  const feasible = uncompleted.filter((item) =>
-    isChallengeFeasible(item, profile),
-  );
-
+  const { profile, feasible } = eligibleLegacyCandidates(input);
   const hotspot = resolveTopFootprintCategory(profile);
-  const completedCount = completedSet.size;
-
-  if (feasible.length === 0) {
-    const universalStarters = catalog.filter(
-      (item) =>
-        !item.requiresBicycle &&
-        !item.requiresHouse &&
-        (item.isStarter || item.difficulty === "easy"),
-    );
-    const pool = universalStarters.length > 0 ? universalStarters : catalog;
-    const sortedFallback = [...pool].sort((a, b) => a.id.localeCompare(b.id));
-    const sliced =
-      typeof limit === "number" && limit > 0
-        ? sortedFallback.slice(0, limit)
-        : sortedFallback;
-
-    return sliced.map((challenge) => ({
-      challengeId: challenge.id,
-      reason: buildReason(challenge, profile, hotspot, true),
-      score: roundScore(challenge.estimatedWeeklyCo2eReductionKg * 0.25),
-      estimatedWeeklyCo2eReductionKg: challenge.estimatedWeeklyCo2eReductionKg,
-      source: "rules",
-    }));
-  }
+  const completedCount = new Set(history?.completedChallengeIds).size;
 
   const ranked = feasible
     .map((challenge) => ({
@@ -434,12 +381,10 @@ export function getRuleBasedRecommendations(
       return a.challenge.id.localeCompare(b.challenge.id);
     });
 
-  const sliced =
-    typeof limit === "number" && limit > 0 ? ranked.slice(0, limit) : ranked;
-
-  return sliced.map(({ challenge, score }) => ({
+  // Legacy callers may request the full ranking by omitting the limit.
+  return ranked.slice(0, limit === undefined ? ranked.length : count).map(({ challenge, score }) => ({
     challengeId: challenge.id,
-    reason: buildReason(challenge, profile, hotspot, false),
+    reason: buildReason(challenge, hotspot),
     score,
     estimatedWeeklyCo2eReductionKg: challenge.estimatedWeeklyCo2eReductionKg,
     source: "rules",

@@ -426,6 +426,7 @@ export function UserProfileScreen({
   animalAvatar,
   initialSetup = false,
   onBack,
+  onAssessment,
   onPickPhoto,
   onSave,
 }: {
@@ -433,6 +434,7 @@ export function UserProfileScreen({
   animalAvatar: AnonymousProfile["avatarId"];
   initialSetup?: boolean;
   onBack?: () => void;
+  onAssessment?: () => void;
   onPickPhoto: () => Promise<string | null>;
   onSave: (profile: UserProfile) => Promise<void>;
 }) {
@@ -801,6 +803,12 @@ export function UserProfileScreen({
       ) : null}
 
       <View className="mx-1 mb-2 mt-auto pt-6">
+        {onAssessment && (
+          <Pressable onPress={onAssessment} accessibilityRole="button"
+            className="mb-3 min-h-12 items-center justify-center rounded-2xl bg-nova-tint p-3">
+            <Text className="font-bold text-violet-900">Lifestyle assessment</Text>
+          </Pressable>
+        )}
         <PrimaryCta
           label={saving ? "Saving profile…" : initialSetup ? "Save and continue" : "Save changes"}
           onPress={submit}
@@ -1109,7 +1117,6 @@ export function ActivityInputScreen({
 
 export function HomeScreen({
   activeChallenge,
-  featuredChallenge,
   progress,
   completedCount,
   greenPoints,
@@ -1119,11 +1126,11 @@ export function HomeScreen({
   recommendations,
   onContinue,
   onOpenChallenge,
+  onReview,
   onLibrary,
   onOpenProfile,
 }: {
   activeChallenge: Challenge | null;
-  featuredChallenge: Challenge;
   progress: number;
   completedCount: number;
   greenPoints: number;
@@ -1134,19 +1141,20 @@ export function HomeScreen({
   recommendations: ChallengeRecommendation[];
   onContinue: () => void;
   onOpenChallenge: (id: string) => void;
+  onReview: () => void;
   onLibrary: () => void;
   onOpenProfile: () => void;
 }) {
-  const challenge = activeChallenge ?? featuredChallenge;
+  const challenge = activeChallenge ?? recommendations[0]?.challenge;
   const completion = activeChallenge
-    ? Math.round((progress / challenge.targetCount) * 100)
+    ? Math.round((progress / activeChallenge.targetCount) * 100)
     : 0;
   const suggestions = recommendations
-    .filter(({ challenge: item }) => item.id !== challenge.id)
+    .filter(({ challenge: item }) => item.id !== challenge?.id)
     .slice(0, 2);
   const onFeaturePress = activeChallenge
     ? onContinue
-    : () => onOpenChallenge(challenge.id);
+    : () => challenge && onOpenChallenge(challenge.id);
 
   return (
     <ScrollView
@@ -1185,7 +1193,7 @@ export function HomeScreen({
         </Text>
       </View>
 
-      <View className="mt-5" style={{ borderRadius: 24, overflow: "hidden" }}>
+      {challenge && <View className="mt-5" style={{ borderRadius: 24, overflow: "hidden" }}>
         <LinearGradient
           colors={[COLORS.violet, "#5A43C5"]}
           start={{ x: 0, y: 0 }}
@@ -1205,7 +1213,7 @@ export function HomeScreen({
               <Text className="mt-2 text-xs font-medium text-white/75">
                 {activeChallenge
                   ? `${progress} of ${formatChallengeTarget(challenge)} logged`
-                  : challenge.description}
+                  : recommendations[0]?.reason}
               </Text>
             </View>
             <View className="mt-1 h-16 w-16 items-center justify-center rounded-full border border-white/20 bg-white/15">
@@ -1240,7 +1248,8 @@ export function HomeScreen({
             </View>
           </Pressable>
         </LinearGradient>
-      </View>
+      </View>}
+      {!recommendations.length && <NoMatches onReview={onReview} />}
 
       <View className="mt-6">
         <View className="mb-3 flex-row items-center justify-between">
@@ -1279,7 +1288,7 @@ export function HomeScreen({
         <PointsHistoryList transactions={pointsTransactions} limit={3} />
       </View>
 
-      <View className="mt-6">
+      {suggestions.length > 0 && <View className="mt-6">
         <View className="mb-3 flex-row items-end justify-between">
           <View>
             <Eyebrow>MADE FOR YOUR LIFESTYLE</Eyebrow>
@@ -1323,31 +1332,52 @@ export function HomeScreen({
               <Text className="mt-2 text-sm font-bold text-nova-night" numberOfLines={1}>
                 {suggestion.title}
               </Text>
-              <Text className="mt-1 text-[10px] text-nova-night/55" numberOfLines={3}>
+              <Text className="mt-1 text-xs text-nova-night/80">
                 {reason}
               </Text>
             </Pressable>
           ))}
         </View>
-      </View>
+      </View>}
     </ScrollView>
+  );
+}
+
+function NoMatches({ onReview }: { onReview: () => void }) {
+  return (
+    <View className="mt-5 gap-4 rounded-3xl bg-white p-5">
+      <Text accessibilityRole="header" className="text-xl font-bold text-nova-night">
+        No new matches right now
+      </Text>
+      <Text className="text-nova-muted">
+        We couldn’t match an available challenge to your answers today. Review your
+        time, preferences and what’s practical for you, or check back tomorrow.
+      </Text>
+      <PrimaryCta label="Review assessment" onPress={onReview} />
+    </View>
   );
 }
 
 export function RecommendationsScreen({
   recommendations,
   onOpenDetails,
+  onReview,
   onLibrary,
 }: {
   recommendations: ChallengeRecommendation[];
   onOpenDetails: (id: string) => void;
+  onReview: () => void;
   onLibrary: () => void;
 }) {
   const [featured, ...others] = recommendations;
   const secondary = others.slice(0, 2);
 
   if (!featured) {
-    return null;
+    return (
+      <ScrollView className="flex-1 bg-nova-night px-5">
+        <NoMatches onReview={onReview} />
+      </ScrollView>
+    );
   }
 
   return (
@@ -2090,10 +2120,12 @@ export function CompletedScreen({
             {nextRecommendation.reason}
           </Text>
         </View>
-      ) : null}
+      ) : (
+        <Text className="mt-4 text-white">No more matches today. You can review your answers anytime.</Text>
+      )}
 
       <View className="mt-5 w-full">
-        <PrimaryCta label="Find my next quest" tone="coral" onPress={onNext} />
+        <PrimaryCta label={nextRecommendation ? "Find my next quest" : "Review assessment"} tone="coral" onPress={onNext} />
       </View>
       <Text className="mt-3 text-center text-[9px] text-white/40">
         This quest does not measure or verify environmental savings.
@@ -2142,7 +2174,8 @@ export function CarbonInsightScreen({
         Your footprint,{"\n"}in perspective.
       </Text>
       <Text className="mt-2 text-sm text-nova-night/60">
-        A supporting view — not a score or measured estimate.
+        This illustrative estimate uses separate weekly activity entries. It does not use
+        your monthly household assessment.
       </Text>
 
       <Card className="mt-5 items-center rounded-[24px] border-0 bg-white p-5 shadow-sm">

@@ -1,4 +1,3 @@
-import { useEffect, useMemo, useState } from "react";
 import { router } from "expo-router";
 import { RouteLayout } from "@/components/nova/RouteLayout";
 import { HomeScreen } from "@/components/nova/Screens";
@@ -8,18 +7,12 @@ import {
   getLocalDateKey,
   resolveTodayStatus,
 } from "@/lib/participation";
-import {
-  getChallengeRecommendations,
-  getRecommendedChallengesForApp,
-} from "@/lib/recommendations";
-import { getCompletedChallengeIds, useAppStore } from "@/store/useAppStore";
+import { useRecommendations } from "@/store/useRecommendations";
+import { useAppStore } from "@/store/useAppStore";
 
 export default function HomeRoute() {
   const activeChallengeId = useAppStore((state) => state.activeChallengeId);
   const challengeProgress = useAppStore((state) => state.challengeProgress);
-  const answers = useAppStore((state) => state.answers);
-  const lifestyleQuestionnaire = useAppStore((state) => state.lifestyleQuestionnaire);
-  const activityInputs = useAppStore((state) => state.activityInputs);
   const greenPoints = useAppStore((state) => state.greenPoints);
   const pointsTransactions = useAppStore((state) => state.pointsTransactions);
   const completedCount = useAppStore((state) => state.completedCount);
@@ -27,10 +20,6 @@ export default function HomeRoute() {
   const userProfile = useAppStore((state) => state.userProfile);
   const selectChallenge = useAppStore((state) => state.selectChallenge);
   const todayKey = getLocalDateKey();
-  const completedChallengeIds = useMemo(
-    () => getCompletedChallengeIds(challengeProgress, todayKey),
-    [challengeProgress, todayKey],
-  );
   const activeStatus = activeChallengeId
     ? resolveTodayStatus(challengeProgress[activeChallengeId], todayKey)
     : "Available";
@@ -44,50 +33,7 @@ export default function HomeRoute() {
         activeChallenge.targetCount,
       )
     : 0;
-  const initialRecommendations = useMemo(
-    () =>
-      getChallengeRecommendations({
-        answers,
-        activeChallengeId: activeChallenge?.id ?? null,
-        completedChallengeIds,
-        activityInputs,
-        lifestyleQuestionnaire,
-      }),
-    [answers, activeChallenge?.id, completedChallengeIds, activityInputs, lifestyleQuestionnaire],
-  );
-  const [recommendations, setRecommendations] = useState(initialRecommendations);
-
-  useEffect(() => {
-    let cancelled = false;
-    setRecommendations(initialRecommendations);
-    getRecommendedChallengesForApp({
-      answers,
-      activeChallengeId: activeChallenge?.id ?? null,
-      completedChallengeIds,
-      activityInputs,
-      lifestyleQuestionnaire,
-    })
-      .then((results) => {
-        if (!cancelled) {
-          setRecommendations(results);
-        }
-      })
-      .catch(() => {
-        // Fallback already handled inside getRecommendedChallenges.
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [
-    initialRecommendations,
-    answers,
-    activeChallenge?.id,
-    completedChallengeIds,
-    activityInputs,
-    lifestyleQuestionnaire,
-  ]);
-
-  const featuredChallenge = activeChallenge ?? recommendations[0]?.challenge ?? CHALLENGES[0];
+  const recommendations = useRecommendations();
 
   function openChallenge(id: string) {
     selectChallenge(id);
@@ -98,7 +44,6 @@ export default function HomeRoute() {
     <RouteLayout screen="home" dark={false} showTabs>
       <HomeScreen
         activeChallenge={activeChallenge}
-        featuredChallenge={featuredChallenge}
         progress={progress}
         completedCount={completedCount}
         greenPoints={greenPoints}
@@ -108,6 +53,7 @@ export default function HomeRoute() {
         recommendations={recommendations}
         onContinue={() => router.push("/active")}
         onOpenChallenge={openChallenge}
+        onReview={() => router.push("/assessment")}
         onLibrary={() => router.push("/library")}
         onOpenProfile={() => router.push("/profile")}
       />

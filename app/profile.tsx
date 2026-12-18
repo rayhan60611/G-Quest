@@ -15,6 +15,7 @@ export default function ProfileRoute() {
         profile={userProfile}
         animalAvatar={anonymousProfile.avatarId}
         onBack={() => router.back()}
+        onAssessment={() => router.push("/assessment")}
         onPickPhoto={pickProfilePhoto}
         onSave={async (profile) => {
           await saveUserProfile(profile);

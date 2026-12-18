@@ -14,6 +14,7 @@ export default function WelcomeRoute() {
     (state) => state.hasCompletedOnboarding,
   );
   const activityInputs = useAppStore((state) => state.activityInputs);
+  const savedAssessment = useAppStore((state) => state.assessment.kind === "v2");
 
   if (!isUserProfileComplete(userProfile)) {
     return (
@@ -39,7 +40,7 @@ export default function WelcomeRoute() {
         onStart={() => {
           if (!hasCompletedOnboarding) {
             router.push("/assessment");
-          } else if (!activityInputs) {
+          } else if (!activityInputs && !savedAssessment) {
             router.push("/activity");
           } else {
             router.push("/home");
