@@ -172,3 +172,17 @@ export function mapLegacyProgress(row: LegacyProgress): MigratedParticipation {
     completedAt: row.completed_at,
   };
 }
+
+/** The receipt must identify the committed check-in for today's active quest. */
+export function isCurrentCompletion(
+  row: import("./domain").ChallengeProgress | undefined,
+  challenge: Pick<import("./challenges").Challenge, "id" | "targetCount">,
+  participationId: unknown,
+  today: string,
+): boolean {
+  if (!row || !row.completedAt || !row.participationId) return false;
+  return row.challengeId === challenge.id && row.participationId === participationId &&
+    resolveTodayStatus(row, today) === "Completed" &&
+    Number.isSafeInteger(row.progressCount) && row.progressCount >= challenge.targetCount &&
+    getLocalDateKey(new Date(row.completedAt)) === today;
+}

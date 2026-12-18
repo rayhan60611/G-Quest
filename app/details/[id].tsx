@@ -2,19 +2,21 @@ import { useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import { RouteLayout } from "@/components/nova/RouteLayout";
 import { ChallengeDetailsScreen } from "@/components/nova/Screens";
-import { CHALLENGES } from "@/lib/challenges";
+import QuestNotFound from "./index";
+import { challengeForLink } from "@/lib/challenges";
 import { getLocalDateKey, resolveTodayStatus } from "@/lib/participation";
 import { useAppStore } from "@/store/useAppStore";
 
 export default function ChallengeDetailsRoute() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const challenge = CHALLENGES.find((item) => item.id === id) ?? CHALLENGES[0];
+  const challenge = challengeForLink(id);
   const joinChallenge = useAppStore((state) => state.joinChallenge);
-  const progress = useAppStore((state) => state.challengeProgress[challenge.id]);
+  const progress = useAppStore((state) => challenge ? state.challengeProgress[challenge.id] : undefined);
   const status = resolveTodayStatus(progress, getLocalDateKey());
   const [error, setError] = useState<string | null>(null);
 
   async function joinOrResume() {
+    if (!challenge) return;
     setError(null);
     try {
       await joinChallenge(challenge.id);
@@ -34,6 +36,8 @@ export default function ChallengeDetailsRoute() {
       router.replace("/recommendations");
     }
   }
+
+  if (!challenge) return <QuestNotFound />;
 
   return (
     <RouteLayout screen="details" dark={false}>

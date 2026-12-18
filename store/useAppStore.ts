@@ -38,12 +38,16 @@ export type ScreenId =
   | "insights"
   | "profile";
 
+import { weeklyCarbon } from "@/lib/weeklyCarbon";
+
 function assessmentState(record: StoredAssessment) {
   const saved = record.kind === "v2" ? record.answers : null;
+  const inputs = saved ? buildCarbonEstimatorInputs(saved) : null;
   return {
     assessment: record,
     lifestyleQuestionnaire: record.kind === "legacy" ? record.legacy : null,
-    carbonEstimatorInputs: saved ? buildCarbonEstimatorInputs(saved) : null,
+    carbonEstimatorInputs: inputs,
+    carbonEstimate: weeklyCarbon(inputs, saved?.carbonContext),
     ruleBasedRecommendationInputs: saved ? buildRuleBasedRecommendationInputs(saved) : null,
   };
 }

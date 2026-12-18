@@ -1,3 +1,4 @@
+import { retainedConfirmations } from "./carbonContext";
 import type { LifestyleQuestionnaire } from "./lifestyleQuestionnaire";
 import { convertLegacyQuestionnaire } from "./questionnaireAdapters";
 import {
@@ -75,7 +76,11 @@ export type Session = {
   raw: Partial<Record<NumericField, string>>;
   page: number;
   visited: number;
-  editing: boolean;
+  mode: { kind: "initial" } | {
+    kind: "section";
+    review: Session;
+    hiddenSize?: { answer: LifestyleQuestionnaireV2["answers"]["household_size"]; text?: string };
+  };
   dirty: boolean;
   expanded: Record<number, boolean>;
   imported: boolean;
@@ -87,7 +92,7 @@ export function startSession(legacy?: LifestyleQuestionnaire | null): Session {
   const converted = legacy ? convertLegacyQuestionnaire(legacy) : null;
   return {
     q: converted?.questionnaire ?? createQuestionnaire(), raw: {}, page: 0,
-    visited: 0, editing: false, dirty: false, expanded: {},
+    visited: 0, mode: { kind: "initial" }, dirty: false, expanded: {},
     imported: !!converted, importIssues: !!converted?.issues.length, limit: undefined,
   };
 }
@@ -106,8 +111,26 @@ function changed(s: Session, q: LifestyleQuestionnaireV2, field: Field, text?: s
     if (text === undefined) delete raw[field];
     else raw[field] = text;
   }
+  let mode = s.mode;
+  if (mode.kind === "section") {
+    const original = mode.review.q;
+    // A mobile keyboard may briefly clear E1 while replacing the number.
+    if (field === "electricity_kwh_month") {
+      const visible = isVisible("household_size", q);
+      if (!visible && isVisible("household_size", s.q)) {
+        mode = { ...mode, hiddenSize: { answer: s.q.answers.household_size, text: raw.household_size } };
+      } else if (visible && mode.hiddenSize) {
+        q = updateAnswer(q, "household_size", mode.hiddenSize.answer).questionnaire;
+        raw.household_size = mode.hiddenSize.text;
+        mode = { ...mode, hiddenSize: undefined };
+      }
+    }
+    if (original.carbonContext) {
+      q = { ...q, carbonContext: retainedConfirmations(original, q) };
+    }
+  }
   if (!isVisible("household_size", q)) delete raw.household_size;
-  return { ...s, q, raw, dirty: true, limit: undefined };
+  return { ...s, mode, q, raw, dirty: true, limit: undefined };
 }
 
 export function typeNumber(s: Session, field: NumericField, text: string) {
@@ -157,11 +180,13 @@ export function toggleDetails(s: Session): Session {
 }
 
 export function edit(s: Session, page: number): Session {
-  return { ...s, page, editing: true, limit: undefined };
+  if (s.page !== reviewPage || !sections[page - 1]) return s;
+  return { ...s, page, mode: { kind: "section", review: s }, limit: undefined };
 }
 
 export function back(s: Session): Session {
-  return { ...s, page: s.editing ? reviewPage : Math.max(0, s.page - 1), editing: false, limit: undefined };
+  if (s.mode.kind === "section") return s.mode.review;
+  return { ...s, page: Math.max(0, s.page - 1), limit: undefined };
 }
 
 export type Transition = {
@@ -185,20 +210,27 @@ export function advance(s: Session, consent?: "skip" | "empty"): Transition {
   if (reviewing && s.visited < sections.length) {
     return { session: { ...s, page: s.visited + 1, visited: s.visited + 1 } };
   }
-  const missing = scope.filter(f => questions[f].priority === "core" && s.q.answers[f].state === "untouched");
-  if (missing.length && reviewing) return { session: edit(s, pageOf(missing[0])), target: missing[0] };
-  if (missing.length && consent !== "skip") return { session: s, prompt: "skip" };
-  const next = missing.reduce((draft, f) => omit(draft, f, "skipped"), s);
-  if (reviewing) {
-    const usable = fields.some(f => {
-      const a = next.q.answers[f];
-      return a.state === "answered" && a.value !== "prefer_not_to_answer" &&
-        !(Array.isArray(a.value) && ["prefer_not_to_answer", "undecided"].includes(a.value[0]));
-    });
-    if (!usable && consent !== "empty") return { session: s, prompt: "empty" };
-    return { session: { ...next, page: confirmationPage }, submission: next.q };
+  // Initial pages already offered explicit skipping. A saved V2 record may
+  // contain untouched core answers. Review must never convert or reopen them.
+  if (!reviewing) {
+    const mode = s.mode;
+    const missing = scope.filter(f => questions[f].priority === "core" &&
+      s.q.answers[f].state === "untouched" &&
+      (mode.kind === "initial" || mode.review.q.answers[f].state !== "untouched"));
+    if (missing.length && consent !== "skip") return { session: s, prompt: "skip" };
+    const next = missing.reduce((draft, f) => omit(draft, f, "skipped"), s);
+    if (mode.kind === "section") {
+      return { session: { ...next, mode: mode.review.mode, page: reviewPage, limit: undefined } };
+    }
+    const page = next.page + 1;
+    return { session: { ...next, page, limit: undefined,
+      visited: Math.max(s.visited, Math.min(page, sections.length)) } };
   }
-  const page = next.editing ? reviewPage : next.page + 1;
-  return { session: { ...next, page, editing: false, limit: undefined,
-    visited: Math.max(s.visited, Math.min(page, sections.length)) } };
+  const usable = fields.some(f => {
+    const a = s.q.answers[f];
+    return a.state === "answered" && a.value !== "prefer_not_to_answer" &&
+      !(Array.isArray(a.value) && ["prefer_not_to_answer", "undecided"].includes(a.value[0]));
+  });
+  if (!usable && consent !== "empty") return { session: s, prompt: "empty" };
+  return { session: { ...s, page: confirmationPage }, submission: s.q };
 }

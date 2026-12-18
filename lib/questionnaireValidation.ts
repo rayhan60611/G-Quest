@@ -1,3 +1,4 @@
+import { relevantConfirmations, retainedConfirmations } from "./carbonContext";
 import {
   questions, untouched, type DraftAnswer, type Field, type FieldsOfType,
   type LifestyleQuestionnaireV2, type QuestionId,
@@ -132,6 +133,14 @@ export function validateQuestionnaire(input: unknown): ValidationIssue[] {
   }
   if (issues.length) return issues;
 
+  if ("carbonContext" in input) {
+    const flags = input.carbonContext;
+    const allowed = relevantConfirmations(input as unknown as LifestyleQuestionnaireV2);
+    if (!Array.isArray(flags) || new Set(flags).size !== flags.length ||
+        flags.some(flag => !allowed.includes(flag))) {
+      return [{ code: "context", severity: "error", message: "Review carbon confirmations." }];
+    }
+  }
   const power = answers.electricity_kwh_month;
   const size = answers.household_size;
   if (isRecord(size) && size.state === "answered" &&
@@ -170,6 +179,7 @@ function applyAnswer(current: LifestyleQuestionnaireV2, field: Field, answer: un
   if (field === "electricity_kwh_month" && !isVisible("household_size", next)) {
     next.answers.household_size = untouched;
   }
+  if (next.carbonContext) next.carbonContext = retainedConfirmations(current, next);
   const issues = validateQuestionnaire(next);
   return { questionnaire: issues.some(i => i.severity === "error") ? current : next, issues };
 }

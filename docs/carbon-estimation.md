@@ -1,25 +1,26 @@
-# GreenQuest activity estimate
+# Weekly personal carbon estimate
 
-The app calculates an indicative weekly estimate from two self-reported inputs:
+Insights and Completed display the same indicative weekly result from the last confirmed V2 assessment. This covers selected travel and home electricity. It excludes food, purchases and challenge rewards. It cannot measure avoided emissions or support formal reporting.
 
-| Activity | Input unit | Prototype coefficient |
-| --- | --- | ---: |
-| Car travel | km / week | 0.20 kg CO2e / km |
-| Home electricity | kWh / week | 0.40 kg CO2e / kWh |
+## Inputs and boundaries
 
-For each activity, the calculation is `quantity × coefficient`; the total is the
-sum of the two category estimates. Values are rounded to two decimal places.
-The coefficients are team-selected prototype assumptions. They are not validated
-German or location-specific emission factors and should not be used for reporting,
-comparison, or decision-making.
+[German registry](../GQuest_EDA_UK_GHG/outputs/greenquest_emission_factors.json) schema 1.0.0, dataset 1.0.0-rc.1, technical review only. The offline engine requires a single verified German core candidate per ID with matching units. Each result retains the registry record with its source, year, scope, upstream boundary and occupancy assumptions.
 
-The estimate describes only the activities and quantities the user entered for a
-typical week. It does not estimate avoided emissions, challenge benefits,
-lifecycle emissions, or verified carbon savings. Challenge check-ins are
-self-reported and GreenPoints reward participation only.
+| Activity | ID | Eligibility for positive quantities |
+|---|---|---|
+| Personal car travel | de.car_average | Driver or passenger distance |
+| Bus | de.bus_local | All reported distance confirmed local |
+| Train | de.rail_regional | All reported distance confirmed regional |
+| Household electricity | de.electricity_household | Positive integer residents and vehicle charging excluded |
 
-Inputs must be non-negative numbers with at most two decimal places. The app
-currently accepts up to 1,000 car-kilometres and 10,000 electricity kilowatt-hours
-per week to catch likely entry mistakes.
+Multiply personal weekly passenger-km by kg CO₂e/passenger-km once. Transport uses 2024 national averages including energy supply. Occupancy is already embedded. When several modes are positive, confirm disjoint segments or all positive transport is withheld. Mixed or unconfirmed service is excluded for that mode. Each activity has one slot.
 
-Calculator behavior is covered by `lib/carbonCalculator.test.mjs`.
+Multiply household kWh/month by 12, divide by 52 and residents, then multiply by kg CO₂e/kWh. This assumes equal shares and a provisional 2025 national proxy. Do not add further upstream or charging emissions. Leave the confirmation unchecked when charging cannot be separated.
+
+## Interpretation and storage
+
+An explicit zero contributes zero even without service or residents. This intentionally handles the hidden household-size field differently from the R monthly helper. Unknown, skipped and untouched remain distinct exclusions. Coverage counts included categories out of four, including explicit zeros. A partial sum includes only eligible categories. All four means complete within scope. No eligible category yields an unavailable total. Sum before rounding to two decimals.
+
+The optional carbonContext list in the existing SQLite V2 JSON stores only affirmative review confirmations. Older V2 records have none. Changes to transport quantities clear transport confirmations and electricity edits clear charging confirmation. No SQLite schema changes. Older builds with strict two-key V2 checks may reject extended records. Avoid downgrading after saving confirmations. V1 drafts require review and confirmation. Legacy activity inputs remain separate for compatibility. The old activity link opens assessment. No flags are added to survey predictors or recommendation scoring.
+
+Run npm test for R fixture comparisons and SQLite checks. On Android verify review, save, Impact, Completed, force-stop and reopen, then change a quantity and verify renewed exclusions.

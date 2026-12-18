@@ -10,7 +10,7 @@ export type StoredAssessment =
   | { kind: "v2"; answers: LifestyleQuestionnaireV2 };
 
 export function validV2(input: unknown): input is LifestyleQuestionnaireV2 {
-  return isRecord(input) && Object.keys(input).length === 2 &&
+  return isRecord(input) && Object.keys(input).every(k => ["answers", "schemaVersion", "carbonContext"].includes(k)) &&
     !validateQuestionnaire(input).some(issue => issue.severity === "error");
 }
 

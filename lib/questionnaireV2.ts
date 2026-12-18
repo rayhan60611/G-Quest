@@ -245,6 +245,7 @@ export type DraftAnswer<F extends Field> = Answer<Value<F>> | typeof untouched;
 
 export interface LifestyleQuestionnaireV2 {
   readonly schemaVersion: 2;
+  readonly carbonContext?: readonly import("./carbonContext").Confirmation[];
   readonly answers: { readonly [F in Field]: DraftAnswer<F> };
 }
 

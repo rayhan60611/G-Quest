@@ -54,6 +54,7 @@ export default function HomeRoute() {
         onContinue={() => router.push("/active")}
         onOpenChallenge={openChallenge}
         onReview={() => router.push("/assessment")}
+        onRecommendations={() => router.push("/recommendations")}
         onLibrary={() => router.push("/library")}
         onOpenProfile={() => router.push("/profile")}
       />

@@ -1,24 +1,24 @@
-import { Redirect, router } from "expo-router";
+import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { RouteLayout } from "@/components/nova/RouteLayout";
 import { CompletedScreen } from "@/components/nova/Screens";
 import { CHALLENGES } from "@/lib/challenges";
-import { calculateCarbonEstimate } from "@/lib/carbonCalculator";
-import { getDisplayProgress } from "@/lib/participation";
+import { getDisplayProgress, getLocalDateKey, isCurrentCompletion } from "@/lib/participation";
 import { useRecommendations } from "@/store/useRecommendations";
 import { useAppStore } from "@/store/useAppStore";
 
 export default function CompletedRoute() {
+  const { participationId } = useLocalSearchParams<{ participationId?: string }>();
   const activeChallengeId = useAppStore((state) => state.activeChallengeId);
   const challengeProgress = useAppStore((state) => state.challengeProgress);
   const greenPoints = useAppStore((state) => state.greenPoints);
-  const activityInputs = useAppStore((state) => state.activityInputs);
+  const estimate = useAppStore((state) => state.carbonEstimate);
   const [nextRecommendation] = useRecommendations();
   const challenge = CHALLENGES.find((item) => item.id === activeChallengeId);
   if (!challenge) return <Redirect href="/recommendations" />;
   const progress = challengeProgress[challenge.id];
-  const estimate = activityInputs
-    ? calculateCarbonEstimate(activityInputs)
-    : null;
+  if (!isCurrentCompletion(progress, challenge, participationId, getLocalDateKey())) {
+    return <Redirect href="/recommendations" />;
+  }
 
   return (
     <RouteLayout screen="completed" dark showTabs>

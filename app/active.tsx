@@ -48,7 +48,7 @@ export default function ActiveProgressRoute() {
     try {
       const result = await logActivity();
       if (result.progress.completedAt) {
-        router.replace("/completed");
+        router.replace({ pathname: "/completed", params: { participationId: result.progress.participationId } });
       }
     } catch (logError) {
       console.error("Could not save the challenge check-in.", logError);
