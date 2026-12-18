@@ -114,3 +114,44 @@ Readiness includes the original batch quality summary (including missing states)
 The planner counts only participants with supervised labels. Their other accepted rows stay with them. Preserve the input batch for rejection diagnostics and participants with only non-target ratings. Test size rounds up by participant. Zero folds requests a holdout only. Otherwise each remaining group validates exactly once, with fold sizes differing by at most one. Choose the fold count before reserving test data and reuse the same plan throughout selection. Fit future transformations on each fold's training groups only.
 
 For three-class evaluation every partition must cover all labels. A local seeded generator orders participants within class-coverage sets after sorting IDs. Smallest partitions receive covering groups first, with remaining groups shuffled into free slots. This enforces coverage, not equal frequencies. Allocation can bias class proportions. Invalid settings, insufficient independent support or failure within 128 attempts raise ValueError. Search exhaustion does not prove infeasibility. No fallback to row splitting or reduced coverage. Record seed, proportion, fold count, Python version and contract revision for reproduction.
+
+## Phase 17 logistic regression
+
+Use an isolated CPython 3.12 environment (tested with 3.12.7) and
+`python -m pip install -r ml/requirements.txt`. The pins cover the canonical
+validator, estimator and numerical stack. Use `python -B -m unittest discover -s ml`
+for the synthetic smoke test. No files are read from survey storage or saved as models.
+
+```python
+from ml.evaluation import plan
+from ml.logistic import Config, fit
+from ml.preprocessing import preprocess
+from ml.synthetic_fixtures import synthetic_records
+
+split = plan(preprocess(synthetic_records()), seed=7, test_proportion=.2, folds=4)
+config = Config(seed=17, C=1.0, class_weight=None)
+for i, fold in enumerate(split.folds):
+    model = fit(split, fold=i, config=config)
+    probabilities = model.probabilities(fold.validation.rows[0].features)
+```
+
+The example checks wiring only. Use validation participants for future model
+selection. Freeze the plan and configuration before explicitly calling
+`fit(split, fold=None, config=config)` for a fresh outer-training fit. The
+trainer checks outer test IDs for overlap only. It never uses their features
+or ratings. Verify consent and use only plans from the canonical pipeline.
+
+The fixed 17 columns require no fitted preprocessing. Each fit creates a fresh
+three-class multinomial LBFGS estimator with L2 regularization. Smaller positive
+C means stronger regularization. Choose None or "balanced" for class_weight.
+Balanced weights use only the labels supplied to that fit. Defaults use 500
+iterations and tolerance 1e-6. Convergence warnings abort the fit. The explicit
+seed is passed through for reproducibility. LBFGS itself is deterministic and
+does not use random_state. Fitting limits numerical threads to one. Different
+platforms may still yield small numerical differences.
+
+The in-memory metadata records configuration, fold, training counts, feature
+layout, labels, iterations, convergence and Python/sklearn versions. Retain the
+split seed and proportions separately with the plan. Probabilities are returned
+as an ordered mapping (Easy, Medium, Hard) for perceived difficulty. Calibration,
+accuracy and real survey suitability are untested. No artifact export is included.
