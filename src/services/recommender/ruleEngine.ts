@@ -1,4 +1,4 @@
-import { rankLifestyleChallenges } from "./lifestyleRules";
+import { eligibleLifestyleChallenges, rankLifestyleChallenges } from "./lifestyleRules";
 import {
   calculateQuestionnaireEstimate,
   type LifestyleQuestionnaire,
@@ -356,6 +356,23 @@ export function eligibleLegacyCandidates(input: RecommenderInput) {
   return { profile, feasible };
 }
 
+function eligibleV2(input: RecommenderInput) {
+  const answers = input.ruleBasedRecommendationInputs;
+  return answers ? eligibleLifestyleChallenges(candidates(input), answers) : [];
+}
+
+/**
+ * Unranked eligibility snapshot for validated app inputs. A future ranker may
+ * reorder these IDs only. Recheck returned IDs and apply the display cap.
+ * Explicit null selects an empty V2 pool. Only omitted V2 inputs use legacy rules.
+ */
+export function getEligibleChallengeIds(input: RecommenderInput): ReadonlySet<string> {
+  if (!Array.isArray(input.catalog)) return new Set();
+  return new Set(input.ruleBasedRecommendationInputs === undefined
+    ? eligibleLegacyCandidates(input).feasible.map(item => item.id)
+    : eligibleV2(input).map(item => item.challengeId));
+}
+
 export function getRuleBasedRecommendations(input: RecommenderInput): RecommendationOutput[] {
   const { catalog, history, limit, ruleBasedRecommendationInputs: answers } = input;
   if (!Array.isArray(catalog) || !catalog.length) return [];
@@ -363,7 +380,7 @@ export function getRuleBasedRecommendations(input: RecommenderInput): Recommenda
   if (!Number.isInteger(count) || count < 1) return [];
   // An explicit null means this app user has no validated V2 answers yet.
   if (answers !== undefined) {
-    return answers ? rankLifestyleChallenges(candidates(input), answers, count) : [];
+    return answers ? rankLifestyleChallenges(eligibleV2(input), answers, count) : [];
   }
   const { profile, feasible } = eligibleLegacyCandidates(input);
   const hotspot = resolveTopFootprintCategory(profile);
@@ -381,8 +398,7 @@ export function getRuleBasedRecommendations(input: RecommenderInput): Recommenda
       return a.challenge.id.localeCompare(b.challenge.id);
     });
 
-  // Legacy callers may request the full ranking by omitting the limit.
-  return ranked.slice(0, limit === undefined ? ranked.length : count).map(({ challenge, score }) => ({
+  return ranked.slice(0, count).map(({ challenge, score }) => ({
     challengeId: challenge.id,
     reason: buildReason(challenge, hotspot),
     score,

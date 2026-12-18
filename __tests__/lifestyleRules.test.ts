@@ -2,7 +2,7 @@
 import { createQuestionnaire, untouched } from "../lib/questionnaireV2";
 import { buildRuleBasedRecommendationInputs, type RuleBasedRecommendationInputs as Inputs } from "../lib/questionnaireAdapters";
 import { getChallengeRecommendations, getRecommendedChallengesForApp, recommendationsForToday, toRecommenderCatalog } from "../lib/recommendations";
-import { getRecommendedChallenges, getRuleBasedRecommendations, type RecommenderInput } from "../src/services/recommender";
+import { getEligibleChallengeIds, getRecommendedChallenges, getRuleBasedRecommendations, type RecommenderInput } from "../src/services/recommender";
 import type { ChallengeProgress } from "../lib/domain";
 
 const yes = { state: "answered", value: "yes" } as const;
@@ -149,4 +149,57 @@ test("all today's participations are excluded and yesterday's are available agai
     [transit]: progress(transit,"In Progress") };
   expect(recommendationsForToday(all,history,today).map(r => r.challenge.id)).toEqual([waste, commute, device]);
   expect(recommendationsForToday(all,history,"2026-12-15").map(r => r.challenge.id)).toEqual([energy, meal, transit]);
+});
+
+test.each([unknown, skipped, untouched, answer(["prefer_not_to_answer"])])(
+  "missing or withheld habits earn no novelty points %p", existing_habits => {
+    const input = { ...base, existing_habits, plant_based_capacity_week: answer(1) };
+    expect(run(input)[0]).toMatchObject({ challengeId: meal, score: 0 });
+    expect(run({ ...input, preferred_challenges: answer([meal]) })[0].score).toBe(2);
+  },
+);
+
+test("only disclosed absence earns novelty and zero waste remains maintenance", () => {
+  const input = { ...base, plant_based_capacity_week: answer(1), food_waste_incidents_30_days: answer(0) };
+  expect(run({ ...input, existing_habits: answer(["none"]) }).map(r => [r.challengeId,r.score]))
+    .toEqual([[meal,1],[waste,0]]);
+  expect(run({ ...input, existing_habits: answer(["plant_based_meals"]) })[0].score).toBe(0);
+  expect(run({ ...input, existing_habits: answer(["energy_saving"]),
+    preferred_challenges: answer([meal]) })[0].score).toBe(3);
+});
+
+test("eligibility exposes six targets before ranking and honours exclusions before preferences", () => {
+  const input = { profile: null, catalog: [...catalog, ...catalog], ruleBasedRecommendationInputs: all };
+  expect(getEligibleChallengeIds(input)).toEqual(new Set([commute,transit,meal,waste,energy,device]));
+  expect(getEligibleChallengeIds({ ...input, ruleBasedRecommendationInputs: null }).size).toBe(0);
+  const restricted = { ...input, ruleBasedRecommendationInputs: {
+    ...all, car_km_week: answer(0), available_minutes_day: answer(10),
+    preferred_challenges: answer([commute, device, energy]),
+  }, history: { activeChallengeIds: [energy], skippedChallengeIds: [meal], completedChallengeIds: [waste] } };
+  expect(getEligibleChallengeIds(restricted).size).toBe(0);
+  expect(getRuleBasedRecommendations(restricted)).toEqual([]);
+});
+
+test("V2 results remain unique and deterministic for reordered catalogues and limits", () => {
+  const reversed = [...catalog, ...catalog].reverse();
+  expect(ids(all, { catalog: reversed, limit: 50 })).toEqual([energy,meal,transit]);
+  expect(ids(all, { limit: 1 })).toEqual([energy]);
+  expect(ids(all, { limit: 0 })).toEqual([]);
+  expect(run(all, { catalog: reversed })).toEqual(run(all));
+});
+
+test("optional provider cannot return excluded or duplicate choices", async () => {
+  const input = { profile: null, catalog: [...catalog, ...catalog], history: { skippedChallengeIds: [meal] } };
+  for (const choices of [[meal], [energy,energy]]) {
+    let offered: string[] = [];
+    const result = await getRecommendedChallenges(input, request => {
+      offered = request.catalog.map(item => item.id);
+      return choices.map(challengeId => ({ challengeId, score: 1, reason: "test", source: "ml" as const }));
+    });
+    expect(offered).toContain(energy);
+    expect(offered).not.toContain(meal);
+    expect(new Set(offered).size).toBe(offered.length);
+    expect(result).toEqual(getRuleBasedRecommendations(input));
+    expect(result.some(r => r.challengeId === meal)).toBe(false);
+  }
 });
