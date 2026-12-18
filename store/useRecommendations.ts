@@ -6,6 +6,7 @@ import { useAppStore } from "./useAppStore";
 
 export function useRecommendations() {
   const inputs = useAppStore(state => state.ruleBasedRecommendationInputs);
+  const skipped = useAppStore(state => state.skipped);
   const progress = useAppStore(state => state.challengeProgress);
   const [today, setToday] = useState(() => getLocalDateKey());
   useEffect(() => {
@@ -27,5 +28,6 @@ export function useRecommendations() {
       subscription.remove();
     };
   }, []);
-  return useMemo(() => recommendationsForToday(inputs, progress, today), [inputs, progress, today]);
+  return useMemo(() => recommendationsForToday(inputs, progress, today,
+    skipped.day === today ? skipped.ids : []), [inputs, progress, today, skipped]);
 }

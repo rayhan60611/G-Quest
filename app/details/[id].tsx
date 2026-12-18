@@ -9,7 +9,9 @@ import { resolveTodayStatus } from "@/lib/participation";
 import { useAppStore } from "@/store/useAppStore";
 
 export default function ChallengeDetailsRoute() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, recommended } = useLocalSearchParams<{ id: string; recommended?: string }>();
+  const opportunity = useAppStore(state => recommended === "1" && state.selectedChallengeId === id
+    ? state.selectedOpportunity : null);
   const challenge = challengeForLink(id);
   const joinChallenge = useAppStore((state) => state.joinChallenge);
   const progress = useAppStore((state) => challenge ? state.challengeProgress[challenge.id] : undefined);
@@ -20,7 +22,7 @@ export default function ChallengeDetailsRoute() {
     if (!challenge) return;
     setError(null);
     try {
-      await joinChallenge(challenge.id);
+      await joinChallenge(challenge.id, opportunity ?? undefined);
       router.replace("/active");
     } catch (joinError) {
       console.error("Could not join the selected challenge.", joinError);

@@ -30,10 +30,12 @@ import {
   planJoin,
 } from "@/lib/participation";
 
+import { expose, exportInteractions, logParticipation, researchEnabled, researchSchema, setConsent, type Exposure } from "./research";
+
 const DATABASE_NAME = "greenquest.db";
 const LEGACY_STORAGE_KEY = "greenquest-nova-storage";
 const LEGACY_MIGRATION_KEY = "legacy_async_storage_migrated";
-const SCHEMA_VERSION = 5;
+const SCHEMA_VERSION = 6;
 
 type ProfileRow = {
   anonymous_name: string | null;
@@ -425,7 +427,13 @@ async function prepareDatabase(db: SQLite.SQLiteDatabase): Promise<SQLite.SQLite
     "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'participation'",
   );
   if (!participationTable) {
-    await migrateToParticipations(db, SCHEMA_VERSION);
+    await migrateToParticipations(db, 5);
+  }
+  if (version.user_version < 6) {
+    await db.withTransactionAsync(async () => {
+      await db.execAsync(researchSchema);
+      await db.execAsync("PRAGMA user_version = 6;");
+    });
   }
 
   await migrateLegacyAsyncStorage(db);
@@ -723,7 +731,7 @@ export async function saveActivityAssessment(inputs: ActivityInputs): Promise<vo
  * exists; a participation already completed today cannot be joined again. A new
  * local day creates a new participation and leaves earlier ones untouched.
  */
-export async function setActiveChallenge(challengeId: string): Promise<ChallengeProgress> {
+export async function setActiveChallenge(challengeId: string, opportunity?: string): Promise<ChallengeProgress> {
   if (!challengeForLink(challengeId)) throw new Error("Unknown challenge.");
   const db = await getDatabase();
   const now = new Date();
@@ -737,16 +745,18 @@ export async function setActiveChallenge(challengeId: string): Promise<Challenge
     }
 
     if (plan === "create") {
-      await db.runAsync(
+      const id = createId();
+      const inserted = await db.runAsync(
         `INSERT OR IGNORE INTO participation
            (participation_id, challenge_id, participation_date, status,
             progress_count, joined_at)
          VALUES (?, ?, ?, 'Joined', 0, ?)`,
-        createId(),
+        id,
         challengeId,
         todayKey,
         now.toISOString(),
       );
+      if (inserted.changes === 1 && opportunity) await logParticipation(db, id, "acceptance", opportunity);
     }
     await db.runAsync(
       "UPDATE app_profile SET active_challenge_id = ? WHERE id = 1",
@@ -788,6 +798,7 @@ export async function startChallenge(challengeId: string): Promise<ChallengeProg
        WHERE participation_id = ? AND status = 'Joined'`,
       row.participation_id,
     );
+    await logParticipation(db, row.participation_id, "start");
   });
 
   const row = await getTodayParticipation(db, challengeId, todayKey);
@@ -931,6 +942,7 @@ export async function recordChallengeActivity(
       );
     }
 
+    if (outcome.completed) await logParticipation(db, row.participation_id, "completion");
     result = {
       logged: true,
       progress: {
@@ -950,4 +962,51 @@ export async function recordChallengeActivity(
     throw new Error("The activity check-in did not complete.");
   }
   return result;
+}
+
+export async function researchStatus() {
+  const db = await getDatabase();
+  if (!await researchEnabled(db)) return { enabled: false, skipped: [] as string[] };
+  const skipped = await db.getAllAsync<{challenge:string}>(`
+    SELECT o.challenge FROM research_opportunity o JOIN research_event e ON o.id=e.opportunity
+    WHERE o.day=? AND e.kind='skip'`, getLocalDateKey());
+  return { enabled: true, skipped: skipped.map(row => row.challenge) };
+}
+
+export async function changeResearchConsent(enabled: boolean) {
+  const db = await getDatabase();
+  await db.withTransactionAsync(() => setConsent(db, enabled));
+}
+
+export async function recordExposure(item: Exposure, skip = false): Promise<string | null> {
+  const db = await getDatabase();
+  let id: string | null = null;
+  await db.withTransactionAsync(async () => { id = await expose(db, item, skip); });
+  return id;
+}
+
+export async function exportResearch() {
+  return exportInteractions(await getDatabase());
+}
+
+export async function resetLocalData() {
+  const db = await getDatabase();
+  // This obsolete copy has already been migrated. Abort before deleting SQLite
+  // records if removing it fails. Keep the migration marker to prevent reimport.
+  await AsyncStorage.removeItem(LEGACY_STORAGE_KEY);
+  await db.withTransactionAsync(async () => {
+    await db.execAsync(`
+      DELETE FROM research_consent;
+      DELETE FROM activity_log;
+      DELETE FROM green_points_transaction;
+      DELETE FROM participation;
+      DELETE FROM challenge_progress;
+      DELETE FROM activity_assessment;
+      DELETE FROM app_meta;
+      DELETE FROM app_profile;
+      INSERT INTO app_profile(id) VALUES(1);
+    `);
+    await db.runAsync("INSERT INTO app_meta(key,value) VALUES(?, '1')", LEGACY_MIGRATION_KEY);
+    await ensureAnonymousProfile(db);
+  });
 }

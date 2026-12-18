@@ -72,6 +72,9 @@ import type { AnonymousProfile } from "@/lib/anonymousProfile";
 import type { UserProfile, UserSex } from "@/lib/userProfile";
 import { validateUserProfileDraft } from "@/lib/userProfile";
 import { BRAND_NAVY } from "@/lib/theme";
+import { PrivacyControls } from "./PrivacyControls";
+import { useExposureTracker } from "@/store/useExposureTracker";
+import { useAppStore } from "@/store/useAppStore";
 import type { ScreenId } from "@/store/useAppStore";
 
 const COLORS = {
@@ -810,6 +813,7 @@ export function UserProfileScreen({
           horizontalPadding={initialSetup ? "px-6" : undefined}
           disabled={saving}
         />
+        {!initialSetup && <PrivacyControls />}
       </View>
       </ScrollView>
       {toastMessage ? (
@@ -1007,6 +1011,7 @@ export function HomeScreen({
   onRecommendations: () => void;
   onOpenProfile: () => void;
 }) {
+  const exposure = useExposureTracker();
   const { challenge, suggestions, showRecommendations } = homeQuests(activeChallenge, recommendations);
   const completion = activeChallenge
     ? Math.round((progress / activeChallenge.targetCount) * 100)
@@ -1017,6 +1022,7 @@ export function HomeScreen({
 
   return (
     <ScrollView
+      {...exposure.viewport}
       className="flex-1 bg-nova-cloud"
       contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 18, paddingBottom: 24 }}
       showsVerticalScrollIndicator={false}
@@ -1052,7 +1058,7 @@ export function HomeScreen({
         </Text>
       </View>
 
-      {challenge && <View className="mt-5" style={{ borderRadius: 24, overflow: "hidden" }}>
+      {challenge && <View ref={exposure.track(activeChallenge ? undefined : recommendations[0])} className="mt-5" style={{ borderRadius: 24, overflow: "hidden" }}>
         <LinearGradient
           colors={[COLORS.violet, "#5A43C5"]}
           start={{ x: 0, y: 0 }}
@@ -1163,8 +1169,9 @@ export function HomeScreen({
           </View>
         </View>
         <View className="flex-row gap-3">
-          {suggestions.map(({ challenge: suggestion, reason }) => (
+          {suggestions.map(({ challenge: suggestion, reason }, index) => (
             <Pressable
+              ref={exposure.track(suggestions[index])}
               key={suggestion.id}
               onPress={() => onOpenChallenge(suggestion.id)}
               accessibilityRole="button"
@@ -1233,6 +1240,8 @@ export function RecommendationsScreen({
   onReview: () => void;
   onLibrary: () => void;
 }) {
+  const exposure = useExposureTracker();
+  const displayed = useAppStore(state => state.displayed);
   const [featured, ...others] = recommendations;
   const secondary = others.slice(0, 2);
 
@@ -1246,6 +1255,7 @@ export function RecommendationsScreen({
 
   return (
     <ScrollView
+      {...exposure.viewport}
       className="flex-1 bg-nova-night"
       contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 20, paddingBottom: 22 }}
       showsVerticalScrollIndicator={false}
@@ -1257,6 +1267,7 @@ export function RecommendationsScreen({
       </Text>
 
       <Pressable
+        ref={exposure.track(featured)}
         onPress={() => onOpenDetails(featured.challenge.id)}
         accessibilityRole="button"
         accessibilityLabel={`View recommended challenge ${featured.challenge.title}`}
@@ -1316,13 +1327,16 @@ export function RecommendationsScreen({
         </LinearGradient>
       </Pressable>
 
+      <SkipQuest match={featured} skip={displayed} />
       <View className="mt-4 gap-3">
-        {secondary.map((recommendation) => (
-          <RecommendationRow
-            key={recommendation.challenge.id}
-            recommendation={recommendation}
-            onPress={() => onOpenDetails(recommendation.challenge.id)}
-          />
+        {secondary.map(recommendation => (
+          <View key={recommendation.challenge.id}>
+            <View ref={exposure.track(recommendation)} collapsable={false}>
+              <RecommendationRow recommendation={recommendation}
+                onPress={() => onOpenDetails(recommendation.challenge.id)} />
+            </View>
+            <SkipQuest match={recommendation} skip={displayed} />
+          </View>
         ))}
       </View>
 
@@ -1331,6 +1345,17 @@ export function RecommendationsScreen({
       </View>
     </ScrollView>
   );
+}
+
+function SkipQuest({ match, skip }: {
+  match: ChallengeRecommendation;
+  skip: (match: ChallengeRecommendation, skip: boolean) => Promise<string | null>;
+}) {
+  return <Pressable accessibilityRole="button" accessibilityLabel={"Skip " + match.challenge.title + " today"}
+    onPress={() => { void skip(match, true).catch(() => undefined); }}
+    className="min-h-12 justify-center self-end px-3">
+    <Text className="font-semibold text-white">Skip today</Text>
+  </Pressable>;
 }
 
 function RecommendationRow({
@@ -1902,8 +1927,10 @@ export function CompletedScreen({
   nextRecommendation?: ChallengeRecommendation | null;
   onNext: () => void;
 }) {
+  const exposure = useExposureTracker();
   return (
     <ScrollView
+      {...exposure.viewport}
       className="flex-1 bg-nova-night"
       contentContainerStyle={{ alignItems: "center", paddingHorizontal: 20, paddingTop: 16, paddingBottom: 20 }}
       showsVerticalScrollIndicator={false}
@@ -1969,7 +1996,7 @@ export function CompletedScreen({
       </View>
 
       {nextRecommendation ? (
-        <View className="mt-4 w-full rounded-2xl bg-nova-card p-4">
+        <View ref={exposure.track(nextRecommendation)} className="mt-4 w-full rounded-2xl bg-nova-card p-4">
           <Eyebrow dark>SUGGESTED NEXT QUEST</Eyebrow>
           <Text className="mt-2 text-sm font-bold text-white">
             {nextRecommendation.challenge.title}
