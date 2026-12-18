@@ -94,7 +94,7 @@ export function applyCheckIn(
   targetCount: number,
   rewardPoints: number,
 ): CheckInOutcome {
-  if (!Number.isInteger(targetCount) || targetCount < 1) {
+  if (!Number.isSafeInteger(targetCount) || targetCount < 1) {
     throw new Error("A challenge target must be a positive whole number.");
   }
   if (current.status === "Completed") {
@@ -104,6 +104,12 @@ export function applyCheckIn(
     return { accepted: false, reason: "not-started" };
   }
 
+  if (!Number.isSafeInteger(current.progressCount) || current.progressCount < 0) {
+    throw new Error("Invalid saved progress count.");
+  }
+  if (!Number.isSafeInteger(rewardPoints) || rewardPoints <= 0) {
+    throw new Error("Invalid challenge reward.");
+  }
   const progressCount =
     current.progressCount >= targetCount
       ? current.progressCount
@@ -114,7 +120,7 @@ export function applyCheckIn(
     status: completed ? "Completed" : "In Progress",
     progressCount,
     completed,
-    pointsToAward: completed ? Math.max(0, rewardPoints) : 0,
+    pointsToAward: completed ? rewardPoints : 0,
   };
 }
 

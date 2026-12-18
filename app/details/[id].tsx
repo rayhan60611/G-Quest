@@ -4,7 +4,8 @@ import { RouteLayout } from "@/components/nova/RouteLayout";
 import { ChallengeDetailsScreen } from "@/components/nova/Screens";
 import QuestNotFound from "./index";
 import { challengeForLink } from "@/lib/challenges";
-import { getLocalDateKey, resolveTodayStatus } from "@/lib/participation";
+import { useParticipationDate } from "@/store/useParticipationDate";
+import { resolveTodayStatus } from "@/lib/participation";
 import { useAppStore } from "@/store/useAppStore";
 
 export default function ChallengeDetailsRoute() {
@@ -12,7 +13,7 @@ export default function ChallengeDetailsRoute() {
   const challenge = challengeForLink(id);
   const joinChallenge = useAppStore((state) => state.joinChallenge);
   const progress = useAppStore((state) => challenge ? state.challengeProgress[challenge.id] : undefined);
-  const status = resolveTodayStatus(progress, getLocalDateKey());
+  const status = resolveTodayStatus(progress, useParticipationDate());
   const [error, setError] = useState<string | null>(null);
 
   async function joinOrResume() {

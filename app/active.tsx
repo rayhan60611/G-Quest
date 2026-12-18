@@ -6,7 +6,8 @@ import {
   EmptyActiveQuestScreen,
 } from "@/components/nova/Screens";
 import { CHALLENGES } from "@/lib/challenges";
-import { getLocalDateKey, resolveTodayStatus } from "@/lib/participation";
+import { useParticipationDate } from "@/store/useParticipationDate";
+import { resolveTodayStatus } from "@/lib/participation";
 import { useAppStore } from "@/store/useAppStore";
 
 export default function ActiveProgressRoute() {
@@ -22,7 +23,7 @@ export default function ActiveProgressRoute() {
   const progressRecord = challenge
     ? challengeProgress[challenge.id] ?? null
     : null;
-  const status = resolveTodayStatus(progressRecord, getLocalDateKey());
+  const status = resolveTodayStatus(progressRecord, useParticipationDate());
   const progress = progressRecord?.progressCount ?? 0;
   const challengeActivities = progressRecord
     ? activities.filter(
@@ -46,8 +47,8 @@ export default function ActiveProgressRoute() {
   async function logAndContinue() {
     setError(null);
     try {
-      const result = await logActivity();
-      if (result.progress.completedAt) {
+      const result = await logActivity(progressRecord);
+      if (result.logged && result.progress.completedAt) {
         router.replace({ pathname: "/completed", params: { participationId: result.progress.participationId } });
       }
     } catch (logError) {

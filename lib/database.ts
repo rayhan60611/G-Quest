@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as SQLite from "expo-sqlite";
 import type { ActivityInputs } from "@/lib/carbonCalculator";
-import type { Challenge } from "@/lib/challenges";
+import { challengeForLink, type Challenge } from "@/lib/challenges";
 import {
   createAnonymousProfile,
   isAnimalAvatarId,
@@ -16,7 +16,7 @@ import type {
 } from "@/lib/domain";
 import type { LifestyleQuestionnaireV2 } from "./questionnaireV2";
 import { decodeAssessment, parseStoredAssessment, validV2 } from "./questionnaireStorage";
-import type { PointsTransaction } from "@/lib/points";
+import { sumLedger, type PointsTransaction } from "@/lib/points";
 import {
   acquireDatabaseOwnership,
   releaseDatabaseOwnership,
@@ -501,14 +501,20 @@ async function getTodayParticipation(
   );
 }
 
-async function getGreenPoints(db: SQLite.SQLiteDatabase): Promise<number> {
-  const profile = await db.getFirstAsync<{ green_points: number }>(
-    "SELECT green_points FROM app_profile WHERE id = 1",
+// The profile balance is a cache. Repair it from the award ledger without
+// creating another award or rewriting any participation or historical entry.
+async function syncGreenPoints(db: SQLite.SQLiteDatabase): Promise<number> {
+  const row = await db.getFirstAsync<{ total: number }>(
+    "SELECT COALESCE(SUM(points), 0) AS total FROM green_points_transaction",
   );
-  if (!profile) {
-    throw new Error("The local GreenPoints balance is missing.");
+  if (!row || !Number.isSafeInteger(row.total) || row.total < 0) {
+    throw new Error("Invalid GreenPoints ledger total.");
   }
-  return profile.green_points;
+  await db.runAsync(
+    "UPDATE app_profile SET green_points = ? WHERE id = 1 AND green_points <> ?",
+    row.total, row.total,
+  );
+  return row.total;
 }
 
 function mapActivity(row: ActivityRow): ChallengeActivity {
@@ -583,6 +589,14 @@ export async function loadPersistedAppData(): Promise<PersistedAppData> {
      FROM green_points_transaction ORDER BY awarded_at DESC, rowid DESC`,
   );
 
+  const greenPoints = sumLedger(transactionRows);
+  if (profile.green_points !== greenPoints) {
+    // Re-read inside the transaction so a concurrent award cannot be overwritten.
+    await db.withTransactionAsync(async () => {
+      await syncGreenPoints(db);
+    });
+  }
+
   return {
     anonymousProfile: {
       displayName: profile.anonymous_name,
@@ -619,7 +633,7 @@ export async function loadPersistedAppData(): Promise<PersistedAppData> {
       progressRows.map((row) => [row.challenge_id, mapParticipation(row)]),
     ),
     activities: activityRows.map(mapActivity),
-    greenPoints: profile.green_points,
+    greenPoints,
     pointsTransactions: transactionRows.map(mapTransaction),
     completedCount: completed?.total ?? 0,
   };
@@ -710,6 +724,7 @@ export async function saveActivityAssessment(inputs: ActivityInputs): Promise<vo
  * local day creates a new participation and leaves earlier ones untouched.
  */
 export async function setActiveChallenge(challengeId: string): Promise<ChallengeProgress> {
+  if (!challengeForLink(challengeId)) throw new Error("Unknown challenge.");
   const db = await getDatabase();
   const now = new Date();
   const todayKey = getLocalDateKey(now);
@@ -795,8 +810,11 @@ function createId(): string {
  * and duplicate rewards, even if two check-ins overlap.
  */
 export async function recordChallengeActivity(
-  challenge: Challenge,
+  requested: Challenge,
+  expected?: Pick<ChallengeProgress, "participationId" | "progressCount">,
 ): Promise<CheckInResult> {
+  const challenge = challengeForLink(requested.id);
+  if (!challenge) throw new Error("Unknown challenge.");
   const db = await getDatabase();
   const now = new Date();
   const nowIso = now.toISOString();
@@ -818,16 +836,22 @@ export async function recordChallengeActivity(
     }
     const current = mapParticipation(row);
 
+    if (expected && expected.participationId !== current.participationId) {
+      throw new Error("This check-in belongs to another participation.");
+    }
+    if (current.status === "In Progress" && (current.completedAt !== null || current.pointsAwarded !== 0)) {
+      throw new Error("Inconsistent participation record.");
+    }
     const outcome = applyCheckIn(current, challenge.targetCount, challenge.greenPoints);
-    if (!outcome.accepted) {
-      if (outcome.reason === "not-started") {
-        throw new Error("Start this challenge before logging an activity.");
-      }
+    if (!outcome.accepted && outcome.reason === "not-started") {
+      throw new Error("Start this challenge before logging an activity.");
+    }
+    if (!outcome.accepted || (expected && expected.progressCount !== current.progressCount)) {
       result = {
         logged: false,
         progress: current,
         activity: null,
-        greenPoints: await getGreenPoints(db),
+        greenPoints: await syncGreenPoints(db),
         transaction: null,
       };
       return;
@@ -855,7 +879,7 @@ export async function recordChallengeActivity(
         logged: false,
         progress: latest ? mapParticipation(latest) : current,
         activity: null,
-        greenPoints: await getGreenPoints(db),
+        greenPoints: await syncGreenPoints(db),
         transaction: null,
       };
       return;
@@ -905,10 +929,6 @@ export async function recordChallengeActivity(
         transaction.reason,
         transaction.awardedAt,
       );
-      await db.runAsync(
-        "UPDATE app_profile SET green_points = green_points + ? WHERE id = 1",
-        outcome.pointsToAward,
-      );
     }
 
     result = {
@@ -921,7 +941,7 @@ export async function recordChallengeActivity(
         completedAt,
       },
       activity,
-      greenPoints: await getGreenPoints(db),
+      greenPoints: await syncGreenPoints(db),
       transaction,
     };
   });

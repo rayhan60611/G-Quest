@@ -68,7 +68,7 @@ type AppStore = Omit<PersistedAppData, "lifestyleQuestionnaire"> & ReturnType<ty
   selectChallenge: (id: string) => void;
   joinChallenge: (id: string) => Promise<void>;
   startChallenge: (id: string) => Promise<void>;
-  logActivity: () => Promise<CheckInResult>;
+  logActivity: (expected?: ChallengeProgress | null) => Promise<CheckInResult>;
   setSearchQuery: (query: string) => void;
   setCategoryFilter: (category: string) => void;
 };
@@ -202,10 +202,12 @@ export const useAppStore = create<AppStore>()((set, get) => ({
         },
       }));
     }),
-  logActivity: () =>
+  // Capture the rendered participation before queueing. Two taps on the same
+  // count must not turn into two sequential check-ins or switch quests.
+  logActivity: (expected = getActiveChallengeProgress(get())) =>
     runExclusive(async () => {
       const state = get();
-      if (!state.activeChallengeId) {
+      if (!expected || expected.challengeId !== state.activeChallengeId) {
         throw new Error("Join a challenge before logging an activity.");
       }
       const challenge = CHALLENGES.find(
@@ -215,7 +217,7 @@ export const useAppStore = create<AppStore>()((set, get) => ({
         throw new Error(`The active challenge is unavailable: ${state.activeChallengeId}`);
       }
 
-      const result = await recordChallengeActivity(challenge);
+      const result = await recordChallengeActivity(challenge, expected);
       // Only the check-in that performs the completion changes the total.
       const justCompleted = result.logged && result.progress.completedAt !== null;
       const { transaction } = result;
