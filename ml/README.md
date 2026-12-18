@@ -1,0 +1,57 @@
+# GreenQuest perceived difficulty v1 — DRAFT
+
+Synthetic validation only. Raw ingestion is blocked. No approved current form and matching blank export header row could be verified. No response sheet was opened.
+
+## Evidence and version conflict
+
+[GQUEST-23](https://gquest.atlassian.net/browse/GQUEST-23) references the 9 December 2026 16-item revision and explicitly leaves form validation and privacy review open. The local blank questionnaire in Prompt_Output, “GreenQuest — Sustainable Habits & Challenge Preferences Survey.pdf”, printed 14 December 2026 at 11:50, has 15 questions (SHA-256 ac5eef1724736e1d88570ea25092290db4e09ec1a95c8c3eefc7d19c0f26299c). Neither numbering nor the older 30-item design is a safe parser key.
+
+The table describes meanings. Values are Android IDs from lib/questionnaireV2.ts and lib/questionnaireValidation.ts. They are not verified spreadsheet encodings.
+
+| Jira 16 | PDF 15 | V2 key | Type, domain and disposition |
+|---|---|---|---|
+| Q1 | Q1 | — | Consent gate outside model. Never include in features. |
+| Q2–4 | Q2–4 | — | Age, country and main transport excluded. |
+| Q5 | Q5 | T1 car_km_week | Finite nonnegative decimal km/week. Reserved. |
+| Q6 | Q6 | T4 public_transport_feasibility | yes, no, not_applicable_no_car. Reserved. |
+| Q7 | Q7 | T5 active_travel_feasibility | Excluded. Jira asks for a preferred alternative. PDF and V2 ask feasibility for 1–3 km (yes, no, not_applicable_no_short_car_journeys). Preference cannot establish feasibility. |
+| Q8 | absent | T6 bicycle_access | Excluded. regular_access, occasional_access, can_cycle_no_bicycle, unable_to_cycle, prefer_not_to_cycle, prefer_not_to_answer. |
+| Q9 | Q8 | F1 plant_based_capacity_week | Nonnegative integer feasible meals/week. Reserved. |
+| Q10 | Q9 | F2 food_waste_incidents_30_days | Nonnegative integer incidents/30 days. Reserved. |
+| Q11 | Q10 | E3 electricity_control | full_control, partial_control, no_control. Reserved. |
+| Q12 | Q11 | C1 device_maintenance_ability | independent, with_assistance, currently_unable. Reserved. |
+| Q13 | Q12 | G1 available_minutes_day | Integer 0–1440 minutes/day. Predictor. |
+| Q14 | Q13 | G2 existing_habits | Unique multiple selection. Derive corresponding_habit only. |
+| Q15 | Q14 | survey only | One perceived difficulty response per challenge for next seven days. |
+| Q16 | Q15 | G3 preferred_challenges | 1–3 distinct challenge IDs or exclusive none or undecided. Preference filtering only. |
+
+Reserved inputs stay outside v1 until practical readiness has agreed rules, parity tests and a new version. Exclude all other fields including calculator context, free text, identifiers, timestamps, research events and observed outcomes.
+
+## Shared schema
+
+Use Python 3.10+ and Pydantic 2 (tested with 2.8.2). Run `python3 -B -m unittest discover -s ml` from the worktree root. Use `InferenceRequest` directly as a future FastAPI request body. Its `model_json_schema()` describes the same object nested under TrainingRow.features. No endpoint or model is installed.
+
+Synthetic request
+
+```json
+{"version":"gquest.difficulty.v1-draft","challenge_id":"energy-saver","available_minutes_day":{"state":"answered","value":0},"corresponding_habit":{"state":"answered","value":false}}
+```
+
+Use from_v2 for both normalized sources. The associations follow lib/challenges.ts, lib/questionnaireAdapters.ts and src/services/recommender/lifestyleRules.ts. Apply the app eligibility rules before requesting scores.
+
+| Challenge | G2 option |
+|---|---|
+| car-free-commute | walking_cycling |
+| public-transport-day | public_transport |
+| plant-based-meal | plant_based_meals |
+| zero-food-waste | food_waste_prevention |
+| energy-saver | energy_saving |
+| device-longevity | device_maintenance |
+
+Answered G2 yields membership true/false. Exclusive none yields false. Exclusive prefer_not_to_answer yields withheld with null. Unknown, skipped and untouched each retain their state with null across G1, G2 and ratings. Zero is answered. Never infer the reason for an export blank. Quarantine ambiguous inputs until a blank policy is approved.
+
+TrainingRow adds a random 32-character lowercase hex participant_id for grouped splitting only and perceived_difficulty. Keep all six candidate rows for one participant in one partition. Reject duplicate participant/challenge pairs at future ingestion. Fit preprocessing on the training partition only. Feed only challenge_id, minutes and habit with their missingness to a future estimator. Version is a validation guard.
+
+supervised_pair() selects only answered Easy, Medium or Hard. Retain Not possible for me, Not applicable and Unable to judge separately for review, alongside explicit missing states. These ratings do not measure observed completion. No preference or behavioral fallback.
+
+Before ingestion, obtain the approved dated instrument and a separately generated empty export. Verify exact headers including six matrix rows, option strings, locale, units, validation, multi-select and blank semantics, consent and withdrawal handling. Freeze explicit bindings and issue a new version with parity tests. Never use positional matching.
