@@ -69,3 +69,24 @@ Consent is checked before row validation. Among valid eligible records, all copi
 `batch.rows` retains eligible ratings including non-target states. Keep these records private. `batch.supervised()` yields validated inference inputs, difficulty and a separate group token. Split by group before fitting any transformation. Never pass the whole row to a model.
 
 `batch.rejections` gives one-based positions and fixed reasons. `batch.summary()` counts rejected rows by reason and summarizes accepted participants, rating values, missing states and supervised counts. Review small cells before sharing aggregates. No file reader, CSV binding, imputation, encoding or fitting is included.
+
+## Phase 15 fixed features and targets
+
+Use `ml.features.extract(request)` with a validated InferenceRequest for both future FastAPI inference and offline preparation. `LAYOUT` identifies the draft feature revision. Persist it alongside the exact ordered `COLUMNS` and `LABELS` with any future model. Reject incompatible layouts and version any ordering or semantic change.
+
+Both Logistic Regression and Random Forest can consume the same 17 floats. No vocabulary, scale or missing-value replacement is estimated from observations.
+
+| Zero-based positions | Source | Fixed transformation |
+|---|---|---|
+| 0–5 | challenge_id | One-hot in contract Challenge order |
+| 6 | available_minutes_day | Answered minutes divided by 1440, yielding 0–1. Missing uses the reserved out-of-range code −1 only in the vector. |
+| 7–10 | minutes state | One-hot answered, unknown, skipped, untouched |
+| 11–16 | corresponding_habit | One-hot false, true, unknown, skipped, untouched, withheld |
+
+The state indicators come from the same two answers. No other survey fields enter the vector. The missing code has no duration meaning. Future evaluation should check sensitivity to missingness.
+
+`prepare(batch)` consumes Batch.supervised(). Each Example carries vector, string label and split group separately. Only vector is predictive. Easy, Medium and Hard remain categorical perceived difficulty labels. Use batch.rows for separate analysis of missing and out-of-scope ratings.
+
+For each future grouped split, pass the complete supervised participant sets to
+`training_vectors(batch, train=train_ids, held_out=validation_and_test_ids)`.
+It checks coverage, disjointness and nonempty sets and returns training vectors only, in prepared order. Use this selection for any future encoder or imputer fit. Repeat inside each fold, then reuse the frozen transformation for validation, test and serving. No splitter, fitted transformer, classifier or endpoint is included here.
