@@ -90,3 +90,27 @@ The state indicators come from the same two answers. No other survey fields ente
 For each future grouped split, pass the complete supervised participant sets to
 `training_vectors(batch, train=train_ids, held_out=validation_and_test_ids)`.
 It checks coverage, disjointness and nonempty sets and returns training vectors only, in prepared order. Use this selection for any future encoder or imputer fit. Repeat inside each fold, then reuse the frozen transformation for validation, test and serving. No splitter, fitted transformer, classifier or endpoint is included here.
+
+## Phase 16 synthetic evaluation planning
+
+```python
+from ml.synthetic_fixtures import synthetic_records
+from ml.preprocessing import preprocess
+from ml.evaluation import readiness, plan
+from ml.features import prepare
+
+batch = preprocess(synthetic_records())
+summary = readiness(batch, partitions=5)  # test plus four validation folds
+split = plan(batch, seed=7, test_proportion=0.2, folds=4)
+for fold in split.folds:
+    training = tuple(prepare(fold.train))
+    validation = tuple(prepare(fold.validation))
+```
+
+The standalone synthetic module cycles labels for branch coverage. Its IDs and patterns have no empirical meaning. Never mix fixtures with participant data. The evaluation module has no fixture dependency or CSV reader.
+
+Readiness includes the original batch quality summary (including missing states), supervised group count, row and distinct participant counts per label, absent labels and insufficient group support. The largest/smallest class count ratio is undefined when a class is absent. No empirical imbalance threshold is assumed. These necessary checks cannot guarantee feasible allocation or statistical power.
+
+The planner counts only participants with supervised labels. Their other accepted rows stay with them. Preserve the input batch for rejection diagnostics and participants with only non-target ratings. Test size rounds up by participant. Zero folds requests a holdout only. Otherwise each remaining group validates exactly once, with fold sizes differing by at most one. Choose the fold count before reserving test data and reuse the same plan throughout selection. Fit future transformations on each fold's training groups only.
+
+For three-class evaluation every partition must cover all labels. A local seeded generator orders participants within class-coverage sets after sorting IDs. Smallest partitions receive covering groups first, with remaining groups shuffled into free slots. This enforces coverage, not equal frequencies. Allocation can bias class proportions. Invalid settings, insufficient independent support or failure within 128 attempts raise ValueError. Search exhaustion does not prove infeasibility. No fallback to row splitting or reduced coverage. Record seed, proportion, fold count, Python version and contract revision for reproduction.
