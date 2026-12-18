@@ -61,6 +61,8 @@ import {
   type ChallengeCategory,
 } from "@/lib/challenges";
 import { homeQuests } from "@/lib/homeQuests";
+import { CarbonDonut, CategoryBars, GermanyTrend } from "./CarbonCharts";
+import { carbonChartData } from "@/lib/carbonCharts";
 import { weeklyLabel, type WeeklyCarbon } from "@/lib/weeklyCarbon";
 import type { ChallengeRecommendation } from "@/lib/recommendations";
 import type { ChallengeActivity, ParticipationStatus } from "@/lib/domain";
@@ -1997,6 +1999,7 @@ export function CarbonInsightScreen({
   onReview: () => void;
   onExplore: () => void;
 }) {
+  const { rows, annual } = carbonChartData(estimate);
   return (
     <ScrollView className="flex-1 bg-nova-cloud" contentContainerStyle={{ padding: 20 }}>
       <Eyebrow>CARBON INSIGHTS</Eyebrow>
@@ -2011,17 +2014,27 @@ export function CarbonInsightScreen({
           estimate.status === "unavailable" ? "MORE DETAILS NEEDED" : "ALL FOUR CATEGORIES COVERED"}</Eyebrow>
         <Text className="mt-3 text-2xl font-bold text-white">{weeklyLabel(estimate)}</Text>
         <Text className="mt-2 text-white/80">{estimate.included.length} of 4 categories included</Text>
-      </View>
-      <Card className="mt-4 gap-4 rounded-[24px] border-0 bg-white p-5">
-        {estimate.contributions.map(row => (
-          <View key={row.id} className="gap-1">
-            <Text className="font-bold text-nova-night">{row.label}</Text>
-            <Text className="text-sm text-nova-night/70">
-              {row.kg === null ? "Excluded · " + row.reason :
-                weeklyLabel({ total: row.kg }) + " · " + row.factor?.reference_year}
+        <CarbonDonut rows={rows} />
+        {estimate.total === 0 && (
+          <Text className="mt-2 text-white/80">Covered emissions are zero. Percentage shares are undefined.</Text>
+        )}
+        {annual !== null && (
+          <View className="mt-4 border-t border-white/20 pt-4">
+            <Text className="text-lg font-bold text-white">
+              {annual > 0 && annual < 0.005 ? "<0.01" : annual.toFixed(2)} kg CO₂e / year
+            </Text>
+            <Text className="text-sm leading-5 text-white/80">
+              Annualized estimate · weekly estimate × 52, assuming the same activities each week.
             </Text>
           </View>
-        ))}
+        )}
+      </View>
+      <Card className="mt-4 gap-4 rounded-[24px] border-0 bg-white p-5">
+        <Text accessibilityRole="header" className="text-lg font-bold text-nova-night">Weekly breakdown</Text>
+        {estimate.total !== null && estimate.total > 0 && (
+          <Text className="text-sm text-nova-night/80">Percentages refer only to included emissions.</Text>
+        )}
+        <CategoryBars rows={rows} />
       </Card>
       <Text className="my-4 text-xs leading-5 text-nova-night/70">
         German Environment Agency (Umweltbundesamt) · German registry {estimate.registryVersion} ·
@@ -2031,6 +2044,7 @@ export function CarbonInsightScreen({
       <View className="mt-4">
         <PrimaryCta label="Discover matching quests" onPress={onExplore} />
       </View>
+      <GermanyTrend />
     </ScrollView>
   );
 }
