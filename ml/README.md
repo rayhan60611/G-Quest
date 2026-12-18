@@ -55,3 +55,17 @@ TrainingRow adds a random 32-character lowercase hex participant_id for grouped 
 supervised_pair() selects only answered Easy, Medium or Hard. Retain Not possible for me, Not applicable and Unable to judge separately for review, alongside explicit missing states. These ratings do not measure observed completion. No preference or behavioral fallback.
 
 Before ingestion, obtain the approved dated instrument and a separately generated empty export. Verify exact headers including six matrix rows, option strings, locale, units, validation, multi-select and blank semantics, consent and withdrawal handling. Freeze explicit bindings and issue a new version with parity tests. Never use positional matching.
+
+## Phase 14 canonical preprocessing
+
+From the repository root, import `preprocess` from `ml.preprocessing`.
+Supply one complete batch of decoded dictionaries with exactly two fields.
+
+- `research_consent` must be the boolean true. This synthetic envelope assumes an upstream consent decision valid for the current protocol at processing time. It does not interpret survey responses or establish valid consent. A future approved intake must resolve withdrawals and exclude all ineligible participants before producing the batch.
+- `row` must be a strict TrainingRow dictionary. Extra fields are rejected, including identifiers outside the grouping token.
+
+Consent is checked before row validation. Among valid eligible records, all copies of a repeated participant/challenge pair are quarantined. Conflicts are counted separately from identical duplicates. There is no cross-batch memory, fuzzy matching or deduplication by answer similarity.
+
+`batch.rows` retains eligible ratings including non-target states. Keep these records private. `batch.supervised()` yields validated inference inputs, difficulty and a separate group token. Split by group before fitting any transformation. Never pass the whole row to a model.
+
+`batch.rejections` gives one-based positions and fixed reasons. `batch.summary()` counts rejected rows by reason and summarizes accepted participants, rating values, missing states and supervised counts. Review small cells before sharing aggregates. No file reader, CSV binding, imputation, encoding or fitting is included.
