@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: greenquest-difficulty
+    runtime: python
+    autoDeployTrigger: "off"
+    buildCommand: python -m pip install -r ml/requirements-api.txt
+    startCommand: python -m uvicorn ml.api:app --host 0.0.0.0 --port $PORT --workers 1 --no-access-log
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: GQUEST_MODEL_PATH
+        value: /var/data/greenquest.skops
