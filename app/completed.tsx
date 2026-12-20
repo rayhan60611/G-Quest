@@ -1,3 +1,4 @@
+import { variant } from "@/lib/rounds";
 import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { RouteLayout } from "@/components/nova/RouteLayout";
 import { CompletedScreen } from "@/components/nova/Screens";
@@ -13,7 +14,8 @@ export default function CompletedRoute() {
   const greenPoints = useAppStore((state) => state.greenPoints);
   const estimate = useAppStore((state) => state.carbonEstimate);
   const [nextRecommendation] = useRecommendations();
-  const challenge = CHALLENGES.find((item) => item.id === activeChallengeId);
+  const base = CHALLENGES.find((item) => item.id === activeChallengeId);
+  const challenge = base && variant(base, challengeProgress[base.id]?.variantId);
   if (!challenge) return <Redirect href="/recommendations" />;
   const progress = challengeProgress[challenge.id];
   if (!isCurrentCompletion(progress, challenge, participationId, getLocalDateKey())) {

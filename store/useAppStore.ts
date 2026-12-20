@@ -1,6 +1,9 @@
+import type { Round, Decision } from "@/lib/rounds";
 import { create } from "zustand";
 import {
   initializeDatabase,
+  saveOffer,
+  skipAction,
   changeResearchConsent,
   researchStatus,
   recordExposure,
@@ -82,7 +85,8 @@ type AppStore = Omit<PersistedAppData, "lifestyleQuestionnaire"> & ReturnType<ty
   saveActivityInputs: (inputs: ActivityInputs) => Promise<void>;
   saveUserProfile: (profile: UserProfile) => Promise<void>;
   selectChallenge: (id: string, opportunity?: string | null) => void;
-  joinChallenge: (id: string, opportunity?: string) => Promise<void>;
+  offerRound: (offer: Round, visible: () => boolean) => Promise<void>;
+  joinChallenge: (id: string, opportunity?: string, variantId?: string) => Promise<void>;
   startChallenge: (id: string) => Promise<void>;
   logActivity: (expected?: ChallengeProgress | null) => Promise<CheckInResult>;
   setSearchQuery: (query: string) => void;
@@ -106,6 +110,7 @@ const initialState: PersistedAppData = {
   hasCompletedOnboarding: false,
   activityInputs: null,
   activeChallengeId: null,
+  rounds: [],
   challengeProgress: {},
   activities: [],
   greenPoints: 0,
@@ -120,6 +125,12 @@ function runExclusive<T>(task: () => Promise<T>): Promise<T> {
   const next = actionQueue.then(task, task);
   actionQueue = next.catch(() => undefined);
   return next;
+}
+
+function markAction(rounds: Round[], day: string, id: string, status: Decision["status"]) {
+  return rounds.map(r => r.day !== day ? r : {
+    ...r, items: r.items.map(item => item.categoryId === id ? { ...item, status } : item),
+  });
 }
 
 function applyPersistedData(data: PersistedAppData) {
@@ -165,14 +176,33 @@ export const useAppStore = create<AppStore>()((set, get) => ({
       searchQuery: "", categoryFilter: "All" }));
   }),
   exportEvents: () => runExclusive(exportResearch),
-  displayed: (match, skip = false) => {
+  offerRound: (offer, visible) => {
+    const snapshot = get();
+    return runExclusive(async () => {
+      const current = get();
+      if (!visible() || current.rounds.some(r => r.day === offer.day) ||
+          current.ruleBasedRecommendationInputs !== snapshot.ruleBasedRecommendationInputs ||
+          current.challengeProgress !== snapshot.challengeProgress || current.skipped !== snapshot.skipped) return;
+      set({ rounds: await saveOffer(offer) });
+    });
+  },
+  displayed: async (match, skip = false) => {
     const { researchEpoch, researchEnabled, ruleBasedRecommendationInputs: inputs } = get();
     const day = getLocalDateKey();
     const challenge = match.challenge.id;
     if (skip) {
-      set(state => ({ skipped: { day, ids: [...new Set([
-        ...(state.skipped.day === day ? state.skipped.ids : []), challenge,
-      ])] } }));
+      if (match.round && match.round.day !== day) return null;
+      const applied = await runExclusive(async () => {
+        if (match.round && !get().rounds.some(r => r.day === day &&
+          r.items.some(i => i.variantId === match.challenge.variantId && i.status === "offered"))) return false;
+        await skipAction(day, challenge);
+        set(state => ({ rounds: markAction(state.rounds, day, challenge, "skipped"),
+          skipped: { day, ids: [...new Set([
+            ...(state.skipped.day === day ? state.skipped.ids : []), challenge,
+          ])] } }));
+        return true;
+      });
+      if (!applied) return null;
     }
     if (!researchEnabled || !inputs) return Promise.resolve(null);
     const fit = eligibleLifestyleChallenges(toRecommenderCatalog([match.challenge]), inputs)[0];
@@ -231,15 +261,16 @@ export const useAppStore = create<AppStore>()((set, get) => ({
     set({ userProfile });
   }),
   selectChallenge: (selectedChallengeId, selectedOpportunity = null) => set({ selectedChallengeId, selectedOpportunity }),
-  joinChallenge: (id, opportunity) =>
+  joinChallenge: (id, opportunity, variantId) =>
     runExclusive(async () => {
       const challenge = CHALLENGES.find((item) => item.id === id);
       if (!challenge) {
         throw new Error(`Unknown challenge: ${id}`);
       }
 
-      const progress = await setActiveChallenge(id, opportunity);
+      const progress = await setActiveChallenge(id, opportunity, variantId);
       set((state) => ({
+        rounds: progress.variantId ? markAction(state.rounds, progress.participationDate, id, "joined") : state.rounds,
         activeChallengeId: id,
         selectedChallengeId: id,
         selectedOpportunity: null,
@@ -296,6 +327,9 @@ export const useAppStore = create<AppStore>()((set, get) => ({
           ? [result.activity, ...current.activities]
           : current.activities,
         greenPoints: result.greenPoints,
+        rounds: justCompleted && result.progress.variantId
+          ? markAction(current.rounds, result.progress.participationDate, challenge.id, "completed")
+          : current.rounds,
         completedCount: justCompleted
           ? current.completedCount + 1
           : current.completedCount,

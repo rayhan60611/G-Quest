@@ -1,13 +1,14 @@
+import { variant } from "@/lib/rounds";
 import { router } from "expo-router";
 import { RouteLayout } from "@/components/nova/RouteLayout";
 import { HomeScreen } from "@/components/nova/Screens";
-import { CHALLENGES } from "@/lib/challenges";
+import { challengeForLink } from "@/lib/challenges";
 import {
   getDisplayProgress,
   getLocalDateKey,
   resolveTodayStatus,
 } from "@/lib/participation";
-import { useRecommendations } from "@/store/useRecommendations";
+import { useOfferedDeck } from "@/store/useOfferedDeck";
 import { useAppStore } from "@/store/useAppStore";
 
 export default function HomeRoute() {
@@ -23,9 +24,10 @@ export default function HomeRoute() {
   const activeStatus = activeChallengeId
     ? resolveTodayStatus(challengeProgress[activeChallengeId], todayKey)
     : "Available";
+  const base = activeChallengeId && challengeForLink(activeChallengeId);
   const activeChallenge =
-    activeChallengeId && (activeStatus === "Joined" || activeStatus === "In Progress")
-      ? CHALLENGES.find((challenge) => challenge.id === activeChallengeId) ?? null
+    base && (activeStatus === "Joined" || activeStatus === "In Progress")
+      ? variant(base, challengeProgress[base.id]?.variantId)
       : null;
   const progress = activeChallenge
     ? getDisplayProgress(
@@ -33,14 +35,14 @@ export default function HomeRoute() {
         activeChallenge.targetCount,
       )
     : 0;
-  const recommendations = useRecommendations();
+  const { recommendations, message } = useOfferedDeck();
 
   const displayed = useAppStore(state => state.displayed);
   async function openChallenge(id: string) {
     const match = recommendations.find(item => item.challenge.id === id);
     const opportunity = match ? await displayed(match).catch(() => null) : null;
     selectChallenge(id, opportunity);
-    router.push({ pathname: "/details/[id]", params: opportunity ? { id, recommended: "1" } : { id } });
+    router.push({ pathname: "/details/[id]", params: match ? { id, recommended: "1", variant: match.challenge.variantId } : { id } });
   }
 
   return (
@@ -53,6 +55,7 @@ export default function HomeRoute() {
         pointsTransactions={pointsTransactions}
         anonymousProfile={anonymousProfile}
         userProfile={userProfile}
+        roundMessage={message}
         recommendations={recommendations}
         onContinue={() => router.push("/active")}
         onOpenChallenge={openChallenge}

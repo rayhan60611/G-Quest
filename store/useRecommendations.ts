@@ -76,6 +76,7 @@ export function useOnlineControls() {
 
 export function useRecommendations() {
   const session = useStore(online.state);
+  const rounds = useAppStore(state => state.rounds);
   const inputs = useAppStore(state => state.ruleBasedRecommendationInputs);
   const skipped = useAppStore(state => state.skipped);
   const progress = useAppStore(state => state.challengeProgress);
@@ -105,6 +106,6 @@ export function useRecommendations() {
     };
   }, []);
   return useMemo(() => recommendationsForToday(inputs, progress, today,
-    skipped.day === today ? skipped.ids : [], session.day === today ? session.ranks : undefined),
-    [inputs, progress, today, skipped, session]);
+    skipped.day === today ? skipped.ids : [], session.day === today ? session.ranks : undefined, rounds),
+    [inputs, progress, today, skipped, session, rounds]);
 }

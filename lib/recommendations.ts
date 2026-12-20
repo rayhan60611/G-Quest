@@ -1,3 +1,4 @@
+import { selectRound, type Round } from "./rounds";
 import { eligibleV2 } from "../src/services/recommender/ruleEngine";
 import { rankLifestyleChallenges } from "../src/services/recommender/lifestyleRules";
 import type { ChallengeProgress } from "./domain";
@@ -19,6 +20,7 @@ import {
 } from "../src/services/recommender";
 
 export type ChallengeRecommendation = {
+  round?: Round;
   challenge: Challenge;
   reason: string;
   score: number;
@@ -226,6 +228,7 @@ export function recommendationsForToday(
   today: string,
   skippedChallengeIds: string[] = [],
   difficulty?: DifficultyRanks,
+  history: Round[] = [],
 ) {
   if (!inputs) return [];
   const eligible = eligibleToday(inputs, progress, today, skippedChallengeIds);
@@ -236,5 +239,17 @@ export function recommendationsForToday(
       difficulty.get(a.challengeId)! - difficulty.get(b.challengeId)!);
     for (const match of ranked) match.source = "ml";
   }
-  return mapOutputsToAppRecommendations(ranked.slice(0, 3), {});
+  const completed = new Set(history.flatMap(r =>
+    r.items.filter(item => item.status === "completed").map(item => item.categoryId)));
+  ranked.sort((a, b) => b.score - a.score ||
+    Number(completed.has(a.challengeId)) - Number(completed.has(b.challengeId)));
+  const pool = mapOutputsToAppRecommendations(ranked, {});
+  const deck = selectRound(pool, inputs, today, history);
+  // A requested online refresh can rank the already offered actions, never
+  // replace them or change the effort the participant saw.
+  if (ranked[0]?.source === "ml" && history.some(r => r.day === today)) {
+    const order = pool.map(r => r.challenge.id);
+    deck.sort((a, b) => order.indexOf(a.challenge.id) - order.indexOf(b.challenge.id));
+  }
+  return deck;
 }

@@ -1,3 +1,5 @@
+import { insertOffer, readRounds, roundSchema } from "./roundStorage";
+import type { Round } from "./rounds";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as SQLite from "expo-sqlite";
 import type { ActivityInputs } from "@/lib/carbonCalculator";
@@ -35,7 +37,7 @@ import { expose, exportInteractions, logParticipation, researchEnabled, research
 const DATABASE_NAME = "greenquest.db";
 const LEGACY_STORAGE_KEY = "greenquest-nova-storage";
 const LEGACY_MIGRATION_KEY = "legacy_async_storage_migrated";
-const SCHEMA_VERSION = 7;
+const SCHEMA_VERSION = 8;
 
 type ProfileRow = {
   anonymous_name: string | null;
@@ -67,6 +69,7 @@ type ProgressRow = {
 };
 
 type ParticipationRow = {
+  variant_id: string | null;
   participation_id: string;
   challenge_id: string;
   participation_date: string;
@@ -452,6 +455,12 @@ async function prepareDatabase(db: SQLite.SQLiteDatabase): Promise<SQLite.SQLite
       `);
     });
   }
+  if (version.user_version < 8) {
+    await db.withTransactionAsync(async () => {
+      await db.execAsync(roundSchema);
+      await db.execAsync("PRAGMA user_version = 8;");
+    });
+  }
   await db.runAsync("DELETE FROM prediction_cache WHERE expires <= ?", Date.now());
   await migrateLegacyAsyncStorage(db);
   await ensureAnonymousProfile(db);
@@ -493,7 +502,24 @@ function getDatabase(): Promise<SQLite.SQLiteDatabase> {
   return databasePromise;
 }
 
-const PARTICIPATION_COLUMNS = `participation_id, challenge_id, participation_date, status,
+export async function saveOffer(offer: Round) {
+  const db = await getDatabase();
+  await db.withTransactionAsync(async () => {
+    if (offer.day !== getLocalDateKey()) throw Error("Expired recommendation");
+    await insertOffer(db, offer);
+  });
+  return readRounds(db);
+}
+
+export async function skipAction(day: string, categoryId: string) {
+  const db = await getDatabase();
+  await db.runAsync(`UPDATE round_action SET status='skipped'
+    WHERE round_id=? AND category_id=? AND status='offered'`, "round:" + day, categoryId);
+}
+
+const PARTICIPATION_COLUMNS = `
+  (SELECT variant_id FROM round_action WHERE participation_id=p.participation_id) AS variant_id,
+  participation_id, challenge_id, participation_date, status,
   progress_count, joined_at, completed_at, awarded_points`;
 
 function mapParticipation(row: ParticipationRow): ChallengeProgress {
@@ -502,6 +528,7 @@ function mapParticipation(row: ParticipationRow): ChallengeProgress {
   }
 
   return {
+    ...(row.variant_id ? { variantId: row.variant_id } : {}),
     challengeId: row.challenge_id,
     participationId: row.participation_id,
     participationDate: row.participation_date,
@@ -519,7 +546,7 @@ async function getTodayParticipation(
   todayKey: string,
 ): Promise<ParticipationRow | null> {
   return db.getFirstAsync<ParticipationRow>(
-    `SELECT ${PARTICIPATION_COLUMNS} FROM participation
+    `SELECT ${PARTICIPATION_COLUMNS} FROM participation AS p
      WHERE challenge_id = ? AND participation_date = ?`,
     challengeId,
     todayKey,
@@ -654,6 +681,7 @@ export async function loadPersistedAppData(): Promise<PersistedAppData> {
         }
       : null,
     activeChallengeId: profile.active_challenge_id,
+    rounds: await readRounds(db),
     challengeProgress: Object.fromEntries(
       progressRows.map((row) => [row.challenge_id, mapParticipation(row)]),
     ),
@@ -754,7 +782,7 @@ export async function saveActivityAssessment(inputs: ActivityInputs): Promise<vo
  * exists; a participation already completed today cannot be joined again. A new
  * local day creates a new participation and leaves earlier ones untouched.
  */
-export async function setActiveChallenge(challengeId: string, opportunity?: string): Promise<ChallengeProgress> {
+export async function setActiveChallenge(challengeId: string, opportunity?: string, variantId?: string): Promise<ChallengeProgress> {
   if (!challengeForLink(challengeId)) throw new Error("Unknown challenge.");
   const db = await getDatabase();
   const now = new Date();
@@ -779,6 +807,12 @@ export async function setActiveChallenge(challengeId: string, opportunity?: stri
         todayKey,
         now.toISOString(),
       );
+      if (inserted.changes === 1 && variantId) {
+        const linked = await db.runAsync(`UPDATE round_action SET participation_id=?, status='joined'
+          WHERE round_id=? AND category_id=? AND variant_id=? AND status='offered'`,
+          id, "round:" + todayKey, challengeId, variantId);
+        if (linked.changes !== 1) throw Error("This variant is no longer offered");
+      }
       if (inserted.changes === 1 && opportunity) await logParticipation(db, id, "acceptance", opportunity);
     }
     await db.runAsync(
@@ -906,7 +940,7 @@ export async function recordChallengeActivity(
     if (update.changes !== 1) {
       // Another check-in changed this participation first: log and award nothing.
       const latest = await db.getFirstAsync<ParticipationRow>(
-        `SELECT ${PARTICIPATION_COLUMNS} FROM participation WHERE participation_id = ?`,
+        `SELECT ${PARTICIPATION_COLUMNS} FROM participation AS p WHERE participation_id = ?`,
         row.participation_id,
       );
       result = {
@@ -965,7 +999,10 @@ export async function recordChallengeActivity(
       );
     }
 
-    if (outcome.completed) await logParticipation(db, row.participation_id, "completion");
+    if (outcome.completed) {
+      await db.runAsync("UPDATE round_action SET status='completed' WHERE participation_id=?", row.participation_id);
+      await logParticipation(db, row.participation_id, "completion");
+    }
     result = {
       logged: true,
       progress: {
@@ -1023,6 +1060,8 @@ export async function resetLocalData() {
       DELETE FROM research_consent;
       DELETE FROM activity_log;
       DELETE FROM green_points_transaction;
+      DELETE FROM round_action;
+      DELETE FROM recommendation_round;
       DELETE FROM participation;
       DELETE FROM challenge_progress;
       DELETE FROM activity_assessment;
