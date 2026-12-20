@@ -21,7 +21,6 @@ import Svg, { Circle as SvgCircle } from "react-native-svg";
 import {
   Activity,
   ArrowRight,
-  Award,
   Bike,
   CalendarDays,
   Camera,
@@ -31,7 +30,6 @@ import {
   CircleHelp,
   Clock3,
   Compass,
-  Footprints,
   Heart,
   Home,
   Search,
