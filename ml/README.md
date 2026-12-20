@@ -189,3 +189,32 @@ balanced_subsample per bootstrap). Execution uses one job and limits native
 threads to one during fitting. Tree count and depth still affect runtime and
 memory. Metadata records the training partition summary and parameters.
 Synthetic smoke checks establish no predictive accuracy or calibration.
+
+## Phase 19 synthetic model selection
+
+Run `python -B -m ml.selection` from the worktree root to print a JSON report.
+No model is written. Use the pinned Python environment for reproducibility.
+The fixed 12-participant fixture and seed 7 create a 20% grouped holdout
+(rounded up) and four shared inner folds. The planner uses labels for
+coverage when creating the split. Freeze that plan before comparing models.
+
+The grid uses LR C=0.1 and 1, then RF depth 4 and unrestricted, in that exact
+tie order. Other defaults include estimator seed 17, 100 forest trees and no
+class weighting. Select by the unweighted mean of inner-fold macro F1.
+The fold-training majority reference uses one-hot probabilities and breaks
+ties in Easy, Medium, Hard order. It is excluded from selection. Only the
+winner is refitted on outer training rows and scored once on the test rows.
+
+Other validation metrics pool out-of-fold predictions. Each rating counts
+once. Macro metrics give each class equal weight. Review participant-level
+class counts, imbalance ratio and rating support before interpreting results.
+A missing target class or invalid fold fails evaluation. Unpredicted classes
+receive zero precision. Confusion rows are actual and columns predicted in
+Easy, Medium, Hard order. Log loss uses natural logs and floors the true-class
+probability at float64 epsilon. Hard majority predictions can incur large losses.
+
+Median wall time per request includes canonical validation, extraction and
+probability ordering. Estimator size uses in-memory pickle protocol 5, with
+median bytes across validation fits. These diagnostics are environment
+dependent and never used for selection. Synthetic results test wiring only.
+Difficulty ratings describe perceptions and cannot establish completion.
