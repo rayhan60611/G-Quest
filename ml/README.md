@@ -155,3 +155,37 @@ layout, labels, iterations, convergence and Python/sklearn versions. Retain the
 split seed and proportions separately with the plan. Probabilities are returned
 as an ordered mapping (Easy, Medium, Hard) for perceived difficulty. Calibration,
 accuracy and real survey suitability are untested. No artifact export is included.
+
+## Phase 18 Random Forest
+
+Use the existing pinned environment and the same frozen Plan object for both
+classifiers. This synthetic example checks the interface without scoring models.
+
+```python
+from ml import logistic, random_forest
+from ml.evaluation import plan
+from ml.preprocessing import preprocess
+from ml.synthetic_fixtures import synthetic_records
+
+split = plan(preprocess(synthetic_records()), seed=7, test_proportion=.2, folds=4)
+config = random_forest.Config(seed=17, n_estimators=100, class_weight="balanced")
+for i, fold in enumerate(split.folds):
+    baseline = logistic.fit(split, fold=i)
+    forest = random_forest.fit(split, fold=i, config=config)
+    request = fold.validation.rows[0].features
+    probabilities = forest.probabilities(request)
+```
+
+Both estimators use the same validated training inputs, 17 columns and ordered
+Easy, Medium, Hard probability mapping. Each fold fits a new forest. Reserve
+fold=None for an outer-training refit after selection. Keep the test split
+untouched during selection.
+
+Defaults use seed 17, 100 bootstrap trees, unrestricted depth, one sample per
+leaf, sqrt feature sampling and no weighting. Configure max_depth,
+min_samples_leaf, n_estimators, seed, max_features (sqrt, log2 or None for
+all features) and class_weight (None, balanced on fold training labels or
+balanced_subsample per bootstrap). Execution uses one job and limits native
+threads to one during fitting. Tree count and depth still affect runtime and
+memory. Metadata records the training partition summary and parameters.
+Synthetic smoke checks establish no predictive accuracy or calibration.

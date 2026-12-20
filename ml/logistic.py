@@ -8,6 +8,7 @@ from typing import Literal
 import numpy as np
 import sklearn
 from pydantic import Field
+from sklearn.base import ClassifierMixin
 from sklearn.exceptions import ConvergenceWarning
 from sklearn.linear_model import LogisticRegression
 from threadpoolctl import threadpool_limits
@@ -41,7 +42,7 @@ def _matrix(vectors):
 
 @dataclass(frozen=True)
 class Fitted:
-    estimator: LogisticRegression
+    estimator: ClassifierMixin
     metadata: dict
 
     def probabilities(self, request: InferenceRequest) -> dict[str, float]:
@@ -82,10 +83,8 @@ def _partition(plan, fold):
     return selected.train
 
 
-def fit(plan: Plan, *, fold: int | None, config: Config = Config()) -> Fitted:
-    """Use a zero-based fold for selection. Explicit None refits on outer train."""
-    if not isinstance(config, Config):
-        raise TypeError("Expected a logistic configuration")
+def training_inputs(plan: Plan, fold: int | None):
+    """Shared participant checks, ordered examples and metadata for both estimators."""
     batch = _partition(plan, fold)
     for row in batch.rows:
         InferenceRequest.model_validate(row.features.model_dump())
@@ -94,6 +93,19 @@ def fit(plan: Plan, *, fold: int | None, config: Config = Config()) -> Fitted:
     if set(y) != set(LABELS):
         raise ValueError("Training requires all three difficulty classes")
     x = _matrix([s.vector for s in samples])
+    return x, y, {
+        "layout": LAYOUT, "columns": COLUMNS, "labels": LABELS, "fold": fold,
+        "rows": len(samples), "participants": len({s.group for s in samples}),
+        "class_counts": dict(Counter(y)),
+        "python": platform.python_version(), "sklearn": sklearn.__version__,
+    }
+
+
+def fit(plan: Plan, *, fold: int | None, config: Config = Config()) -> Fitted:
+    """Use a zero-based fold for selection. Explicit None refits on outer train."""
+    if not isinstance(config, Config):
+        raise TypeError("Expected a logistic configuration")
+    x, y, metadata = training_inputs(plan, fold)
     params = dict(solver="lbfgs", penalty="l2", C=config.C, random_state=config.seed,
                   class_weight=config.class_weight, max_iter=config.max_iter, tol=config.tol)
     estimator = LogisticRegression(**params)
@@ -106,9 +118,6 @@ def fit(plan: Plan, *, fold: int | None, config: Config = Config()) -> Fitted:
     if not np.isfinite(estimator.coef_).all() or not np.isfinite(estimator.intercept_).all():
         raise RuntimeError("Nonfinite logistic regression parameters")
     return Fitted(estimator, {
-        "algorithm": "multinomial logistic regression", "parameters": params,
-        "layout": LAYOUT, "columns": COLUMNS, "labels": LABELS, "fold": fold,
-        "rows": len(samples), "participants": len({s.group for s in samples}),
-        "class_counts": dict(Counter(y)), "iterations": estimator.n_iter_.tolist(),
-        "converged": True, "python": platform.python_version(), "sklearn": sklearn.__version__,
+        **metadata, "algorithm": "multinomial logistic regression", "parameters": params,
+        "iterations": estimator.n_iter_.tolist(), "converged": True,
     })
