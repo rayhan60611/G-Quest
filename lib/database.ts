@@ -35,7 +35,7 @@ import { expose, exportInteractions, logParticipation, researchEnabled, research
 const DATABASE_NAME = "greenquest.db";
 const LEGACY_STORAGE_KEY = "greenquest-nova-storage";
 const LEGACY_MIGRATION_KEY = "legacy_async_storage_migrated";
-const SCHEMA_VERSION = 6;
+const SCHEMA_VERSION = 7;
 
 type ProfileRow = {
   anonymous_name: string | null;
@@ -436,6 +436,23 @@ async function prepareDatabase(db: SQLite.SQLiteDatabase): Promise<SQLite.SQLite
     });
   }
 
+  if (version.user_version < 7) {
+    await db.withTransactionAsync(async () => {
+      await db.execAsync(`
+        CREATE TABLE prediction_cache (
+          challenge_id TEXT PRIMARY KEY NOT NULL,
+          fingerprint TEXT NOT NULL,
+          schema_version TEXT NOT NULL,
+          feature_version TEXT NOT NULL,
+          model_version TEXT NOT NULL,
+          expires INTEGER NOT NULL,
+          easy REAL NOT NULL, medium REAL NOT NULL, hard REAL NOT NULL
+        );
+        PRAGMA user_version = 7;
+      `);
+    });
+  }
+  await db.runAsync("DELETE FROM prediction_cache WHERE expires <= ?", Date.now());
   await migrateLegacyAsyncStorage(db);
   await ensureAnonymousProfile(db);
   return db;
@@ -693,6 +710,12 @@ export async function saveLifestyleQuestionnaire(
     const raw = row.lifestyle_questionnaire_json;
     const previous = decodeAssessment(parseStoredAssessment(raw));
     if (previous.kind === "unsupported") throw new Error("Unsupported assessment version.");
+    const prior = previous.kind === "v2" ? previous.answers.answers : null;
+    if (!prior || (["available_minutes_day", "existing_habits"] as const).some(field => {
+      return JSON.stringify(prior[field]) !== JSON.stringify(snapshot.answers[field]);
+    })) {
+      await db.execAsync("DELETE FROM prediction_cache");
+    }
     if (previous.kind === "legacy" || previous.kind === "malformed") {
       // Never replace a prior backup, even if an older app wrote another record.
       await db.runAsync(
@@ -996,6 +1019,7 @@ export async function resetLocalData() {
   await AsyncStorage.removeItem(LEGACY_STORAGE_KEY);
   await db.withTransactionAsync(async () => {
     await db.execAsync(`
+      DELETE FROM prediction_cache;
       DELETE FROM research_consent;
       DELETE FROM activity_log;
       DELETE FROM green_points_transaction;
@@ -1010,3 +1034,37 @@ export async function resetLocalData() {
     await ensureAnonymousProfile(db);
   });
 }
+
+export type CachedPrediction = {
+  challenge_id: string;
+  fingerprint: string;
+  schema_version: string;
+  feature_version: string;
+  model_version: string;
+  expires: number;
+  easy: number;
+  medium: number;
+  hard: number;
+};
+
+export const predictionCache = {
+  async read(schema: string, features: string, model: string) {
+    const db = await getDatabase();
+    await db.runAsync(`DELETE FROM prediction_cache WHERE expires <= ? OR schema_version <> ?
+      OR feature_version <> ? OR model_version <> ?`, Date.now(), schema, features, model);
+    return db.getAllAsync<CachedPrediction>("SELECT * FROM prediction_cache");
+  },
+  async write(rows: CachedPrediction[], signal: AbortSignal) {
+    const db = await getDatabase();
+    if (signal.aborted || !rows.length) return;
+    // One SQLite statement keeps a partial-miss batch atomic.
+    await db.runAsync(`INSERT OR REPLACE INTO prediction_cache
+      (challenge_id,fingerprint,schema_version,feature_version,model_version,expires,easy,medium,hard)
+      VALUES ${rows.map(() => "(?,?,?,?,?,?,?,?,?)").join(",")}`,
+      ...rows.flatMap(r => [r.challenge_id, r.fingerprint, r.schema_version, r.feature_version,
+        r.model_version, r.expires, r.easy, r.medium, r.hard]));
+  },
+  async clear() {
+    await (await getDatabase()).execAsync("DELETE FROM prediction_cache");
+  },
+};

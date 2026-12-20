@@ -81,9 +81,34 @@ public build settings. Never put secrets in them. No health probes or retries.
 
 On Explore the session switch grants permission separately from research.
 Only the request button sends candidate IDs, minutes, corresponding habit states
-and schema version. One five-second deadline covers the batch. Local eligibility,
+and schema version. A configurable 90-second deadline covers a cold start. Local eligibility,
 history, preferences and novelty precede the predicted class tie-breaker
 (Easy, Medium, Hard, with equal probabilities resolved in that order).
 Local time and ID order resolve remaining ties. Catalogue difficulty, participation
 and progress are unchanged. Only the first three results appear. Turning off
-permission restores rules. Session predictions never enter SQLite.
+permission restores rules. Consent remains in memory only.
+
+## Phase 22 cache and efficiency checks
+
+Each explicit request recomputes eligibility before reading SQLite v7. Cache
+rows contain a challenge ID, SHA-256 of that canonical candidate, schema,
+feature and model versions, expiry and three validated probabilities.
+This fingerprint is a lookup key, not anonymization. Small answer domains
+can be guessed. Only missing candidates are sent. Known-offline misses use
+the local deck. Navigation, timers and foregrounding never fetch predictions.
+
+Set EXPO_PUBLIC_PREDICTION_CACHE_TTL_MS (default 604800000) and
+EXPO_PUBLIC_PREDICTION_TIMEOUT_MS (default 90000) in the build. Values
+outside the positive signed 32-bit timer range revert to defaults. Expiry
+is absolute and never extended on hit. Old rows are pruned on database open
+or lookup. Version mismatches are removed at lookup. Saving a change to
+minutes or habit answers clears predictions in the assessment transaction.
+Opt-out and reset clear the cache. Restart always requires fresh session
+permission and a new explicit request, even for cached results.
+
+For local testing, getOnlineEfficiency() in store/useRecommendations returns
+process-only totals for attempted requests, candidate hits, JSON request body
+bytes, cumulative network latency in milliseconds (through JSON decoding
+or abort), and fallback count. Deliberate cancellations are not fallbacks.
+No metrics are sent or stored in SQLite. Rebuild the app with Expo Network
+and Crypto before on-device checks.
