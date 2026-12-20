@@ -193,3 +193,7 @@ export function formatChallengeTarget(
   const unit = count === 1 ? challenge.targetUnit : `${challenge.targetUnit}s`;
   return `${count} ${unit}`;
 }
+
+export function challengeForLink(id: unknown) {
+  return CHALLENGES.find(item => item.id === id);
+}

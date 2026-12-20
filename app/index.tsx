@@ -41,7 +41,7 @@ export default function WelcomeRoute() {
           if (!hasCompletedOnboarding) {
             router.push("/assessment");
           } else if (!activityInputs && !savedAssessment) {
-            router.push("/activity");
+            router.push("/assessment");
           } else {
             router.push("/home");
           }

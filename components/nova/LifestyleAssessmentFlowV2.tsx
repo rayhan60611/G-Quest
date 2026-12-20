@@ -9,6 +9,8 @@ import { advance, back, confirmationPage, edit, reviewPage, sections, startSessi
 import type { StoredAssessment } from "@/lib/questionnaireStorage";
 import type { Field, LifestyleQuestionnaireV2 } from "@/lib/questionnaireV2";
 
+import { confirmations, relevantConfirmations } from "@/lib/carbonContext";
+
 const icons = [Heart, Bus, Zap, Utensils, Laptop, Compass];
 const prompts = {
   skip: ["Leave questions unanswered?", "Some main questions are still open. You can answer them or mark the remaining ones as skipped.", "Skip unanswered questions", "Return and answer"],
@@ -45,6 +47,8 @@ export function LifestyleAssessmentFlowV2({ initial, onExit, onHome, onConfirm }
     }
     return draft;
   });
+  const context = s.q.carbonContext ?? [];
+  const options = relevantConfirmations(s.q);
   const pending = useRef(false);
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -52,7 +56,7 @@ export function LifestyleAssessmentFlowV2({ initial, onExit, onHome, onConfirm }
   const [leaving, setLeaving] = useState(false);
   const [target, setTarget] = useState<Field | null>(null);
   const exitAction = useRef(onExit);
-  const beforeEdit = useRef<Session | null>(null);
+  const editing = s.mode.kind === "section";
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const positions = useRef<Partial<Record<Field, number>>>({});
   const focused = useRef<Field | null>(null);
@@ -99,7 +103,6 @@ export function LifestyleAssessmentFlowV2({ initial, onExit, onHome, onConfirm }
     if (pending.current) return;
     Keyboard.dismiss();
     if (intro) leave(onExit);
-    else if (s.editing && beforeEdit.current) set(beforeEdit.current);
     else set(back(s));
   }
 
@@ -170,15 +173,15 @@ export function LifestyleAssessmentFlowV2({ initial, onExit, onHome, onConfirm }
         contentContainerClassName="mx-auto w-full max-w-xl gap-4 px-5 pb-10 pt-2">
         <View className="flex-row items-center justify-between gap-2">
           <Pressable onPress={previous} accessibilityRole="button"
-            accessibilityLabel={intro ? "Exit assessment" : s.editing ? "Cancel edit" : "Back"}
+            accessibilityLabel={intro ? "Exit assessment" : editing ? "Cancel edit" : "Back"}
             className="min-h-12 flex-row items-center active:opacity-60">
             <ChevronLeft size={20} color="#12142E" />
-            <Text className="font-semibold text-nova-night">{intro ? "Exit" : s.editing ? "Cancel" : "Back"}</Text>
+            <Text className="font-semibold text-nova-night">{intro ? "Exit" : editing ? "Cancel" : "Back"}</Text>
           </Pressable>
           <Text className="shrink text-right text-sm font-bold text-violet-900">GreenQuest</Text>
         </View>
 
-        {section && (
+        {section && !editing && (
           <View accessibilityRole="progressbar" accessible accessibilityLabel="Assessment progress"
             accessibilityValue={{ min: 0, max: sections.length, now: page }} className="gap-2">
             <Text className="font-bold text-violet-900">Step {page} of {sections.length}</Text>
@@ -216,19 +219,38 @@ export function LifestyleAssessmentFlowV2({ initial, onExit, onHome, onConfirm }
           </Text>}
         </>}
 
+        {editing && <Text className="text-sm text-nova-muted">
+          Save Changes returns to review. Confirm there to save the full assessment on this device.
+        </Text>}
         {section && <AssessmentQuestions session={s} change={set}
           position={(field, y) => { positions.current[field] = y; }}
           focus={field => { focused.current = field; reveal(field); }} />}
         {review && <AssessmentReview session={s} onEdit={page => {
-          beforeEdit.current = s;
           set(edit(s, page));
         }} />}
+        {review && options.length > 0 && (
+          <View className="gap-2 rounded-2xl bg-nova-tint p-4">
+            <Text className="font-bold text-nova-night">Optional carbon details</Text>
+            <Text>Check only what you can confirm. We leave uncertain activities out of your estimate.</Text>
+            {options.map(key => {
+              const checked = context.includes(key);
+              return <Pressable key={key} accessibilityRole="checkbox" accessibilityState={{ checked }}
+                className="min-h-12 flex-row items-center gap-3 rounded-xl bg-white p-3"
+                onPress={() => set({ ...s, dirty: true, q: { ...s.q,
+                  carbonContext: checked ? context.filter(k => k !== key) : [...context, key],
+                } })}>
+                <Text className="text-xl text-nova-night">{checked ? "☑" : "☐"}</Text>
+                <Text className="flex-1 text-nova-night">{confirmations[key]}</Text>
+              </Pressable>;
+            })}
+          </View>
+        )}
         {review && <Text className="text-nova-muted">Confirm to save your answers on this device.</Text>}
         {review && failed && <Text accessibilityRole="alert" className="font-bold text-red-900">
           Your changes could not be saved. Your draft is still here. Please try again.
         </Text>}
         <Primary label={intro ? (s.dirty ? "Resume Assessment" : "Start Assessment") :
-          done ? "Edit Answers" : review ? (failed ? "Retry save" : "Confirm Assessment") : s.editing ? "Return to Review" :
+          done ? "Edit Answers" : review ? (failed ? "Retry save" : "Confirm and Save Assessment") : editing ? "Save Changes" :
           page === sections.length ? "Review Answers" : "Continue"} press={() => proceed()} />
         {(review || done) && (
           <Button variant="ghost" className="h-auto min-h-12 sm:h-auto" onPress={() => leave(done ? onHome : onExit)}>

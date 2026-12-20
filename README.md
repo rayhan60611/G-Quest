@@ -37,35 +37,35 @@ Behavioural impact has yet to be evaluated. Formal academic approval is pending.
 | Optional predictor interface and rule fallback | Implemented, current app uses rules |
 | OWID national statistics and UK conversion factor analysis | Analysis and exports complete |
 | German factor assessment, preprocessing and R calculator | Release candidate for technical review |
-| Android integration of the German registry | Pending |
+| Android integration of the German registry | Implemented, device verification pending |
 | User survey analysis | Planned |
 | Logistic Regression and Random Forest | Both planned |
 | Model comparison, evaluation and integration | Planned, subject to evidence of suitability |
 
 ## Using the app
 
-- **Profile and assessment.** Set up a profile, choose an avatar or optional photo and revisit preferences. The [Q1–Q13 questionnaire](lib/lifestyleQuestionnaire.ts) distinguishes answered, unknown and skipped responses and uses conditional questions.
+- **Profile and assessment.** Edit your profile, avatar and [V2 assessment](lib/questionnaireV2.ts).
 - **Challenges.** Browse and filter the [nine challenges](lib/challenges.ts), review recommendations and details, join a challenge and record progress through self-reported check-ins.
 - **History and rewards.** Review active and completed activities, GreenPoints totals and transaction history. Completion earns points once per challenge per local day. Points measure participation and do not certify avoided emissions. See [reward rules](docs/points-and-rewards.md).
-- **Environmental awareness.** Enter weekly car travel and electricity use to view indicative estimates in Insights. See [calculation boundaries](#carbon-estimation).
+- **Environmental awareness.** Review [weekly estimates](#carbon-estimation) for selected activities.
 
 ## Screens
 
 | Route | Screen | What it does |
 | --- | --- | --- |
 | `/` | Welcome / profile setup | Collects required profile details, then starts onboarding or returns the user to their next step. |
-| `/assessment` | Lifestyle assessment | Progressive `Q1–Q13` tri-state questionnaire with conditional fields, validation, and review/edit. |
-| `/activity` | Weekly activity input | Collects car kilometres and home electricity use for the estimate. |
+| `/assessment` | Lifestyle assessment | V2 questions, optional calculation details and review. |
+| `/activity` | Legacy link | Redirects to assessment. |
 | `/home` | Home dashboard | Shows points, completed challenges, the active quest, and suggested challenges with tailored reasons. |
 | `/recommendations` | Smart recommendations | Displays ranked challenges, footprint/habit reasons, and estimated weekly CO₂e potential. |
 | `/library` | Challenge library | Searches and filters the challenge catalog across Mobility, Food, Energy, and Waste. |
 | `/details/[id]` | Challenge details | Shows a selected challenge and lets the user join or resume it. |
 | `/active` | Active progress | Shows the active challenge, check-ins, and progress toward its target. |
 | `/completed` | Completion | Celebrates a completed challenge, shows points awarded, and suggests the next quest. |
-| `/insights` | Carbon insight | Displays the estimate based on saved weekly activity inputs. |
+| `/insights` | Carbon insight | Shows covered weekly emissions and exclusions. |
 | `/profile` | Profile | Updates the user's saved profile and optional photo. |
 
-The typical first-use flow is **profile → assessment → activity input → insights → home**. The bottom navigation provides **Home**, **Explore** (recommendations), **Active**, and **Impact** (insights). The Library and Challenge Details can be opened from relevant screens.
+Start with your profile and assessment. Open Impact to review your weekly estimate.
 
 ## 8-Screen Showcase
 
@@ -84,35 +84,16 @@ The typical first-use flow is **profile → assessment → activity input → in
 </p>
 </details>
 
-## Lifestyle Assessment Questionnaire (Q1–Q13)
+## Lifestyle Assessment Questionnaire V2
 
-The `/assessment` screen implements the **GQUEST-23** progressive questionnaire (`Intro / Privacy Note → Steps 1–5 → Review & Edit → Summary`). Every field is stored in SQLite using an explicit tri-state contract (`{ state: 'answered' | 'unknown' | 'skipped', value }`), so missing or unknown answers are never silently converted to `0`.
-
-| Step | ID | Field | Type / Unit | Rules & Notes |
-| --- | --- | --- | --- | --- |
-| **1. Transport** | Q1 | `car_km_week` | Decimal `≥ 0` (`km/week`) | Personal travel as driver or passenger |
-| | Q2 | `bus_km_week` | Decimal `≥ 0` (`km/week`) | Weekly bus travel |
-| | Q3 | `train_km_week` | Decimal `≥ 0` (`km/week`) | Weekly train / rail travel |
-| | Q4 | `car_occupants_avg` | Integer `≥ 1` (`persons`) | **Conditional:** shown only when `car_km_week > 0`; cleared otherwise |
-| **2. Household Electricity** | Q5 | `electricity_kwh_month` | Decimal `≥ 0` (`kWh/month`) | Optional estimate from an electricity bill |
-| | Q6 | `household_size` | Integer `≥ 1` (`persons`) | **Conditional:** shown only when `electricity_kwh_month > 0`; never assumed to be `1` |
-| **3. Food** | Q7 | `beef_meals_week` | Integer `≥ 0` (`meals/week`) | Shapes recommendations only |
-| | Q8 | `chicken_meals_week` | Integer `≥ 0` (`meals/week`) | Shapes recommendations only |
-| | Q9 | `vegetarian_meals_week` | Integer `≥ 0` (`meals/week`) | Meals without meat or fish; recommendations only |
-| **4. Consumer Purchases** | Q10 | `clothing_items_month` | Integer `≥ 0` (`items/month`) | New clothing items (excluding second-hand); recommendations only |
-| | Q11 | `electronics_items_year` | Integer `≥ 0` (`items/year`) | Devices (phone, laptop, tablet; not accessories); recommendations only |
-| **5. Challenge Preferences** | Q12 | `preferred_focus` | Single choice | `Transport`, `Home energy`, `Food`, `Shopping`, or `No preference` |
-| | Q13 | `time_budget_band` | Single choice | `Under 30 min`, `30-60 min`, `1-2 hours`, `Over 2 hours`, or `Not sure` |
-
-> **Partial coverage & honesty:** Only answered Transport (`Q1–Q4`) and Electricity (`Q5–Q6` with `household_size`) inputs contribute to the indicative partial CO₂e estimate. If all numeric estimate inputs are unknown or skipped, the app displays `"Insufficient information for a carbon estimate"` rather than `0 kg CO₂e`.
-
+The 20 prompts cover travel, electricity, food, consumption and shared preferences. SQLite preserves answered, unknown, skipped and untouched states. Review optional carbon confirmations before saving.
 ## How it works
 
 1. On startup, the app initializes `greenquest.db`, checks and applies schema migrations, and hydrates the Zustand store from SQLite.
 2. A one-time migration imports legacy onboarding answers from AsyncStorage. New app data is written to SQLite.
-3. Assessment answers and weekly activity inputs are mapped by `lib/recommendations.ts` to `src/services/recommender/`. `getRecommendedChallenges()` attempts an optional ML predictor first and falls back to `getRuleBasedRecommendations()`. See [`docs/recommendation-rules.md`](docs/recommendation-rules.md) for rule details.
+3. V2 answers supply the rule engine through a separate recommendation adapter.
 4. Joining a challenge creates (or resumes) that day's participation, which moves **Joined → In Progress → Completed**: **Start quest** begins the activity, and each check-in is saved to the local activity log. GreenPoints are awarded once, in the same transaction that completes the participation, and are recorded as a reward transaction. The device's local calendar date decides the day, so the next day the challenge is Available again and a new participation is created; earlier participations are kept.
-5. The carbon calculator in `lib/carbonCalculator.ts` validates weekly input and computes a category estimate using prototype coefficients. See [`docs/carbon-estimation.md`](docs/carbon-estimation.md) for formulas, limits, and caveats.
+5. [Weekly carbon estimation](lib/weeklyCarbon.ts) recalculates on save and hydration.
 
 ## How recommendations work
 
@@ -149,7 +130,7 @@ Follow the [official workbook instructions](GQuest_EDA_UK_GHG/datasets/README.md
 
 ### German Umweltbundesamt (UBA)
 
-The [registry](GQuest_EDA_UK_GHG/outputs/greenquest_emission_factors.json) release `1.0.0-rc.1` (schema `1.0.0`) contains four validated core candidates for technical review. Android integration remains pending.
+The [registry](GQuest_EDA_UK_GHG/outputs/greenquest_emission_factors.json) release `1.0.0-rc.1` (schema `1.0.0`) contains four validated core candidates for technical review. Android device verification remains pending.
 
 | Activity | kg CO₂e per unit | Unit | Reference year |
 |---|---:|---|---|
@@ -162,9 +143,9 @@ See the [source records](GQuest_EDA_UK_GHG/outputs/german_emission_factor_source
 
 ## Carbon estimation
 
-**Current prototype.** The [weekly calculator](lib/carbonCalculator.ts) uses 0.20 kg CO₂e/km by car and 0.40 kg CO₂e/kWh. The [input limits and rounding](docs/carbon-estimation.md) apply to this two-input estimate. The questionnaire separately accounts for car occupants, uses generic bus and train rates of 0.089 and 0.041 kg CO₂e/km respectively and uses 4.33 weeks per month for shared electricity. These prototype estimates are unsuitable for emissions reporting.
+The [offline engine](lib/weeklyCarbon.ts) uses the German release candidate. See [coverage and limitations](docs/carbon-estimation.md).
 
-**R reference method for future integration.** Calculate weekly kg CO₂e for each covered activity using the following quantities.
+The app follows the R method for eligible activities.
 
 - Travel = personal weekly distance × applicable passenger-kilometre factor. National occupancy is embedded (1.4 people per average car). Never divide again. Confirm service type for generic bus and rail answers and avoid counting a journey under two codes.
 - Electricity = monthly household kWh × 12 / 52 / residents × electricity factor. Equal allocation assumes a positive whole number of residents. The proxy includes upstream emissions. Avoid adding overlapping losses or counting vehicle charging twice. The R reference calculator withholds a positive electricity estimate when overlapping vehicle charging cannot be reliably separated.

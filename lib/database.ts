@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as SQLite from "expo-sqlite";
 import type { ActivityInputs } from "@/lib/carbonCalculator";
-import type { Challenge } from "@/lib/challenges";
+import { challengeForLink, type Challenge } from "@/lib/challenges";
 import {
   createAnonymousProfile,
   isAnimalAvatarId,
@@ -16,7 +16,7 @@ import type {
 } from "@/lib/domain";
 import type { LifestyleQuestionnaireV2 } from "./questionnaireV2";
 import { decodeAssessment, parseStoredAssessment, validV2 } from "./questionnaireStorage";
-import type { PointsTransaction } from "@/lib/points";
+import { sumLedger, type PointsTransaction } from "@/lib/points";
 import {
   acquireDatabaseOwnership,
   releaseDatabaseOwnership,
@@ -30,10 +30,12 @@ import {
   planJoin,
 } from "@/lib/participation";
 
+import { expose, exportInteractions, logParticipation, researchEnabled, researchSchema, setConsent, type Exposure } from "./research";
+
 const DATABASE_NAME = "greenquest.db";
 const LEGACY_STORAGE_KEY = "greenquest-nova-storage";
 const LEGACY_MIGRATION_KEY = "legacy_async_storage_migrated";
-const SCHEMA_VERSION = 5;
+const SCHEMA_VERSION = 6;
 
 type ProfileRow = {
   anonymous_name: string | null;
@@ -425,7 +427,13 @@ async function prepareDatabase(db: SQLite.SQLiteDatabase): Promise<SQLite.SQLite
     "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'participation'",
   );
   if (!participationTable) {
-    await migrateToParticipations(db, SCHEMA_VERSION);
+    await migrateToParticipations(db, 5);
+  }
+  if (version.user_version < 6) {
+    await db.withTransactionAsync(async () => {
+      await db.execAsync(researchSchema);
+      await db.execAsync("PRAGMA user_version = 6;");
+    });
   }
 
   await migrateLegacyAsyncStorage(db);
@@ -501,14 +509,20 @@ async function getTodayParticipation(
   );
 }
 
-async function getGreenPoints(db: SQLite.SQLiteDatabase): Promise<number> {
-  const profile = await db.getFirstAsync<{ green_points: number }>(
-    "SELECT green_points FROM app_profile WHERE id = 1",
+// The profile balance is a cache. Repair it from the award ledger without
+// creating another award or rewriting any participation or historical entry.
+async function syncGreenPoints(db: SQLite.SQLiteDatabase): Promise<number> {
+  const row = await db.getFirstAsync<{ total: number }>(
+    "SELECT COALESCE(SUM(points), 0) AS total FROM green_points_transaction",
   );
-  if (!profile) {
-    throw new Error("The local GreenPoints balance is missing.");
+  if (!row || !Number.isSafeInteger(row.total) || row.total < 0) {
+    throw new Error("Invalid GreenPoints ledger total.");
   }
-  return profile.green_points;
+  await db.runAsync(
+    "UPDATE app_profile SET green_points = ? WHERE id = 1 AND green_points <> ?",
+    row.total, row.total,
+  );
+  return row.total;
 }
 
 function mapActivity(row: ActivityRow): ChallengeActivity {
@@ -583,6 +597,14 @@ export async function loadPersistedAppData(): Promise<PersistedAppData> {
      FROM green_points_transaction ORDER BY awarded_at DESC, rowid DESC`,
   );
 
+  const greenPoints = sumLedger(transactionRows);
+  if (profile.green_points !== greenPoints) {
+    // Re-read inside the transaction so a concurrent award cannot be overwritten.
+    await db.withTransactionAsync(async () => {
+      await syncGreenPoints(db);
+    });
+  }
+
   return {
     anonymousProfile: {
       displayName: profile.anonymous_name,
@@ -619,7 +641,7 @@ export async function loadPersistedAppData(): Promise<PersistedAppData> {
       progressRows.map((row) => [row.challenge_id, mapParticipation(row)]),
     ),
     activities: activityRows.map(mapActivity),
-    greenPoints: profile.green_points,
+    greenPoints,
     pointsTransactions: transactionRows.map(mapTransaction),
     completedCount: completed?.total ?? 0,
   };
@@ -709,7 +731,8 @@ export async function saveActivityAssessment(inputs: ActivityInputs): Promise<vo
  * exists; a participation already completed today cannot be joined again. A new
  * local day creates a new participation and leaves earlier ones untouched.
  */
-export async function setActiveChallenge(challengeId: string): Promise<ChallengeProgress> {
+export async function setActiveChallenge(challengeId: string, opportunity?: string): Promise<ChallengeProgress> {
+  if (!challengeForLink(challengeId)) throw new Error("Unknown challenge.");
   const db = await getDatabase();
   const now = new Date();
   const todayKey = getLocalDateKey(now);
@@ -722,16 +745,18 @@ export async function setActiveChallenge(challengeId: string): Promise<Challenge
     }
 
     if (plan === "create") {
-      await db.runAsync(
+      const id = createId();
+      const inserted = await db.runAsync(
         `INSERT OR IGNORE INTO participation
            (participation_id, challenge_id, participation_date, status,
             progress_count, joined_at)
          VALUES (?, ?, ?, 'Joined', 0, ?)`,
-        createId(),
+        id,
         challengeId,
         todayKey,
         now.toISOString(),
       );
+      if (inserted.changes === 1 && opportunity) await logParticipation(db, id, "acceptance", opportunity);
     }
     await db.runAsync(
       "UPDATE app_profile SET active_challenge_id = ? WHERE id = 1",
@@ -773,6 +798,7 @@ export async function startChallenge(challengeId: string): Promise<ChallengeProg
        WHERE participation_id = ? AND status = 'Joined'`,
       row.participation_id,
     );
+    await logParticipation(db, row.participation_id, "start");
   });
 
   const row = await getTodayParticipation(db, challengeId, todayKey);
@@ -795,8 +821,11 @@ function createId(): string {
  * and duplicate rewards, even if two check-ins overlap.
  */
 export async function recordChallengeActivity(
-  challenge: Challenge,
+  requested: Challenge,
+  expected?: Pick<ChallengeProgress, "participationId" | "progressCount">,
 ): Promise<CheckInResult> {
+  const challenge = challengeForLink(requested.id);
+  if (!challenge) throw new Error("Unknown challenge.");
   const db = await getDatabase();
   const now = new Date();
   const nowIso = now.toISOString();
@@ -818,16 +847,22 @@ export async function recordChallengeActivity(
     }
     const current = mapParticipation(row);
 
+    if (expected && expected.participationId !== current.participationId) {
+      throw new Error("This check-in belongs to another participation.");
+    }
+    if (current.status === "In Progress" && (current.completedAt !== null || current.pointsAwarded !== 0)) {
+      throw new Error("Inconsistent participation record.");
+    }
     const outcome = applyCheckIn(current, challenge.targetCount, challenge.greenPoints);
-    if (!outcome.accepted) {
-      if (outcome.reason === "not-started") {
-        throw new Error("Start this challenge before logging an activity.");
-      }
+    if (!outcome.accepted && outcome.reason === "not-started") {
+      throw new Error("Start this challenge before logging an activity.");
+    }
+    if (!outcome.accepted || (expected && expected.progressCount !== current.progressCount)) {
       result = {
         logged: false,
         progress: current,
         activity: null,
-        greenPoints: await getGreenPoints(db),
+        greenPoints: await syncGreenPoints(db),
         transaction: null,
       };
       return;
@@ -855,7 +890,7 @@ export async function recordChallengeActivity(
         logged: false,
         progress: latest ? mapParticipation(latest) : current,
         activity: null,
-        greenPoints: await getGreenPoints(db),
+        greenPoints: await syncGreenPoints(db),
         transaction: null,
       };
       return;
@@ -905,12 +940,9 @@ export async function recordChallengeActivity(
         transaction.reason,
         transaction.awardedAt,
       );
-      await db.runAsync(
-        "UPDATE app_profile SET green_points = green_points + ? WHERE id = 1",
-        outcome.pointsToAward,
-      );
     }
 
+    if (outcome.completed) await logParticipation(db, row.participation_id, "completion");
     result = {
       logged: true,
       progress: {
@@ -921,7 +953,7 @@ export async function recordChallengeActivity(
         completedAt,
       },
       activity,
-      greenPoints: await getGreenPoints(db),
+      greenPoints: await syncGreenPoints(db),
       transaction,
     };
   });
@@ -930,4 +962,51 @@ export async function recordChallengeActivity(
     throw new Error("The activity check-in did not complete.");
   }
   return result;
+}
+
+export async function researchStatus() {
+  const db = await getDatabase();
+  if (!await researchEnabled(db)) return { enabled: false, skipped: [] as string[] };
+  const skipped = await db.getAllAsync<{challenge:string}>(`
+    SELECT o.challenge FROM research_opportunity o JOIN research_event e ON o.id=e.opportunity
+    WHERE o.day=? AND e.kind='skip'`, getLocalDateKey());
+  return { enabled: true, skipped: skipped.map(row => row.challenge) };
+}
+
+export async function changeResearchConsent(enabled: boolean) {
+  const db = await getDatabase();
+  await db.withTransactionAsync(() => setConsent(db, enabled));
+}
+
+export async function recordExposure(item: Exposure, skip = false): Promise<string | null> {
+  const db = await getDatabase();
+  let id: string | null = null;
+  await db.withTransactionAsync(async () => { id = await expose(db, item, skip); });
+  return id;
+}
+
+export async function exportResearch() {
+  return exportInteractions(await getDatabase());
+}
+
+export async function resetLocalData() {
+  const db = await getDatabase();
+  // This obsolete copy has already been migrated. Abort before deleting SQLite
+  // records if removing it fails. Keep the migration marker to prevent reimport.
+  await AsyncStorage.removeItem(LEGACY_STORAGE_KEY);
+  await db.withTransactionAsync(async () => {
+    await db.execAsync(`
+      DELETE FROM research_consent;
+      DELETE FROM activity_log;
+      DELETE FROM green_points_transaction;
+      DELETE FROM participation;
+      DELETE FROM challenge_progress;
+      DELETE FROM activity_assessment;
+      DELETE FROM app_meta;
+      DELETE FROM app_profile;
+      INSERT INTO app_profile(id) VALUES(1);
+    `);
+    await db.runAsync("INSERT INTO app_meta(key,value) VALUES(?, '1')", LEGACY_MIGRATION_KEY);
+    await ensureAnonymousProfile(db);
+  });
 }

@@ -35,9 +35,12 @@ export default function HomeRoute() {
     : 0;
   const recommendations = useRecommendations();
 
-  function openChallenge(id: string) {
-    selectChallenge(id);
-    router.push({ pathname: "/details/[id]", params: { id } });
+  const displayed = useAppStore(state => state.displayed);
+  async function openChallenge(id: string) {
+    const match = recommendations.find(item => item.challenge.id === id);
+    const opportunity = match ? await displayed(match).catch(() => null) : null;
+    selectChallenge(id, opportunity);
+    router.push({ pathname: "/details/[id]", params: opportunity ? { id, recommended: "1" } : { id } });
   }
 
   return (
@@ -54,6 +57,7 @@ export default function HomeRoute() {
         onContinue={() => router.push("/active")}
         onOpenChallenge={openChallenge}
         onReview={() => router.push("/assessment")}
+        onRecommendations={() => router.push("/recommendations")}
         onLibrary={() => router.push("/library")}
         onOpenProfile={() => router.push("/profile")}
       />

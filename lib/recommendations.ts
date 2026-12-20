@@ -201,6 +201,7 @@ export function recommendationsForToday(
   inputs: RuleBasedRecommendationInputs | null,
   progress: Record<string, ChallengeProgress>,
   today: string,
+  skippedChallengeIds: string[] = [],
 ) {
   const activeChallengeIds: string[] = [];
   const completedChallengeIds: string[] = [];
@@ -210,7 +211,7 @@ export function recommendationsForToday(
     if (status === "Joined" || status === "In Progress") activeChallengeIds.push(participation.challengeId);
   }
   return getChallengeRecommendations({
-    answers: {}, activeChallengeId: null, activeChallengeIds, completedChallengeIds,
+    answers: {}, activeChallengeId: null, activeChallengeIds, completedChallengeIds, skippedChallengeIds,
     ruleBasedRecommendationInputs: inputs,
   });
 }

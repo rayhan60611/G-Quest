@@ -147,3 +147,78 @@ test("legacy prefill and subsequent edits never mutate the original", () => {
   through(reviewPage,typeNumber(advance(session).session,"bus_km_week","30"));
   expect(JSON.stringify(original)).toBe(before);
 });
+
+function savedReview(): Session {
+  let s = typeNumber(startSession(), "available_minutes_day", "20");
+  s = omit(s, "existing_habits", "unknown");
+  s = omit(s, "electricity_control", "skipped");
+  s = typeNumber(s, "bus_km_week", "20");
+  s = typeNumber(s, "train_km_week", "30");
+  s = typeNumber(s, "electricity_kwh_month", "240");
+  s = typeNumber(s, "household_size", "2");
+  return { ...s, page: reviewPage, visited: sections.length, dirty: false, raw: {},
+    q: { ...s.q, carbonContext: ["localBus", "regionalRail", "separateTrips", "separatePower"] } };
+}
+
+test.each(sections.map((_, i) => i + 1))("edit section %i in isolation and confirm from review", page => {
+  const review = savedReview();
+  const draft = edit(review, page);
+  expect(draft.page).toBe(page);
+  expect(draft.mode.kind).toBe("section");
+  expect(draft.q).toBe(review.q);
+  const field = fields.find(f => pageOf(f) === page)!;
+  const changed = omit(draft, field, "unknown");
+  expect(back(changed)).toBe(review);
+  const result = advance(changed);
+  expect(result.submission).toBeUndefined();
+  expect(result.session.page).toBe(reviewPage);
+  expect(result.session.q.answers[field].state).toBe("unknown");
+  for (const f of fields.filter(f => pageOf(f) !== page)) {
+    expect(result.session.q.answers[f]).toEqual(review.q.answers[f]);
+  }
+  expect(advance(result.session).submission).toEqual(result.session.q);
+});
+
+test("invalid edit stays open, cancel restores preceding unsaved review edits", () => {
+  const firstEdit = advance(typeNumber(edit(savedReview(), 1), "available_minutes_day", "42")).session;
+  const invalid = typeNumber(edit(firstEdit, 2), "bus_km_week", "-3");
+  const result = advance(invalid);
+  expect(result.target).toBe("bus_km_week");
+  expect(result.session.page).toBe(2);
+  expect(back(result.session)).toBe(firstEdit);
+  expect(rawText(firstEdit, "available_minutes_day")).toBe("42");
+});
+
+test("only affected confirmations expire and retyping identical amounts keeps them", () => {
+  const review = savedReview();
+  const clear = typeNumber(edit(review, 2), "bus_km_week", "");
+  expect(advance(typeNumber(clear, "bus_km_week", "20")).session.q).toEqual(review.q);
+  expect(advance(typeNumber(clear, "bus_km_week", "25")).session.q.carbonContext)
+    .toEqual(["regionalRail", "separatePower"]);
+  expect(advance(typeNumber(edit(review, 2), "car_km_week", "12")).session.q.carbonContext)
+    .toEqual(["localBus", "regionalRail", "separatePower"]);
+});
+
+test("temporary E1 clearing keeps current residents, saved zero clears hidden size", () => {
+  const review = savedReview();
+  const residents = typeNumber(edit(review, 3), "household_size", "4");
+  const blank = typeNumber(residents, "electricity_kwh_month", "");
+  const restored = advance(typeNumber(blank, "electricity_kwh_month", "240")).session;
+  expect(restored.q.answers.household_size.value).toBe(4);
+  expect(restored.q.carbonContext).toEqual(review.q.carbonContext);
+  const zero = advance(typeNumber(blank, "electricity_kwh_month", "0")).session;
+  expect(zero.q.answers.household_size.state).toBe("untouched");
+  expect(zero.q.carbonContext).toEqual(["localBus", "regionalRail", "separateTrips"]);
+});
+
+test("initial navigation remains sequential and explicit skipping still requires consent", () => {
+  let s = startSession();
+  for (let page = 1; page <= reviewPage; page++) {
+    s = advance(s, "skip").session;
+    expect(s.page).toBe(page);
+    expect(s.mode.kind).toBe("initial");
+  }
+  const cleared = typeNumber(edit(savedReview(), 1), "available_minutes_day", "");
+  expect(advance(cleared).prompt).toBe("skip");
+  expect(advance(cleared, "skip").session.page).toBe(reviewPage);
+});

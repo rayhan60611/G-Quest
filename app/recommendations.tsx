@@ -8,9 +8,12 @@ export default function RecommendationsRoute() {
   const selectChallenge = useAppStore((state) => state.selectChallenge);
   const recommendations = useRecommendations();
 
-  function openDetails(id: string) {
-    selectChallenge(id);
-    router.push({ pathname: "/details/[id]", params: { id } });
+  const displayed = useAppStore(state => state.displayed);
+  async function openDetails(id: string) {
+    const match = recommendations.find(item => item.challenge.id === id);
+    const opportunity = match ? await displayed(match).catch(() => null) : null;
+    selectChallenge(id, opportunity);
+    router.push({ pathname: "/details/[id]", params: opportunity ? { id, recommended: "1" } : { id } });
   }
 
   return (

@@ -55,28 +55,42 @@ function match(id: string, q: Inputs): { habit: Habit; reason: string } | null {
   }
 }
 
-export function rankLifestyleChallenges(
-  candidates: RecommenderChallengeItem[], q: Inputs, limit: number,
-): RecommendationOutput[] {
-  const minutes = q.available_minutes_day.value;
-  const preferences = q.preferred_challenges.value;
-  if (minutes === null || preferences?.includes("none")) return [];
-  const habits = q.existing_habits.value;
+/** Feasibility only. The caller has already removed history and duplicate IDs. */
+export function eligibleLifestyleChallenges(candidates: RecommenderChallengeItem[], q: Inputs) {
+  const time = q.available_minutes_day;
+  if (time.state !== "answered" || !Number.isSafeInteger(time.value) ||
+      time.value <= 0 || time.value > 1440 || q.preferred_challenges.value?.includes("none")) return [];
+
   return candidates.flatMap(item => {
-    if (item.requiredTimePerDayMins > minutes) return [];
+    const minutes = item.requiredTimePerDayMins;
+    if (!Number.isFinite(minutes) || minutes <= 0 || minutes > time.value) return [];
     const fit = match(item.id, q);
-    if (!fit) return [];
-    const preferred = preferences?.some(id => id === item.id);
-    const maintenance = habits?.includes(fit.habit) ||
-      (item.id === "zero-food-waste" && q.food_waste_incidents_30_days.value === 0);
-    // Four priority tiers. Never interpret missing habits as evidence of a new habit.
-    const score = (preferred ? 2 : 0) + (maintenance ? 0 : 1);
-    return [{
-      challengeId: item.id, score, minutes: item.requiredTimePerDayMins,
-      reason: fit.reason, source: "rules" as const,
-    }];
+    return fit ? [{ challengeId: item.id, minutes, ...fit }] : [];
+  });
+}
+
+/**
+ * Ordinal priorities only. Preference (+2) always outweighs novelty (+1).
+ * Unknown, skipped, untouched and withheld habits provide no evidence of novelty.
+ * Scores are neither completion probabilities nor difficulty predictions.
+ */
+export function rankLifestyleChallenges(
+  eligible: ReturnType<typeof eligibleLifestyleChallenges>, q: Inputs, limit: number,
+): RecommendationOutput[] {
+  const answer = q.existing_habits;
+  const habits = answer.state === "answered" && answer.value.length > 0 &&
+    !answer.value.includes("prefer_not_to_answer") ? answer.value : null;
+  const preferences = q.preferred_challenges.value;
+
+  return eligible.map(({ challengeId, minutes, habit, reason }) => {
+    const preferred = preferences?.some(id => id === challengeId);
+    const maintainingZeroWaste = challengeId === "zero-food-waste" &&
+      q.food_waste_incidents_30_days.value === 0;
+    const novel = habits !== null && !habits.includes(habit) && !maintainingZeroWaste;
+    const score = (preferred ? 2 : 0) + (novel ? 1 : 0);
+    return { challengeId, minutes, score, reason, source: "rules" as const };
   }).sort((a, b) => b.score - a.score || a.minutes - b.minutes ||
-    a.challengeId.localeCompare(b.challengeId))
+    (a.challengeId < b.challengeId ? -1 : a.challengeId > b.challengeId ? 1 : 0))
     .slice(0, limit)
     .map(({ minutes: _minutes, ...result }) => result);
 }

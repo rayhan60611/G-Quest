@@ -2,22 +2,27 @@ import { useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import { RouteLayout } from "@/components/nova/RouteLayout";
 import { ChallengeDetailsScreen } from "@/components/nova/Screens";
-import { CHALLENGES } from "@/lib/challenges";
-import { getLocalDateKey, resolveTodayStatus } from "@/lib/participation";
+import QuestNotFound from "./index";
+import { challengeForLink } from "@/lib/challenges";
+import { useParticipationDate } from "@/store/useParticipationDate";
+import { resolveTodayStatus } from "@/lib/participation";
 import { useAppStore } from "@/store/useAppStore";
 
 export default function ChallengeDetailsRoute() {
-  const { id } = useLocalSearchParams<{ id: string }>();
-  const challenge = CHALLENGES.find((item) => item.id === id) ?? CHALLENGES[0];
+  const { id, recommended } = useLocalSearchParams<{ id: string; recommended?: string }>();
+  const opportunity = useAppStore(state => recommended === "1" && state.selectedChallengeId === id
+    ? state.selectedOpportunity : null);
+  const challenge = challengeForLink(id);
   const joinChallenge = useAppStore((state) => state.joinChallenge);
-  const progress = useAppStore((state) => state.challengeProgress[challenge.id]);
-  const status = resolveTodayStatus(progress, getLocalDateKey());
+  const progress = useAppStore((state) => challenge ? state.challengeProgress[challenge.id] : undefined);
+  const status = resolveTodayStatus(progress, useParticipationDate());
   const [error, setError] = useState<string | null>(null);
 
   async function joinOrResume() {
+    if (!challenge) return;
     setError(null);
     try {
-      await joinChallenge(challenge.id);
+      await joinChallenge(challenge.id, opportunity ?? undefined);
       router.replace("/active");
     } catch (joinError) {
       console.error("Could not join the selected challenge.", joinError);
@@ -34,6 +39,8 @@ export default function ChallengeDetailsRoute() {
       router.replace("/recommendations");
     }
   }
+
+  if (!challenge) return <QuestNotFound />;
 
   return (
     <RouteLayout screen="details" dark={false}>

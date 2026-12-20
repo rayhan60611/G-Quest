@@ -60,16 +60,10 @@ import {
   type Challenge,
   type ChallengeCategory,
 } from "@/lib/challenges";
-import type {
-  ActivityInputFields,
-  ActivityInputs,
-  CarbonEstimate,
-} from "@/lib/carbonCalculator";
-import {
-  CAR_KG_CO2E_PER_KM,
-  ELECTRICITY_KG_CO2E_PER_KWH,
-  validateActivityInputs,
-} from "@/lib/carbonCalculator";
+import { homeQuests } from "@/lib/homeQuests";
+import { CarbonDonut, CategoryBars, GermanyTrend } from "./CarbonCharts";
+import { carbonChartData } from "@/lib/carbonCharts";
+import { weeklyLabel, type WeeklyCarbon } from "@/lib/weeklyCarbon";
 import type { ChallengeRecommendation } from "@/lib/recommendations";
 import type { ChallengeActivity, ParticipationStatus } from "@/lib/domain";
 import type { PointsTransaction } from "@/lib/points";
@@ -78,6 +72,9 @@ import type { AnonymousProfile } from "@/lib/anonymousProfile";
 import type { UserProfile, UserSex } from "@/lib/userProfile";
 import { validateUserProfileDraft } from "@/lib/userProfile";
 import { BRAND_NAVY } from "@/lib/theme";
+import { PrivacyControls } from "./PrivacyControls";
+import { useExposureTracker } from "@/store/useExposureTracker";
+import { useAppStore } from "@/store/useAppStore";
 import type { ScreenId } from "@/store/useAppStore";
 
 const COLORS = {
@@ -816,6 +813,7 @@ export function UserProfileScreen({
           horizontalPadding={initialSetup ? "px-6" : undefined}
           disabled={saving}
         />
+        {!initialSetup && <PrivacyControls />}
       </View>
       </ScrollView>
       {toastMessage ? (
@@ -981,140 +979,6 @@ export function AssessmentScreen({
   );
 }
 
-export function ActivityInputScreen({
-  initialInputs,
-  error,
-  onBack,
-  onSubmit,
-}: {
-  initialInputs: ActivityInputs | null;
-  error?: string | null;
-  onBack: () => void;
-  onSubmit: (inputs: ActivityInputs) => void;
-}) {
-  const [fields, setFields] = useState<ActivityInputFields>({
-    carKmPerWeek: initialInputs ? String(initialInputs.carKmPerWeek) : "",
-    electricityKwhPerWeek: initialInputs
-      ? String(initialInputs.electricityKwhPerWeek)
-      : "",
-  });
-  const [errors, setErrors] = useState<
-    Partial<Record<keyof ActivityInputFields, string>>
-  >({});
-
-  function updateField(key: keyof ActivityInputFields, value: string) {
-    setFields((current) => ({ ...current, [key]: value }));
-    setErrors((current) => ({ ...current, [key]: undefined }));
-  }
-
-  function submit() {
-    const result = validateActivityInputs(fields);
-    if (!result.valid) {
-      setErrors(result.errors);
-      return;
-    }
-
-    setErrors({});
-    onSubmit(result.value);
-  }
-
-  return (
-    <ScrollView
-      className="flex-1 bg-nova-cloud"
-      contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 16, paddingBottom: 24 }}
-      keyboardShouldPersistTaps="handled"
-      showsVerticalScrollIndicator={false}
-    >
-      <Pressable
-        onPress={onBack}
-        accessibilityRole="button"
-        accessibilityLabel="Go back"
-        className="h-10 w-10 items-center justify-center rounded-full bg-white"
-      >
-        <ChevronLeft size={21} color={COLORS.night} />
-      </Pressable>
-
-      <View className="mt-7 gap-2">
-        <Eyebrow>ACTIVITY ASSESSMENT</Eyebrow>
-        <Text className="text-[29px] font-extrabold leading-9 text-nova-night">
-          A few numbers,{"\n"}a clearer picture.
-        </Text>
-        <Text className="text-sm leading-5 text-nova-night/60">
-          Enter a typical week. These inputs stay on this device.
-        </Text>
-      </View>
-
-      <View className="mt-6 gap-4">
-        <View className="rounded-2xl bg-white p-4">
-          <Text className="text-sm font-bold text-nova-night">Car travel</Text>
-          <Text className="mt-1 text-xs leading-4 text-nova-night/55">
-            Approximate kilometres travelled by car in a typical week.
-          </Text>
-          <View className="mt-3 flex-row items-center rounded-xl border border-nova-night/10 px-3">
-            <TextInput
-              value={fields.carKmPerWeek}
-              onChangeText={(value) => updateField("carKmPerWeek", value)}
-              keyboardType="decimal-pad"
-              accessibilityLabel="Weekly car travel in kilometres"
-              className="h-12 flex-1 text-base text-nova-night"
-              placeholder="e.g. 10"
-              placeholderTextColor={COLORS.muted}
-            />
-            <Text className="text-xs font-semibold text-nova-night/50">km / week</Text>
-          </View>
-          {errors.carKmPerWeek ? (
-            <Text className="mt-2 text-xs font-semibold text-nova-danger">
-              {errors.carKmPerWeek}
-            </Text>
-          ) : null}
-        </View>
-
-        <View className="rounded-2xl bg-white p-4">
-          <Text className="text-sm font-bold text-nova-night">Home electricity</Text>
-          <Text className="mt-1 text-xs leading-4 text-nova-night/55">
-            Approximate electricity use in a typical week.
-          </Text>
-          <View className="mt-3 flex-row items-center rounded-xl border border-nova-night/10 px-3">
-            <TextInput
-              value={fields.electricityKwhPerWeek}
-              onChangeText={(value) => updateField("electricityKwhPerWeek", value)}
-              keyboardType="decimal-pad"
-              accessibilityLabel="Weekly home electricity use in kilowatt-hours"
-              className="h-12 flex-1 text-base text-nova-night"
-              placeholder="e.g. 5"
-              placeholderTextColor={COLORS.muted}
-            />
-            <Text className="text-xs font-semibold text-nova-night/50">kWh / week</Text>
-          </View>
-          {errors.electricityKwhPerWeek ? (
-            <Text className="mt-2 text-xs font-semibold text-nova-danger">
-              {errors.electricityKwhPerWeek}
-            </Text>
-          ) : null}
-        </View>
-      </View>
-
-      <View className="mt-4 rounded-2xl bg-nova-tint p-4">
-        <Text className="text-xs font-bold text-nova-violet">ILLUSTRATIVE ESTIMATE</Text>
-        <Text className="mt-1 text-xs leading-5 text-nova-night/65">
-          The prototype uses disclosed assumptions, not validated local emissions
-          factors. This estimate is not a measurement of carbon savings.
-        </Text>
-      </View>
-
-      {error ? (
-        <Text className="mt-3 text-center text-xs font-semibold text-nova-danger">
-          {error}
-        </Text>
-      ) : null}
-
-      <View className="mt-5">
-        <PrimaryCta label="Calculate estimate" onPress={submit} />
-      </View>
-    </ScrollView>
-  );
-}
-
 export function HomeScreen({
   activeChallenge,
   progress,
@@ -1128,6 +992,7 @@ export function HomeScreen({
   onOpenChallenge,
   onReview,
   onLibrary,
+  onRecommendations,
   onOpenProfile,
 }: {
   activeChallenge: Challenge | null;
@@ -1143,21 +1008,21 @@ export function HomeScreen({
   onOpenChallenge: (id: string) => void;
   onReview: () => void;
   onLibrary: () => void;
+  onRecommendations: () => void;
   onOpenProfile: () => void;
 }) {
-  const challenge = activeChallenge ?? recommendations[0]?.challenge;
+  const exposure = useExposureTracker();
+  const { challenge, suggestions, showRecommendations } = homeQuests(activeChallenge, recommendations);
   const completion = activeChallenge
     ? Math.round((progress / activeChallenge.targetCount) * 100)
     : 0;
-  const suggestions = recommendations
-    .filter(({ challenge: item }) => item.id !== challenge?.id)
-    .slice(0, 2);
   const onFeaturePress = activeChallenge
     ? onContinue
     : () => challenge && onOpenChallenge(challenge.id);
 
   return (
     <ScrollView
+      {...exposure.viewport}
       className="flex-1 bg-nova-cloud"
       contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 18, paddingBottom: 24 }}
       showsVerticalScrollIndicator={false}
@@ -1187,13 +1052,13 @@ export function HomeScreen({
       </View>
 
       <View className="mt-4">
-        <Eyebrow>GOOD MORNING, EXPLORER</Eyebrow>
+        <Eyebrow>WELCOME, EXPLORER</Eyebrow>
         <Text className="mt-1 text-[26px] font-extrabold text-nova-night">
           Make today count.
         </Text>
       </View>
 
-      {challenge && <View className="mt-5" style={{ borderRadius: 24, overflow: "hidden" }}>
+      {challenge && <View ref={exposure.track(activeChallenge ? undefined : recommendations[0])} className="mt-5" style={{ borderRadius: 24, overflow: "hidden" }}>
         <LinearGradient
           colors={[COLORS.violet, "#5A43C5"]}
           start={{ x: 0, y: 0 }}
@@ -1249,7 +1114,15 @@ export function HomeScreen({
           </Pressable>
         </LinearGradient>
       </View>}
-      {!recommendations.length && <NoMatches onReview={onReview} />}
+      {!showRecommendations && <NoMatches onReview={onReview} />}
+      <View className="mt-3 gap-1">
+        {showRecommendations && (
+          <PrimaryCta label="View Recommendations" tone="violet" onPress={onRecommendations} />
+        )}
+        <Pressable onPress={onLibrary} accessibilityRole="button" className="min-h-12 items-center justify-center">
+          <Text className="font-bold text-nova-violet">Browse All Quests</Text>
+        </Pressable>
+      </View>
 
       <View className="mt-6">
         <View className="mb-3 flex-row items-center justify-between">
@@ -1294,13 +1167,11 @@ export function HomeScreen({
             <Eyebrow>MADE FOR YOUR LIFESTYLE</Eyebrow>
             <Text className="mt-1 text-[17px] font-bold text-nova-night">Find your next quest</Text>
           </View>
-          <Pressable onPress={onLibrary} accessibilityRole="button">
-            <Text className="text-xs font-bold text-nova-violet">See all</Text>
-          </Pressable>
         </View>
         <View className="flex-row gap-3">
-          {suggestions.map(({ challenge: suggestion, reason }) => (
+          {suggestions.map(({ challenge: suggestion, reason }, index) => (
             <Pressable
+              ref={exposure.track(suggestions[index])}
               key={suggestion.id}
               onPress={() => onOpenChallenge(suggestion.id)}
               accessibilityRole="button"
@@ -1369,6 +1240,8 @@ export function RecommendationsScreen({
   onReview: () => void;
   onLibrary: () => void;
 }) {
+  const exposure = useExposureTracker();
+  const displayed = useAppStore(state => state.displayed);
   const [featured, ...others] = recommendations;
   const secondary = others.slice(0, 2);
 
@@ -1382,6 +1255,7 @@ export function RecommendationsScreen({
 
   return (
     <ScrollView
+      {...exposure.viewport}
       className="flex-1 bg-nova-night"
       contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 20, paddingBottom: 22 }}
       showsVerticalScrollIndicator={false}
@@ -1393,6 +1267,7 @@ export function RecommendationsScreen({
       </Text>
 
       <Pressable
+        ref={exposure.track(featured)}
         onPress={() => onOpenDetails(featured.challenge.id)}
         accessibilityRole="button"
         accessibilityLabel={`View recommended challenge ${featured.challenge.title}`}
@@ -1452,13 +1327,16 @@ export function RecommendationsScreen({
         </LinearGradient>
       </Pressable>
 
+      <SkipQuest match={featured} skip={displayed} />
       <View className="mt-4 gap-3">
-        {secondary.map((recommendation) => (
-          <RecommendationRow
-            key={recommendation.challenge.id}
-            recommendation={recommendation}
-            onPress={() => onOpenDetails(recommendation.challenge.id)}
-          />
+        {secondary.map(recommendation => (
+          <View key={recommendation.challenge.id}>
+            <View ref={exposure.track(recommendation)} collapsable={false}>
+              <RecommendationRow recommendation={recommendation}
+                onPress={() => onOpenDetails(recommendation.challenge.id)} />
+            </View>
+            <SkipQuest match={recommendation} skip={displayed} />
+          </View>
         ))}
       </View>
 
@@ -1467,6 +1345,17 @@ export function RecommendationsScreen({
       </View>
     </ScrollView>
   );
+}
+
+function SkipQuest({ match, skip }: {
+  match: ChallengeRecommendation;
+  skip: (match: ChallengeRecommendation, skip: boolean) => Promise<string | null>;
+}) {
+  return <Pressable accessibilityRole="button" accessibilityLabel={"Skip " + match.challenge.title + " today"}
+    onPress={() => { void skip(match, true).catch(() => undefined); }}
+    className="min-h-12 justify-center self-end px-3">
+    <Text className="font-semibold text-white">Skip today</Text>
+  </Pressable>;
 }
 
 function RecommendationRow({
@@ -1784,7 +1673,7 @@ export function ChallengeDetailsScreen({
           <View className="flex-row items-start gap-2 rounded-2xl bg-nova-tint p-3.5">
             <InfoIcon />
             <Text className="flex-1 text-xs leading-4 text-nova-night/70">
-              GreenPoints reflect participation, not measured savings. Activity estimates use illustrative prototype assumptions.
+              GreenPoints reflect participation, not measured savings.
             </Text>
           </View>
         </View>
@@ -2034,12 +1923,14 @@ export function CompletedScreen({
   pointsAwarded: number;
   /** The stored GreenPoints total, including this quest's reward. */
   greenPoints: number;
-  estimate: CarbonEstimate | null;
+  estimate: WeeklyCarbon;
   nextRecommendation?: ChallengeRecommendation | null;
   onNext: () => void;
 }) {
+  const exposure = useExposureTracker();
   return (
     <ScrollView
+      {...exposure.viewport}
       className="flex-1 bg-nova-night"
       contentContainerStyle={{ alignItems: "center", paddingHorizontal: 20, paddingTop: 16, paddingBottom: 20 }}
       showsVerticalScrollIndicator={false}
@@ -2065,16 +1956,10 @@ export function CompletedScreen({
       </Text>
 
       <View className="mt-5 w-full rounded-[24px] bg-nova-card p-5">
-        <Eyebrow dark>WEEKLY ACTIVITY ESTIMATE</Eyebrow>
-        <Text className="mt-3 text-lg font-bold text-white">
-          {estimate
-            ? `${estimate.totalKgCo2ePerWeek.toFixed(2)} kg CO₂e / week`
-            : "Add activity data for an estimate"}
-        </Text>
+        <Eyebrow dark>WEEKLY PERSONAL ESTIMATE</Eyebrow>
+        <Text className="mt-3 text-lg font-bold text-white">{weeklyLabel(estimate)}</Text>
         <Text className="mt-1 text-xs leading-5 text-white/60">
-          {estimate
-            ? "Illustrative estimate from your typical-week inputs, unrelated to this quest's savings."
-            : "No activity inputs are saved yet. Estimates use disclosed prototype assumptions and are not verified savings."}
+          {estimate.included.length} of 4 assessment categories covered. This estimate does not measure quest savings.
         </Text>
         <View className="mt-4 h-px bg-white/10" />
         <View className="mt-3 flex-row items-center justify-between">
@@ -2111,7 +1996,7 @@ export function CompletedScreen({
       </View>
 
       {nextRecommendation ? (
-        <View className="mt-4 w-full rounded-2xl bg-nova-card p-4">
+        <View ref={exposure.track(nextRecommendation)} className="mt-4 w-full rounded-2xl bg-nova-card p-4">
           <Eyebrow dark>SUGGESTED NEXT QUEST</Eyebrow>
           <Text className="mt-2 text-sm font-bold text-white">
             {nextRecommendation.challenge.title}
@@ -2135,138 +2020,58 @@ export function CompletedScreen({
 }
 
 export function CarbonInsightScreen({
-  estimate,
-  onAddActivity,
-  onExplore,
+  estimate, onReview, onExplore,
 }: {
-  estimate: CarbonEstimate | null;
-  onAddActivity: () => void;
+  estimate: WeeklyCarbon;
+  onReview: () => void;
   onExplore: () => void;
 }) {
-  const size = 178;
-  const radius = 65;
-  const circumference = 2 * Math.PI * radius;
-  const total = estimate?.totalKgCo2ePerWeek ?? 0;
-  const data = estimate
-    ? [
-        {
-          label: "Car travel",
-          value: estimate.carKgCo2ePerWeek,
-          color: COLORS.violet,
-        },
-        {
-          label: "Home electricity",
-          value: estimate.electricityKgCo2ePerWeek,
-          color: COLORS.coral,
-        },
-      ]
-    : [];
-  let offset = 0;
-
+  const { rows, annual } = carbonChartData(estimate);
   return (
-    <ScrollView
-      className="flex-1 bg-nova-cloud"
-      contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 20, paddingBottom: 24 }}
-      showsVerticalScrollIndicator={false}
-    >
-      <Eyebrow>OPTIONAL INSIGHT</Eyebrow>
+    <ScrollView className="flex-1 bg-nova-cloud" contentContainerStyle={{ padding: 20 }}>
+      <Eyebrow>CARBON INSIGHTS</Eyebrow>
       <Text className="mt-2 text-[29px] font-extrabold leading-9 text-nova-night">
-        Your footprint,{"\n"}in perspective.
+        Your week in CO₂e
       </Text>
-      <Text className="mt-2 text-sm text-nova-night/60">
-        This illustrative estimate uses separate weekly activity entries. It does not use
-        your monthly household assessment.
+      <Text className="mt-2 text-sm leading-5 text-nova-night/70">
+        Your personal estimate covers selected travel and home electricity only.
       </Text>
-
-      <Card className="mt-5 items-center rounded-[24px] border-0 bg-white p-5 shadow-sm">
-        <Badge className="border-0 bg-nova-tint">
-          <Text className="text-[9px] font-extrabold tracking-wide text-nova-violet">
-            {estimate ? "WEEKLY ESTIMATE · ILLUSTRATIVE" : "NO ACTIVITY DATA YET"}
-          </Text>
-        </Badge>
-        <View className="mt-4 h-[190px] w-full items-center justify-center">
-          <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-            <SvgCircle
-              cx={size / 2}
-              cy={size / 2}
-              r={radius}
-              fill="none"
-              stroke={COLORS.tint}
-              strokeWidth="18"
-            />
-            {data.map((item) => {
-              const length = total > 0 ? (item.value / total) * circumference : 0;
-              const visibleLength = Math.max(length - 6, 0);
-              const currentOffset = offset;
-              offset += length;
-
-              return visibleLength > 0 ? (
-                <SvgCircle
-                  key={item.label}
-                  cx={size / 2}
-                  cy={size / 2}
-                  r={radius}
-                  fill="none"
-                  stroke={item.color}
-                  strokeWidth="18"
-                  strokeDasharray={`${visibleLength} ${circumference - visibleLength}`}
-                  strokeDashoffset={-currentOffset - 3}
-                  strokeLinecap="round"
-                  transform={`rotate(-90 ${size / 2} ${size / 2})`}
-                />
-              ) : null;
-            })}
-          </Svg>
-          <View className="absolute items-center">
-            <Text className="text-[15px] font-extrabold text-nova-night">
-              {estimate ? total.toFixed(2) : "No data"}
+      <View className="mt-5 rounded-[24px] bg-nova-night p-5">
+        <Eyebrow dark>{estimate.status === "partial" ? "PARTIAL ESTIMATE" :
+          estimate.status === "unavailable" ? "MORE DETAILS NEEDED" : "ALL FOUR CATEGORIES COVERED"}</Eyebrow>
+        <Text className="mt-3 text-2xl font-bold text-white">{weeklyLabel(estimate)}</Text>
+        <Text className="mt-2 text-white/80">{estimate.included.length} of 4 categories included</Text>
+        <CarbonDonut rows={rows} />
+        {estimate.total === 0 && (
+          <Text className="mt-2 text-white/80">Covered emissions are zero. Percentage shares are undefined.</Text>
+        )}
+        {annual !== null && (
+          <View className="mt-4 border-t border-white/20 pt-4">
+            <Text className="text-lg font-bold text-white">
+              {annual > 0 && annual < 0.005 ? "<0.01" : annual.toFixed(2)} kg CO₂e / year
             </Text>
-            <Text className="mt-1 text-[9px] font-bold tracking-wide text-nova-night/45">
-              {estimate ? "KG CO₂e / WEEK" : "ADD INPUTS"}
+            <Text className="text-sm leading-5 text-white/80">
+              Annualized estimate · weekly estimate × 52, assuming the same activities each week.
             </Text>
           </View>
-        </View>
-        <Text className="text-center text-[10px] leading-4 text-nova-night/50">
-          Estimate applies only to the activities and quantities you entered.
-        </Text>
-
-        <View className="mt-5 w-full gap-3 border-t border-nova-night/5 pt-4">
-          {(estimate
-            ? data
-            : [
-                { label: "Car travel", value: 0, color: COLORS.violet },
-                { label: "Home electricity", value: 0, color: COLORS.coral },
-              ]
-          ).map((item) => (
-            <View key={item.label} className="flex-row items-center gap-3">
-              <View className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: item.color }} />
-              <Text className="flex-1 text-xs font-semibold text-nova-night">{item.label}</Text>
-              <Text className="text-[10px] font-semibold text-nova-night/55">
-                {estimate ? `${item.value.toFixed(2)} kg / week` : "Not entered"}
-              </Text>
-            </View>
-          ))}
-        </View>
+        )}
+      </View>
+      <Card className="mt-4 gap-4 rounded-[24px] border-0 bg-white p-5">
+        <Text accessibilityRole="header" className="text-lg font-bold text-nova-night">Weekly breakdown</Text>
+        {estimate.total !== null && estimate.total > 0 && (
+          <Text className="text-sm text-nova-night/80">Percentages refer only to included emissions.</Text>
+        )}
+        <CategoryBars rows={rows} />
       </Card>
-
-      <View className="mt-4 flex-row items-start gap-3 rounded-2xl bg-nova-tint p-4">
-        <Heart size={18} color={COLORS.violet} />
-        <Text className="flex-1 text-xs leading-5 text-nova-night/70">
-          Prototype assumptions: car travel {CAR_KG_CO2E_PER_KM.toFixed(2)} kg CO₂e/km; electricity {ELECTRICITY_KG_CO2E_PER_KWH.toFixed(2)} kg CO₂e/kWh. These team-selected factors are illustrative, not validated local values or verified savings.
-        </Text>
-      </View>
-
+      <Text className="my-4 text-xs leading-5 text-nova-night/70">
+        German Environment Agency (Umweltbundesamt) · German registry {estimate.registryVersion} ·
+        release candidate. Electricity uses a provisional factor. Indicative estimates only.
+      </Text>
+      <PrimaryCta label="Review assessment" tone="violet" onPress={onReview} />
       <View className="mt-4">
-        <PrimaryCta
-          label={estimate ? "Update activity data" : "Enter activity data"}
-          tone="violet"
-          onPress={onAddActivity}
-        />
-      </View>
-      <View className="mt-5">
         <PrimaryCta label="Discover matching quests" onPress={onExplore} />
       </View>
+      <GermanyTrend />
     </ScrollView>
   );
 }
-

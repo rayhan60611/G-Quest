@@ -94,7 +94,7 @@ export function applyCheckIn(
   targetCount: number,
   rewardPoints: number,
 ): CheckInOutcome {
-  if (!Number.isInteger(targetCount) || targetCount < 1) {
+  if (!Number.isSafeInteger(targetCount) || targetCount < 1) {
     throw new Error("A challenge target must be a positive whole number.");
   }
   if (current.status === "Completed") {
@@ -104,6 +104,12 @@ export function applyCheckIn(
     return { accepted: false, reason: "not-started" };
   }
 
+  if (!Number.isSafeInteger(current.progressCount) || current.progressCount < 0) {
+    throw new Error("Invalid saved progress count.");
+  }
+  if (!Number.isSafeInteger(rewardPoints) || rewardPoints <= 0) {
+    throw new Error("Invalid challenge reward.");
+  }
   const progressCount =
     current.progressCount >= targetCount
       ? current.progressCount
@@ -114,7 +120,7 @@ export function applyCheckIn(
     status: completed ? "Completed" : "In Progress",
     progressCount,
     completed,
-    pointsToAward: completed ? Math.max(0, rewardPoints) : 0,
+    pointsToAward: completed ? rewardPoints : 0,
   };
 }
 
@@ -171,4 +177,18 @@ export function mapLegacyProgress(row: LegacyProgress): MigratedParticipation {
     joinedAt: row.started_at,
     completedAt: row.completed_at,
   };
+}
+
+/** The receipt must identify the committed check-in for today's active quest. */
+export function isCurrentCompletion(
+  row: import("./domain").ChallengeProgress | undefined,
+  challenge: Pick<import("./challenges").Challenge, "id" | "targetCount">,
+  participationId: unknown,
+  today: string,
+): boolean {
+  if (!row || !row.completedAt || !row.participationId) return false;
+  return row.challengeId === challenge.id && row.participationId === participationId &&
+    resolveTodayStatus(row, today) === "Completed" &&
+    Number.isSafeInteger(row.progressCount) && row.progressCount >= challenge.targetCount &&
+    getLocalDateKey(new Date(row.completedAt)) === today;
 }

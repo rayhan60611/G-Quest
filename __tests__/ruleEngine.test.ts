@@ -1,6 +1,7 @@
 /// <reference types="jest" />
 import { toRecommenderCatalog } from "../lib/recommendations";
 import {
+  getEligibleChallengeIds,
   getRecommendedChallenges,
   getRuleBasedRecommendations,
   type UserAssessmentProfile,
@@ -113,7 +114,11 @@ describe("ruleEngine (getRuleBasedRecommendations)", () => {
     expect(results[0].source).toBe("rules");
     expect(results[0].reason).toMatch(/Diet is your largest estimated footprint/i);
     expect(results.some((r) => r.challengeId === "garden-composting")).toBe(false);
-    expect(results.some((r) => r.challengeId === "car-free-commute")).toBe(true);
+    const eligible = getEligibleChallengeIds({ profile: PROFILES.S01, catalog: CATALOG });
+    expect(eligible.has("car-free-commute")).toBe(true);
+    expect(eligible.has("garden-composting")).toBe(false);
+    expect(results).toHaveLength(3);
+    expect(results.every(r => eligible.has(r.challengeId))).toBe(true);
   });
 
   it("S02 (Long-Distance Car Commuter without Bike): excludes bicycle challenges and prioritizes transport", () => {

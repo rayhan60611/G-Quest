@@ -1,6 +1,11 @@
 import { create } from "zustand";
 import {
   initializeDatabase,
+  changeResearchConsent,
+  researchStatus,
+  recordExposure,
+  exportResearch,
+  resetLocalData,
   loadPersistedAppData,
   recordChallengeActivity,
   saveActivityAssessment,
@@ -14,7 +19,10 @@ import {
 import type { LifestyleQuestionnaireV2 } from "@/lib/questionnaireV2";
 import { decodeAssessment, type StoredAssessment } from "@/lib/questionnaireStorage";
 import { buildCarbonEstimatorInputs, buildRuleBasedRecommendationInputs } from "@/lib/questionnaireAdapters";
-import { getCompletedTodayIds } from "@/lib/participation";
+import type { ChallengeRecommendation } from "@/lib/recommendations";
+import { toRecommenderCatalog } from "@/lib/recommendations";
+import { eligibleLifestyleChallenges } from "@/src/services/recommender/lifestyleRules";
+import { getLocalDateKey, getCompletedTodayIds } from "@/lib/participation";
 import { CHALLENGES } from "@/lib/challenges";
 import type { ActivityInputs } from "@/lib/carbonCalculator";
 import type {
@@ -38,20 +46,32 @@ export type ScreenId =
   | "insights"
   | "profile";
 
+import { weeklyCarbon } from "@/lib/weeklyCarbon";
+
 function assessmentState(record: StoredAssessment) {
   const saved = record.kind === "v2" ? record.answers : null;
+  const inputs = saved ? buildCarbonEstimatorInputs(saved) : null;
   return {
     assessment: record,
     lifestyleQuestionnaire: record.kind === "legacy" ? record.legacy : null,
-    carbonEstimatorInputs: saved ? buildCarbonEstimatorInputs(saved) : null,
+    carbonEstimatorInputs: inputs,
+    carbonEstimate: weeklyCarbon(inputs, saved?.carbonContext),
     ruleBasedRecommendationInputs: saved ? buildRuleBasedRecommendationInputs(saved) : null,
   };
 }
 
 type AppStore = Omit<PersistedAppData, "lifestyleQuestionnaire"> & ReturnType<typeof assessmentState> & {
+  researchEnabled: boolean;
+  researchEpoch: number;
+  skipped: { day: string; ids: string[] };
+  setResearch: (enabled: boolean) => Promise<void>;
+  resetDevice: () => Promise<void>;
+  exportEvents: () => Promise<string>;
+  displayed: (match: ChallengeRecommendation, skip?: boolean) => Promise<string | null>;
   hydrated: boolean;
   storageError: string | null;
   selectedChallengeId: string | null;
+  selectedOpportunity: string | null;
   searchQuery: string;
   categoryFilter: string;
   hydrate: () => Promise<void>;
@@ -61,10 +81,10 @@ type AppStore = Omit<PersistedAppData, "lifestyleQuestionnaire"> & ReturnType<ty
   saveLifestyleQuestionnaire: (questionnaire: LifestyleQuestionnaireV2) => Promise<void>;
   saveActivityInputs: (inputs: ActivityInputs) => Promise<void>;
   saveUserProfile: (profile: UserProfile) => Promise<void>;
-  selectChallenge: (id: string) => void;
-  joinChallenge: (id: string) => Promise<void>;
+  selectChallenge: (id: string, opportunity?: string | null) => void;
+  joinChallenge: (id: string, opportunity?: string) => Promise<void>;
   startChallenge: (id: string) => Promise<void>;
-  logActivity: () => Promise<CheckInResult>;
+  logActivity: (expected?: ChallengeProgress | null) => Promise<CheckInResult>;
   setSearchQuery: (query: string) => void;
   setCategoryFilter: (category: string) => void;
 };
@@ -107,6 +127,7 @@ function applyPersistedData(data: PersistedAppData) {
     ...data,
     ...assessmentState(decodeAssessment(data.lifestyleQuestionnaire)),
     selectedChallengeId: data.activeChallengeId,
+    selectedOpportunity: null,
     hydrated: true,
     storageError: null,
   };
@@ -115,18 +136,57 @@ function applyPersistedData(data: PersistedAppData) {
 export const useAppStore = create<AppStore>()((set, get) => ({
   ...initialState,
   ...assessmentState({ kind: "empty" }),
+  researchEnabled: false,
+  researchEpoch: 0,
+  skipped: { day: "", ids: [] },
   hydrated: false,
   storageError: null,
   selectedChallengeId: null,
+  selectedOpportunity: null,
   searchQuery: "",
   categoryFilter: "All",
   hydrate: async () => {
     await initializeDatabase();
     const data = await loadPersistedAppData();
-    set(applyPersistedData(data));
+    const status = await researchStatus();
+    set({ ...applyPersistedData(data), researchEnabled: status.enabled,
+      skipped: { day: getLocalDateKey(), ids: status.skipped } });
+  },
+  setResearch: enabled => runExclusive(async () => {
+    await changeResearchConsent(enabled);
+    set(state => ({ researchEnabled: enabled, researchEpoch: state.researchEpoch + 1,
+      selectedOpportunity: null, skipped: enabled ? state.skipped : { day: "", ids: [] } }));
+  }),
+  resetDevice: () => runExclusive(async () => {
+    await resetLocalData();
+    const data = await loadPersistedAppData();
+    set(state => ({ ...applyPersistedData(data), researchEnabled: false,
+      researchEpoch: state.researchEpoch + 1, skipped: { day: "", ids: [] },
+      searchQuery: "", categoryFilter: "All" }));
+  }),
+  exportEvents: () => runExclusive(exportResearch),
+  displayed: (match, skip = false) => {
+    const { researchEpoch, researchEnabled, ruleBasedRecommendationInputs: inputs } = get();
+    const day = getLocalDateKey();
+    const challenge = match.challenge.id;
+    if (skip) {
+      set(state => ({ skipped: { day, ids: [...new Set([
+        ...(state.skipped.day === day ? state.skipped.ids : []), challenge,
+      ])] } }));
+    }
+    if (!researchEnabled || !inputs) return Promise.resolve(null);
+    const fit = eligibleLifestyleChallenges(toRecommenderCatalog([match.challenge]), inputs)[0];
+    if (!fit) return Promise.resolve(null);
+    const habits = inputs.existing_habits.value;
+    const habit = habits && !habits.includes("prefer_not_to_answer") ? habits.includes(fit.habit) : null;
+    const snapshot = { day, challenge, source: match.source, minutes: inputs.available_minutes_day.value, habit };
+    return runExclusive(async () => {
+      if (researchEpoch !== get().researchEpoch) return null;
+      return recordExposure(snapshot, skip);
+    });
   },
   setStorageError: (storageError) => set({ storageError }),
-  chooseAnswer: async (answer) => {
+  chooseAnswer: (answer) => runExclusive(async () => {
     const state = get();
     const answers = { ...state.answers, [state.assessmentStep]: answer };
     await saveAssessment(
@@ -135,8 +195,8 @@ export const useAppStore = create<AppStore>()((set, get) => ({
       state.hasCompletedOnboarding,
     );
     set({ answers });
-  },
-  nextAssessmentStep: async () => {
+  }),
+  nextAssessmentStep: () => runExclusive(async () => {
     const state = get();
     const isLastStep = state.assessmentStep >= 3;
     const assessmentStep = isLastStep
@@ -152,36 +212,37 @@ export const useAppStore = create<AppStore>()((set, get) => ({
     );
     set({ assessmentStep, hasCompletedOnboarding });
     return isLastStep;
-  },
+  }),
   saveLifestyleQuestionnaire: (questionnaire) =>
     runExclusive(async () => {
       const answers = await persistLifestyleQuestionnaire(questionnaire);
       set({ ...assessmentState({ kind: "v2", answers }), hasCompletedOnboarding: true });
     }),
-  saveActivityInputs: async (activityInputs) => {
+  saveActivityInputs: (activityInputs) => runExclusive(async () => {
     await saveActivityAssessment(activityInputs);
     set({ activityInputs });
-  },
-  saveUserProfile: async (userProfile) => {
+  }),
+  saveUserProfile: (userProfile) => runExclusive(async () => {
     if (!isUserProfileComplete(userProfile)) {
       throw new Error("Enter a valid name, age, and sex to save your profile.");
     }
 
     await persistUserProfile(userProfile);
     set({ userProfile });
-  },
-  selectChallenge: (selectedChallengeId) => set({ selectedChallengeId }),
-  joinChallenge: (id) =>
+  }),
+  selectChallenge: (selectedChallengeId, selectedOpportunity = null) => set({ selectedChallengeId, selectedOpportunity }),
+  joinChallenge: (id, opportunity) =>
     runExclusive(async () => {
       const challenge = CHALLENGES.find((item) => item.id === id);
       if (!challenge) {
         throw new Error(`Unknown challenge: ${id}`);
       }
 
-      const progress = await setActiveChallenge(id);
+      const progress = await setActiveChallenge(id, opportunity);
       set((state) => ({
         activeChallengeId: id,
         selectedChallengeId: id,
+        selectedOpportunity: null,
         challengeProgress: {
           ...state.challengeProgress,
           [id]: progress,
@@ -198,10 +259,12 @@ export const useAppStore = create<AppStore>()((set, get) => ({
         },
       }));
     }),
-  logActivity: () =>
+  // Capture the rendered participation before queueing. Two taps on the same
+  // count must not turn into two sequential check-ins or switch quests.
+  logActivity: (expected = getActiveChallengeProgress(get())) =>
     runExclusive(async () => {
       const state = get();
-      if (!state.activeChallengeId) {
+      if (!expected || expected.challengeId !== state.activeChallengeId) {
         throw new Error("Join a challenge before logging an activity.");
       }
       const challenge = CHALLENGES.find(
@@ -211,7 +274,7 @@ export const useAppStore = create<AppStore>()((set, get) => ({
         throw new Error(`The active challenge is unavailable: ${state.activeChallengeId}`);
       }
 
-      const result = await recordChallengeActivity(challenge);
+      const result = await recordChallengeActivity(challenge, expected);
       // Only the check-in that performs the completion changes the total.
       const justCompleted = result.logged && result.progress.completedAt !== null;
       const { transaction } = result;

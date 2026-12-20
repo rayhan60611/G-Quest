@@ -1,4 +1,4 @@
-import { eligibleLegacyCandidates, getRuleBasedRecommendations } from "./ruleEngine";
+import { getEligibleChallengeIds, getRuleBasedRecommendations } from "./ruleEngine";
 import type {
   MlModelPredictor,
   RecommendationOutput,
@@ -7,6 +7,7 @@ import type {
 
 export * from "./types";
 export {
+  getEligibleChallengeIds,
   getRuleBasedRecommendations,
   isChallengeFeasible,
   resolveTopFootprintCategory,
@@ -14,14 +15,12 @@ export {
 
 function isValidMlOutput(
   items: RecommendationOutput[] | null | undefined,
-  input: RecommenderInput,
+  catalogIds: ReadonlySet<string>,
 ): items is RecommendationOutput[] {
   if (!Array.isArray(items) || items.length === 0) {
     return false;
   }
 
-  const { feasible } = eligibleLegacyCandidates(input);
-  const catalogIds = new Set(feasible.map(item => item.id));
   if (new Set(items.map(item => item?.challengeId)).size !== items.length) return false;
   return items.every(
     (item) =>
@@ -43,8 +42,12 @@ export async function getRecommendedChallenges(
   if (!Number.isInteger(count) || count < 1) return [];
   if (mlPredictor) {
     try {
-      const mlResults = await mlPredictor(input);
-      if (isValidMlOutput(mlResults, input)) {
+      const eligible = getEligibleChallengeIds(input);
+      if (!eligible.size) return [];
+      const remaining = new Set(eligible);
+      const catalog = input.catalog.filter(item => remaining.delete(item.id));
+      const mlResults = await mlPredictor({ ...input, catalog });
+      if (isValidMlOutput(mlResults, eligible)) {
         return mlResults.slice(0, count).map((item) => ({
           ...item,
           source: "ml",

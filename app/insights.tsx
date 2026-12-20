@@ -1,20 +1,16 @@
 import { router } from "expo-router";
 import { RouteLayout } from "@/components/nova/RouteLayout";
 import { CarbonInsightScreen } from "@/components/nova/Screens";
-import { calculateCarbonEstimate } from "@/lib/carbonCalculator";
 import { useAppStore } from "@/store/useAppStore";
 
 export default function InsightsRoute() {
-  const activityInputs = useAppStore((state) => state.activityInputs);
-  const estimate = activityInputs
-    ? calculateCarbonEstimate(activityInputs)
-    : null;
+  const estimate = useAppStore((state) => state.carbonEstimate);
 
   return (
     <RouteLayout screen="insights" dark={false} showTabs>
       <CarbonInsightScreen
         estimate={estimate}
-        onAddActivity={() => router.push("/activity")}
+        onReview={() => router.push("/assessment")}
         onExplore={() => router.push("/recommendations")}
       />
     </RouteLayout>
