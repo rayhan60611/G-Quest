@@ -64,3 +64,26 @@ and matching approval the process starts unavailable. Keep one worker,
 verify health status and use a controlled smoke request after authorization.
 Do not enable keep-alive jobs. Recheck pinned dependencies and platform support
 before any launch.
+
+## Phase 21 optional Android batch
+
+The same POST also accepts an object with a candidates array of one to six
+unique InferenceRequest objects. Each candidate uses the single-request shape
+above. Success returns a JSON array of Prediction objects in request order.
+Duplicates or invalid items fail the whole request with 422. Unavailability
+or any prediction failure returns 503 without partial scores.
+
+The Android feature defaults off. A future reviewed build needs
+EXPO_PUBLIC_ONLINE_RECOMMENDATIONS=true, EXPO_PUBLIC_RECOMMENDATION_ORIGIN
+(an approved HTTPS origin without a trailing slash) and
+EXPO_PUBLIC_RECOMMENDATION_MODEL (exact approved release version). These are
+public build settings. Never put secrets in them. No health probes or retries.
+
+On Explore the session switch grants permission separately from research.
+Only the request button sends candidate IDs, minutes, corresponding habit states
+and schema version. One five-second deadline covers the batch. Local eligibility,
+history, preferences and novelty precede the predicted class tie-breaker
+(Easy, Medium, Hard, with equal probabilities resolved in that order).
+Local time and ID order resolve remaining ties. Catalogue difficulty, participation
+and progress are unchanged. Only the first three results appear. Turning off
+permission restores rules. Session predictions never enter SQLite.

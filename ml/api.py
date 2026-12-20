@@ -1,7 +1,8 @@
-"""Stateless, single-challenge difficulty inference."""
+"""Stateless, single and batch difficulty inference."""
 import os
 from contextlib import asynccontextmanager
 
+from pydantic import Field, field_validator
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -12,6 +13,17 @@ if __package__:
 else:
     from artifacts import SCHEMA, load_release
     from contract_v1 import Challenge, InferenceRequest, Record
+
+
+class Candidates(Record):
+    candidates: list[InferenceRequest] = Field(min_length=1, max_length=6)
+
+    @field_validator("candidates")
+    @classmethod
+    def unique(cls, items):
+        if len({item.challenge_id for item in items}) != len(items):
+            raise ValueError("Duplicate candidate")
+        return items
 
 
 class Probabilities(Record):
@@ -57,14 +69,18 @@ def health():
 
 
 @app.post("/api/recommendations")
-def recommendations(request: InferenceRequest) -> Prediction:
+def recommendations(request: InferenceRequest | Candidates) -> Prediction | list[Prediction]:
     release = app.state.release
     if release is None:
         raise HTTPException(503, "Model unavailable")
     version, model = release
-    try:
-        scores = model.probabilities(request)
-        return Prediction(challenge_id=request.challenge_id, probabilities=scores,
+    def predict(item: InferenceRequest) -> Prediction:
+        return Prediction(challenge_id=item.challenge_id, probabilities=model.probabilities(item),
                           schema_version=SCHEMA, model_version=version)
+
+    try:
+        if isinstance(request, Candidates):
+            return [predict(item) for item in request.candidates]
+        return predict(request)
     except Exception:
         raise HTTPException(503, "Prediction unavailable") from None

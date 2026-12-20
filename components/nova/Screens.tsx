@@ -1,3 +1,4 @@
+import { useOnlineControls } from "@/store/useRecommendations";
 import { useEffect, useState } from "react";
 import {
   Image,
@@ -5,6 +6,7 @@ import {
   Pressable as NativePressable,
   ScrollView,
   StyleSheet,
+  Switch,
   TextInput,
   View,
 } from "react-native";
@@ -1240,14 +1242,48 @@ export function RecommendationsScreen({
   onReview: () => void;
   onLibrary: () => void;
 }) {
+  const online = useOnlineControls();
   const exposure = useExposureTracker();
   const displayed = useAppStore(state => state.displayed);
   const [featured, ...others] = recommendations;
   const secondary = others.slice(0, 2);
 
+  const onlineControls = online.enabled && (featured || online.consent) ? (
+    <View className="mt-3 rounded-2xl bg-white/10 p-3">
+      <View className="flex-row items-center gap-2">
+        <Text className="flex-1 text-sm font-bold text-white">Allow online difficulty estimates</Text>
+        <Switch accessibilityLabel="Allow online difficulty estimates"
+          value={online.consent} onValueChange={online.setConsent} />
+      </View>
+      <Text className="text-xs leading-5 text-white/80">
+        Only when you ask, send eligible quest IDs, daily minutes and each related habit answer to GreenQuest.
+        Permission lasts for this session. Turn it off to restore offline matches.
+      </Text>
+      {featured && online.consent && (
+        <Pressable accessibilityRole="button" disabled={online.status === "loading"}
+          className="mt-2 rounded-xl bg-nova-night p-3" onPress={online.request}>
+          <Text accessibilityLiveRegion="polite" className="text-center text-sm font-bold text-white">
+            {online.status === "loading" ? "Checking difficulty…" : "Request online matches"}
+          </Text>
+        </Pressable>
+      )}
+      {online.status === "fallback" && (
+        <Text accessibilityLiveRegion="polite" className="mt-2 text-xs text-white">
+          Online estimates unavailable. Showing offline matches.
+        </Text>
+      )}
+      {online.status === "ready" && (
+        <Text accessibilityLiveRegion="polite" className="mt-2 text-xs text-white">
+          Estimated difficulty breaks ties between equally matched quests.
+        </Text>
+      )}
+    </View>
+  ) : null;
+
   if (!featured) {
     return (
       <ScrollView className="flex-1 bg-nova-night px-5">
+        {onlineControls}
         <NoMatches onReview={onReview} />
       </ScrollView>
     );
@@ -1260,11 +1296,13 @@ export function RecommendationsScreen({
       contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 20, paddingBottom: 22 }}
       showsVerticalScrollIndicator={false}
     >
-      <Eyebrow dark>RULE-BASED MATCHES  /  FOR YOU</Eyebrow>
+      <Eyebrow dark>{featured.source === "ml" ? "HYBRID MATCHES" : "RULE-BASED MATCHES"}  /  FOR YOU</Eyebrow>
       <Text className="mt-2 text-[29px] font-extrabold text-white">Your quest deck.</Text>
       <Text className="mt-1 text-sm text-white/60">
         Suggestions use your answers and stay available offline.
       </Text>
+
+      {onlineControls}
 
       <Pressable
         ref={exposure.track(featured)}

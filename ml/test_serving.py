@@ -130,3 +130,32 @@ class EndpointTests(unittest.TestCase):
             result = client.post("/api/recommendations", json=self.body)
             self.assertEqual(result.status_code, 503)
             self.assertNotIn("private-marker", result.text)
+
+    def test_batch_inference(self):
+        items = [r["row"]["features"] for r in synthetic_records(1)]
+        predictor = Mock()
+        predictor.probabilities.return_value = {"Easy": .5, "Medium": .3, "Hard": .2}
+        with patch.object(api, "load_release", return_value=("test", predictor)), TestClient(api.app) as client:
+            for candidates in ([], items * 2, items[:1] * 2, [self.body | {"name": "invalid"}]):
+                response = client.post("/api/recommendations", json={"candidates": candidates})
+                self.assertEqual(response.status_code, 422)
+            predictor.probabilities.assert_not_called()
+            for candidates in (items[:1], items):
+                response = client.post("/api/recommendations", json={"candidates": candidates})
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual([p["challenge_id"] for p in response.json()],
+                                 [c["challenge_id"] for c in candidates])
+                for p in response.json():
+                    self.assertEqual(p["model_version"], "test")
+                    self.assertEqual(p["schema_version"], api.SCHEMA)
+                    self.assertEqual(tuple(p["probabilities"]), LABELS)
+
+    def test_batch_is_all_or_nothing(self):
+        items = [r["row"]["features"] for r in synthetic_records(1)]
+        predictor = Mock()
+        predictor.probabilities.side_effect = [{"Easy": .5, "Medium": .3, "Hard": .2}, ValueError()]
+        for release in (None, ("test", predictor)):
+            with patch.object(api, "load_release", return_value=release), TestClient(api.app) as client:
+                response = client.post("/api/recommendations", json={"candidates": items})
+                self.assertEqual(response.status_code, 503)
+                self.assertNotIn("probabilities", response.text)

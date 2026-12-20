@@ -1,3 +1,5 @@
+import { eligibleV2 } from "../src/services/recommender/ruleEngine";
+import { rankLifestyleChallenges } from "../src/services/recommender/lifestyleRules";
 import type { ChallengeProgress } from "./domain";
 import { resolveTodayStatus } from "./participation";
 import type { RuleBasedRecommendationInputs } from "./questionnaireAdapters";
@@ -197,7 +199,7 @@ export async function getRecommendedChallengesForApp(options: RecommendationOpti
   return getChallengeRecommendations(options);
 }
 
-export function recommendationsForToday(
+export function eligibleToday(
   inputs: RuleBasedRecommendationInputs | null,
   progress: Record<string, ChallengeProgress>,
   today: string,
@@ -210,8 +212,29 @@ export function recommendationsForToday(
     if (status === "Completed") completedChallengeIds.push(participation.challengeId);
     if (status === "Joined" || status === "In Progress") activeChallengeIds.push(participation.challengeId);
   }
-  return getChallengeRecommendations({
-    answers: {}, activeChallengeId: null, activeChallengeIds, completedChallengeIds, skippedChallengeIds,
-    ruleBasedRecommendationInputs: inputs,
+  return eligibleV2({
+    profile: null, catalog: toRecommenderCatalog(), ruleBasedRecommendationInputs: inputs,
+    history: { activeChallengeIds, completedChallengeIds, skippedChallengeIds },
   });
+}
+
+export type DifficultyRanks = ReadonlyMap<string, number>;
+
+export function recommendationsForToday(
+  inputs: RuleBasedRecommendationInputs | null,
+  progress: Record<string, ChallengeProgress>,
+  today: string,
+  skippedChallengeIds: string[] = [],
+  difficulty?: DifficultyRanks,
+) {
+  if (!inputs) return [];
+  const eligible = eligibleToday(inputs, progress, today, skippedChallengeIds);
+  const ranked = rankLifestyleChallenges(eligible, inputs, eligible.length);
+  // Only break equal rule scores. Keep local minutes/ID order for equal difficulty.
+  if (difficulty && ranked.length === difficulty.size && ranked.every(r => difficulty.has(r.challengeId))) {
+    ranked.sort((a, b) => b.score - a.score ||
+      difficulty.get(a.challengeId)! - difficulty.get(b.challengeId)!);
+    for (const match of ranked) match.source = "ml";
+  }
+  return mapOutputsToAppRecommendations(ranked.slice(0, 3), {});
 }
