@@ -2,6 +2,7 @@
   "expo": {
     "name": "GreenQuest / NOVA",
     "slug": "greenquest-nova",
+    "owner": "rayhan60611s-team",
     "scheme": "greenquest",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -56,7 +57,7 @@
         }
       },
       "eas": {
-        "projectId": "9d45bf1a-03c9-436f-8d30-be677bc2c71e"
+        "projectId": "2540e4f3-3eca-4548-b4a1-2fec93edc121"
       }
     }
   }
