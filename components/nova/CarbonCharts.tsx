@@ -2,6 +2,7 @@ import { View } from "react-native";
 import Svg, { Circle, Line, Polyline, Rect, Text as SvgText } from "react-native-svg";
 import { Text } from "@/components/ui/text";
 import { carbonChartData, germanyTrend, shareLabel } from "@/lib/carbonCharts";
+import type { ComparisonBarItem } from "@/lib/carbonResultsViewModel";
 import { weeklyLabel } from "@/lib/weeklyCarbon";
 
 type Rows = ReturnType<typeof carbonChartData>["rows"];
@@ -54,6 +55,57 @@ export function CategoryBars({ rows }: { rows: Rows }) {
 }
 
 const trend = germanyTrend();
+
+export function TransportElectricityComparisonChart({
+  bars,
+}: {
+  bars: ComparisonBarItem[];
+}) {
+  const accessibilitySummary = bars
+    .map((bar) => `${bar.label}: ${bar.formattedValue}`)
+    .join(". ");
+
+  return (
+    <View
+      accessible
+      accessibilityRole="summary"
+      accessibilityLabel={`Transport versus Household Electricity comparison. ${accessibilitySummary}`}
+      className="gap-3"
+    >
+      {bars.map((bar) => (
+        <View key={bar.id} className="gap-1.5">
+          <View className="flex-row items-center justify-between gap-2">
+            <View className="flex-row items-center gap-2">
+              <View
+                className="size-3 rounded-full"
+                style={{
+                  backgroundColor: bar.available ? bar.color : "#C8C4DC",
+                }}
+              />
+              <Text className="text-sm font-bold text-nova-night">
+                {bar.label}
+              </Text>
+            </View>
+            <Text className="text-xs font-bold text-nova-night">
+              {bar.formattedValue}
+            </Text>
+          </View>
+          <Svg width="100%" height={12}>
+            <Rect width="100%" height={12} rx={6} fill="#ECE9F6" />
+            {bar.available && bar.sharePct > 0 ? (
+              <Rect
+                width={`${bar.sharePct}%`}
+                height={12}
+                rx={6}
+                fill={bar.color}
+              />
+            ) : null}
+          </Svg>
+        </View>
+      ))}
+    </View>
+  );
+}
 
 export function GermanyTrend() {
   const first = trend?.[0];
