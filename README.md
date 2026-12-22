@@ -94,12 +94,20 @@ The `/insights` screen ([insights.tsx](app/insights.tsx) and `CarbonInsightScree
 </p>
 </details>
 
-## Updated Live Screenshot
+## Updated Live Screenshots
 
-The live `/insights` preview below shows the current insufficient-data state, while the original showcase image above remains unchanged.
+These three captures show the populated `/insights` screen from top to bottom as you scroll. The original showcase image above remains unchanged.
 
 <p align="center">
-  <img src="requirements/04_Carbon_Insight.png" alt="Updated live Carbon Insight screen screenshot" width="390" />
+  <img src="requirements/04_Carbon_Insight_Top.jpg" alt="Carbon Insight screen: combined footprint and transport summary" width="390" />
+</p>
+
+<p align="center">
+  <img src="requirements/04_Carbon_Insight_Middle.jpg" alt="Carbon Insight screen: electricity, comparison chart, and weekly input breakdown" width="390" />
+</p>
+
+<p align="center">
+  <img src="requirements/04_Carbon_Insight_Bottom.jpg" alt="Carbon Insight screen: methodology, actions, and Germany emissions trend" width="390" />
 </p>
 
 ## Lifestyle Assessment Questionnaire V2
