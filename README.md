@@ -67,6 +67,16 @@ Behavioural impact has yet to be evaluated. Formal academic approval is pending.
 
 Start with your profile and assessment. Open Impact to review your weekly estimate.
 
+### Carbon Footprint Results Screen (`04 Carbon Insight`)
+
+The `/insights` screen ([insights.tsx](app/insights.tsx) and `CarbonInsightScreen` in [Screens.tsx](components/nova/Screens.tsx), backed by [carbonResultsViewModel.ts](lib/carbonResultsViewModel.ts)) presents the **Partial Estimated Footprint** in a consistent **`kg CO₂e / week`** unit:
+
+- **Separate category cards:** Displays **Transport** (`car_km_week`, `bus_km_week`, `train_km_week`) and **Household Electricity** (`electricity_kwh_month`) separately, plus an accessible `TransportElectricityComparisonChart` ([CarbonCharts.tsx](components/nova/CarbonCharts.tsx)).
+- **Conditional combined total & no silent zeroing:** Shows the **Combined Total** card only when both Transport and Household Electricity are calculable; otherwise explains partial coverage, labels missing/skipped categories as **"Not calculated — missing data"** or **"Skipped"**, and displays `"Insufficient information for a carbon estimate"` when neither is calculable.
+- **Qualitative habit guidance:** Renders **Food** and **Consumer Purchases** qualitatively without numeric `kg CO₂e` totals and links to `/recommendations`.
+- **Methodology & sources:** Collapsible section displaying UBA Germany reference factors, registry version (`1.0.0-rc.1`), and estimate disclaimer.
+- **Tests & checklist:** Covered by [`__tests__/carbonResults.test.tsx`](__tests__/carbonResults.test.tsx) (`npx jest`) and [`docs/carbon-results-test-cases.md`](docs/carbon-results-test-cases.md).
+
 ## 8-Screen Showcase
 
 | 01 · Welcome | 02 · Home | 03 · Lifestyle Assessment | 04 · Carbon Insight |
@@ -83,6 +93,14 @@ Start with your profile and assessment. Open Impact to review your weekly estima
   <img src="requirements/BONUS_08_Active_Progress_Variant.svg" alt="Active Progress variant screen" width="200" />
 </p>
 </details>
+
+## Updated Live Screenshot
+
+The live `/insights` preview below shows the current insufficient-data state, while the original showcase image above remains unchanged.
+
+<p align="center">
+  <img src="requirements/04_Carbon_Insight.png" alt="Updated live Carbon Insight screen screenshot" width="390" />
+</p>
 
 ## Lifestyle Assessment Questionnaire V2
 
