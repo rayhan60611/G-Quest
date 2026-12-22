@@ -77,16 +77,6 @@ The `/insights` screen ([insights.tsx](app/insights.tsx) and `CarbonInsightScree
 - **Methodology & sources:** Collapsible section displaying UBA Germany reference factors, registry version (`1.0.0-rc.1`), and estimate disclaimer.
 - **Tests & checklist:** Covered by [`__tests__/carbonResults.test.tsx`](__tests__/carbonResults.test.tsx) (`npx jest`) and [`docs/carbon-results-test-cases.md`](docs/carbon-results-test-cases.md).
 
-#### Updated Live Screenshots (`04 Carbon Insight`)
-
-| 1. Top — Partial Total & Category Cards | 2. Middle — Comparison Chart & Qualitative Guidance | 3. Bottom — Methodology, CTAs & National Trend |
-| :---: | :---: | :---: |
-| <img src="requirements/04_Carbon_Insight_Top.jpg" alt="04 Carbon Insight top view" width="230" /> | <img src="requirements/04_Carbon_Insight_Middle.jpg" alt="04 Carbon Insight middle view" width="230" /> | <img src="requirements/04_Carbon_Insight_Bottom.jpg" alt="04 Carbon Insight bottom view" width="230" /> |
-
-- **1. Top (`04_Carbon_Insight_Top.jpg`):** Shows the **Partial Estimated Footprint** header (`Your week in CO₂e`), coverage note, **Combined Partial Total** card (`58.14 kg CO₂e / week` and `3023.12 kg CO₂e / year` annualized) with the weekly shares donut chart, and separate **Transport** (`57.20 kg CO₂e / week`, `Included`) and **Household Electricity** cards.
-- **2. Middle (`04_Carbon_Insight_Middle.jpg`):** Shows the **Household Electricity** card (`0.94 kg CO₂e / week`), the **Transport vs. Electricity** horizontal comparison bar chart, detailed per-input shares (`Car 14.1%`, `Local bus 46.4%`, `Regional train 37.8%`, `Home electricity 1.6%` with factor years), and the **Qualitative Habit Guidance** card for **Food & Consumer Purchases** (no numeric `kg CO₂e`).
-- **3. Bottom (`04_Carbon_Insight_Bottom.jpg`):** Shows the collapsible **Methodology & Sources** card (`German Environment Agency (Umweltbundesamt) · Registry 1.0.0-rc.1`), **Review assessment** and **Discover matching quests** buttons, and **Germany's national CO₂** historical trend (`1990–2025`, `1054.8` to `573.5` million tonnes, Our World in Data / Global Carbon Budget 2026).
-
 ## 8-Screen Showcase
 
 | 01 · Welcome | 02 · Home | 03 · Lifestyle Assessment | 04 · Carbon Insight |
@@ -106,19 +96,15 @@ The `/insights` screen ([insights.tsx](app/insights.tsx) and `CarbonInsightScree
 
 ## Updated Live Screenshots
 
-These three captures show the populated `/insights` screen from top to bottom as you scroll. The original showcase image above remains unchanged.
+These three captures show the populated `/insights` (`04 Carbon Insight`) screen from top to bottom arranged horizontally. The original wireframe showcase above remains unchanged.
 
-<p align="center">
-  <img src="requirements/04_Carbon_Insight_Top.jpg" alt="Carbon Insight screen: combined footprint and transport summary" width="390" />
-</p>
+| 1. Top — Partial Total & Category Cards | 2. Middle — Comparison Chart & Qualitative Guidance | 3. Bottom — Methodology, CTAs & National Trend |
+| :---: | :---: | :---: |
+| <img src="requirements/04_Carbon_Insight_Top.jpg" alt="Carbon Insight screen: combined footprint and transport summary" width="230" /> | <img src="requirements/04_Carbon_Insight_Middle.jpg" alt="Carbon Insight screen: electricity, comparison chart, and weekly input breakdown" width="230" /> | <img src="requirements/04_Carbon_Insight_Bottom.jpg" alt="Carbon Insight screen: methodology, actions, and Germany emissions trend" width="230" /> |
 
-<p align="center">
-  <img src="requirements/04_Carbon_Insight_Middle.jpg" alt="Carbon Insight screen: electricity, comparison chart, and weekly input breakdown" width="390" />
-</p>
-
-<p align="center">
-  <img src="requirements/04_Carbon_Insight_Bottom.jpg" alt="Carbon Insight screen: methodology, actions, and Germany emissions trend" width="390" />
-</p>
+- **1. Top (`04_Carbon_Insight_Top.jpg`):** Shows the **Partial Estimated Footprint** header (`Your week in CO₂e`), coverage note, **Combined Partial Total** card (`58.14 kg CO₂e / week` and `3023.12 kg CO₂e / year` annualized) with the weekly shares donut chart, and separate **Transport** (`57.20 kg CO₂e / week`, `Included`) and **Household Electricity** cards.
+- **2. Middle (`04_Carbon_Insight_Middle.jpg`):** Shows the **Household Electricity** card (`0.94 kg CO₂e / week`), the **Transport vs. Electricity** horizontal comparison bar chart, detailed per-input shares (`Car 14.1%`, `Local bus 46.4%`, `Regional train 37.8%`, `Home electricity 1.6%` with factor years), and the **Qualitative Habit Guidance** card for **Food & Consumer Purchases** (no numeric `kg CO₂e`).
+- **3. Bottom (`04_Carbon_Insight_Bottom.jpg`):** Shows the collapsible **Methodology & Sources** card (`German Environment Agency (Umweltbundesamt) · Registry 1.0.0-rc.1`), **Review assessment** and **Discover matching quests** buttons, and **Germany's national CO₂** historical trend (`1990–2025`, `1054.8` to `573.5` million tonnes, Our World in Data / Global Carbon Budget 2026).
 
 ## Lifestyle Assessment Questionnaire V2
 
