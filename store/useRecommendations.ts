@@ -6,13 +6,15 @@ import { AppState } from "react-native";
 import { getLocalDateKey } from "@/lib/participation";
 import { recommendationsForToday } from "@/lib/recommendations";
 import { useStore } from "zustand";
-import { createOnlineSession } from "@/lib/onlineRecommendations";
+import { approvedObjective, createOnlineSession } from "@/lib/onlineRecommendations";
 import { useAppStore } from "./useAppStore";
 
+const model = process.env.EXPO_PUBLIC_RECOMMENDATION_MODEL ?? "";
 const online = createOnlineSession({
+  objective: approvedObjective(process.env.EXPO_PUBLIC_RECOMMENDATION_OBJECTIVE, model),
   enabled: process.env.EXPO_PUBLIC_ONLINE_RECOMMENDATIONS === "true",
   origin: process.env.EXPO_PUBLIC_RECOMMENDATION_ORIGIN ?? "",
-  model: process.env.EXPO_PUBLIC_RECOMMENDATION_MODEL ?? "",
+  model,
   ttlMs: Number(process.env.EXPO_PUBLIC_PREDICTION_CACHE_TTL_MS),
   storage: {
     cache: predictionCache,

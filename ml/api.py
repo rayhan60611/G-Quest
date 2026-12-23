@@ -8,9 +8,11 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 if __package__:
+    from . import suitability, suitability_release
     from .artifacts import SCHEMA, load_release
     from .contract_v1 import Challenge, InferenceRequest, Record
 else:
+    import suitability, suitability_release
     from artifacts import SCHEMA, load_release
     from contract_v1 import Challenge, InferenceRequest, Record
 
@@ -48,8 +50,13 @@ async def lifespan(app):
         # Keep liveness available without leaking paths or loader errors.
         app.state.release = None
     try:
+        app.state.suitability = suitability_release.load(os.getenv("GQUEST_SUITABILITY_PATH"))
+    except Exception:
+        app.state.suitability = None
+    try:
         yield
     finally:
+        app.state.suitability = None
         app.state.release = None
 
 
@@ -84,3 +91,27 @@ def recommendations(request: InferenceRequest | Candidates) -> Prediction | list
         return predict(request)
     except Exception:
         raise HTTPException(503, "Prediction unavailable") from None
+
+
+class SuitabilityBatch(Candidates):
+    schema_version: str
+    feature_version: str
+
+
+@app.post("/api/suitability")
+def suitability_scores(request: SuitabilityBatch):
+    if (request.schema_version != suitability.SCHEMA or
+            request.feature_version != suitability.LAYOUT):
+        raise HTTPException(422, "Incompatible suitability contract")
+    release = app.state.suitability
+    if release is None:
+        raise HTTPException(503, "Suitability unavailable")
+    try:
+        version, estimator = release
+        scores = suitability.probabilities(estimator, request.candidates)
+        return [dict(challenge_id=item.challenge_id, schema_version=suitability.SCHEMA,
+                     feature_version=suitability.LAYOUT, model_version=version,
+                     probabilities={"suitable": p, "unsuitable": 1-p})
+                for item, p in zip(request.candidates, scores, strict=True)]
+    except Exception:
+        raise HTTPException(503, "Suitability unavailable") from None

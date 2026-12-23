@@ -1,5 +1,7 @@
 # GreenQuest perceived difficulty v1 — DRAFT
 
+See [the separate draft suitability contract](SUITABILITY.md) for proposal alignment and release blockers.
+
 Synthetic validation only. Raw ingestion is blocked. No approved current form and matching blank export header row could be verified. No response sheet was opened.
 
 ## Evidence and version conflict
@@ -29,7 +31,7 @@ Reserved inputs stay outside v1 until practical readiness has agreed rules, pari
 
 ## Shared schema
 
-Use Python 3.10+ and Pydantic 2 (tested with 2.8.2). Run `python3 -B -m unittest discover -s ml` from the worktree root. Use `InferenceRequest` directly as a future FastAPI request body. Its `model_json_schema()` describes the same object nested under TrainingRow.features. No endpoint or model is installed.
+Use Python 3.10+ and Pydantic 2 (tested with 2.8.2). Run `python3 -B -m unittest discover -s ml` from the worktree root. Use `InferenceRequest` directly as a difficulty FastAPI request body. Its `model_json_schema()` describes the same object nested under TrainingRow.features. See SERVING.md for the endpoint and disabled release gate.
 
 Synthetic request
 

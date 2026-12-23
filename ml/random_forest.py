@@ -29,6 +29,12 @@ def fit(plan: Plan, *, fold: int | None, config: Config = Config()) -> Fitted:
     if not isinstance(config, Config):
         raise TypeError("Expected a Random Forest configuration")
     x, y, metadata = training_inputs(plan, fold)
+    estimator, details = train_estimator(x, y, config)
+    return Fitted(estimator, {**metadata, **details})
+
+
+def train_estimator(x, y, config: Config):
+    """Fit only the validated training matrix selected by the caller."""
     params = dict(
         random_state=config.seed, n_estimators=config.n_estimators,
         max_depth=config.max_depth, min_samples_leaf=config.min_samples_leaf,
@@ -38,6 +44,6 @@ def fit(plan: Plan, *, fold: int | None, config: Config = Config()) -> Fitted:
     estimator = RandomForestClassifier(**params)
     with threadpool_limits(limits=1):
         estimator.fit(x, y)
-    return Fitted(estimator, {
-        **metadata, "algorithm": "random forest", "parameters": params,
-    })
+    return estimator, {
+        "algorithm": "random forest", "parameters": params,
+    }

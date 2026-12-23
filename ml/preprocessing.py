@@ -45,13 +45,13 @@ class Batch:
                 r.features.corresponding_habit.state for r in self.rows
             )),
             "ratings": dict(Counter(
-                r.perceived_difficulty.value or r.perceived_difficulty.state
+                r.rating.value or r.rating.state
                 for r in self.rows
             )),
         }
 
 
-def preprocess(records: Iterable[object]) -> Batch:
+def preprocess(records: Iterable[object], *, row_type=TrainingRow) -> Batch:
     """Accept decoded canonical envelopes only. Never open files or parse CSV."""
     if isinstance(records, (str, bytes, PathLike, dict)) or hasattr(records, "read"):
         raise TypeError("Expected a batch of canonical records. Raw import is blocked.")
@@ -69,7 +69,7 @@ def preprocess(records: Iterable[object]) -> Batch:
             rejected.append(Rejection(position, "invalid_structure"))
             continue
         try:
-            row = TrainingRow.model_validate(item["row"])
+            row = row_type.model_validate(item["row"])
         except ValidationError as error:
             # Never include supplied values, arbitrary keys or exception text.
             field = error.errors(include_input=False, include_context=False)[0]["loc"][:1]

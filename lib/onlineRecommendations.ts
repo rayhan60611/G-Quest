@@ -5,13 +5,20 @@ import type { RuleBasedRecommendationInputs as Inputs } from "./questionnaireAda
 import { isRecord, validateAnswer } from "./questionnaireValidation";
 import { eligibleToday, type DifficultyRanks } from "./recommendations";
 
-const schema = "gquest.difficulty.v1-draft";
-const features = "gquest.difficulty.features.v1-draft";
+const inputSchema = "gquest.difficulty.v1-draft";
+const suitabilitySchema = "gquest.suitability.v1-draft";
+const suitabilityLayout = "gquest.suitability.features.v1-draft";
+// Reviewed release IDs only. Neither a build setting nor consent grants approval.
+const approvedSuitabilityModels: readonly string[] = [];
+export function approvedObjective(value: string | undefined, model: string) {
+  if (!value || value === "difficulty") return "difficulty";
+  return value === "suitability" && approvedSuitabilityModels.includes(model) ? "suitability" : null;
+}
 const classes = ["Easy", "Medium", "Hard"] as const;
 type Activity = { state: "answered"; value: boolean } |
   { state: "unknown" | "skipped" | "untouched" | "withheld"; value: null };
 type Candidate = {
-  version: typeof schema;
+  version: typeof inputSchema;
   challenge_id: string;
   available_minutes_day: { state: "answered"; value: number };
   corresponding_habit: Activity;
@@ -23,7 +30,7 @@ function candidates(inputs: Inputs, eligible: ReturnType<typeof eligibleToday>):
   if (validateAnswer("available_minutes_day", time) || time.state !== "answered" ||
       validateAnswer("existing_habits", habits)) return [];
   return eligible.map(({ challengeId, habit }) => ({
-    challenge_id: challengeId, version: schema,
+    challenge_id: challengeId, version: inputSchema,
     available_minutes_day: { state: "answered", value: time.value },
     corresponding_habit: habits.state !== "answered" ? { state: habits.state, value: null }
       : habits.value.includes("prefer_not_to_answer") ? { state: "withheld", value: null }
@@ -31,9 +38,10 @@ function candidates(inputs: Inputs, eligible: ReturnType<typeof eligibleToday>):
   }));
 }
 
-function scores(p: unknown): number[] {
-  if (!isRecord(p) || Object.keys(p).length !== 3) throw Error();
-  const values = classes.map(label => {
+function scores(p: unknown, suitability = false): number[] {
+  const labels = suitability ? ["unsuitable", "suitable"] : classes;
+  if (!isRecord(p) || Object.keys(p).length !== labels.length) throw Error();
+  const values = labels.map(label => {
     const value = p[label];
     if (typeof value !== "number" || !Number.isFinite(value) || value < 0 || value > 1) throw Error();
     return value;
@@ -42,19 +50,22 @@ function scores(p: unknown): number[] {
   return values;
 }
 
-function validateResponse(data: unknown, sent: Candidate[], model: string) {
+function validateResponse(data: unknown, sent: Candidate[], model: string, schema: string) {
   const remaining = new Set(sent.map(c => c.challenge_id));
   if (!Array.isArray(data) || data.length !== remaining.size) throw Error();
   const result = new Map<string, number[]>();
   for (const row of data) {
     if (!isRecord(row) || typeof row.challenge_id !== "string" || !remaining.delete(row.challenge_id) ||
         row.schema_version !== schema || row.model_version !== model) throw Error();
-    result.set(row.challenge_id, scores(row.probabilities));
+    const binary = schema === suitabilitySchema;
+    if (binary && row.feature_version !== suitabilityLayout) throw Error();
+    result.set(row.challenge_id, scores(row.probabilities, binary));
   }
   return result;
 }
 
 type Settings = {
+  objective?: "difficulty" | "suitability" | null;
   enabled: boolean;
   origin: string;
   model: string;
@@ -79,7 +90,14 @@ function counters() {
 }
 
 export function createOnlineSession(settings: Settings, send: typeof fetch = fetch, timeout = 90000) {
-  const enabled = settings.enabled && /^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(settings.origin) &&
+  const binary = settings.objective === "suitability";
+  const schema = binary ? suitabilitySchema : inputSchema;
+  const features = binary ? suitabilityLayout : "gquest.difficulty.features.v1-draft";
+  // Mock transports can exercise the draft codec without a live release.
+  const allowed = settings.objective !== null &&
+    (!binary || approvedSuitabilityModels.includes(settings.model) ||
+      (send !== fetch && settings.origin === "https://synthetic.invalid"));
+  const enabled = allowed && settings.enabled && /^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(settings.origin) &&
     /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$/.test(settings.model);
   const initial: Session = { consent: false, status: "idle", day: "" };
   const state = createStore<Session>(() => initial);
@@ -127,7 +145,12 @@ export function createOnlineSession(settings: Settings, send: typeof fetch = fet
             !Number.isSafeInteger(row.expires) || row.expires <= Date.now() ||
             row.expires > Date.now() + ttl) return;
         try {
-          result.set(id, scores({ Easy: row.easy, Medium: row.medium, Hard: row.hard }));
+          // Schema-tagged slots avoid a SQLite migration. Binary rows must
+          // have the reserved -1 sentinel, never a third probability.
+          if (binary && row.hard !== -1) throw Error();
+          result.set(id, binary
+            ? scores({ unsuitable: row.easy, suitable: row.medium }, true)
+            : scores({ Easy: row.easy, Medium: row.medium, Hard: row.hard }));
           expires = Math.min(expires, row.expires);
         } catch { /* Corrupt cached values are misses. */ }
       }));
@@ -139,7 +162,9 @@ export function createOnlineSession(settings: Settings, send: typeof fetch = fet
       if (signal.aborted) throw Error();
       const offline = settings.isOffline && await settings.isOffline();
       if (offline || signal.aborted) throw Error();
-      const body = JSON.stringify({ candidates: missing });
+      const body = JSON.stringify(binary
+        ? { schema_version: schema, feature_version: features, candidates: missing }
+        : { candidates: missing });
       const start = Date.now();
       const counts = metrics;
       counts.requests++;
@@ -148,7 +173,7 @@ export function createOnlineSession(settings: Settings, send: typeof fetch = fet
       signal.addEventListener("abort", finish);
       let data: unknown;
       try {
-        const response = await send(settings.origin + "/api/recommendations", {
+        const response = await send(settings.origin + (binary ? "/api/suitability" : "/api/recommendations"), {
           method: "POST", headers: { "Content-Type": "application/json" },
           credentials: "omit", redirect: "error", signal, body,
         });
@@ -159,7 +184,7 @@ export function createOnlineSession(settings: Settings, send: typeof fetch = fet
         if (!signal.aborted) finish();
       }
       if (signal.aborted) throw Error();
-      const fresh = validateResponse(data, missing, model);
+      const fresh = validateResponse(data, missing, model, schema);
       const until = Date.now() + ttl;
       expires = Math.min(expires, until);
       const rows: CachedPrediction[] = [];
@@ -168,14 +193,14 @@ export function createOnlineSession(settings: Settings, send: typeof fetch = fet
         if (storage) rows.push({
           challenge_id: id, fingerprint: fingerprints.get(id)!, schema_version: schema,
           feature_version: features, model_version: model, expires: until,
-          easy: values[0], medium: values[1], hard: values[2],
+          easy: values[0], medium: values[1], hard: binary ? -1 : values[2],
         });
       }
       if (storage) await storage.cache.write(rows, signal);
     }
     if (signal.aborted || expires <= Date.now()) throw Error();
     const ranks = new Map<string, number>();
-    for (const [id, values] of result) ranks.set(id, values.indexOf(Math.max(...values)));
+    for (const [id, values] of result) ranks.set(id, binary ? 1 - values[1] : values.indexOf(Math.max(...values)));
     return { ranks, expires };
   }
 

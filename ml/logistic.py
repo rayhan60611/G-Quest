@@ -106,6 +106,12 @@ def fit(plan: Plan, *, fold: int | None, config: Config = Config()) -> Fitted:
     if not isinstance(config, Config):
         raise TypeError("Expected a logistic configuration")
     x, y, metadata = training_inputs(plan, fold)
+    estimator, details = train_estimator(x, y, config)
+    return Fitted(estimator, {**metadata, **details})
+
+
+def train_estimator(x, y, config: Config):
+    """Fit only the validated training matrix selected by the caller."""
     params = dict(solver="lbfgs", penalty="l2", C=config.C, random_state=config.seed,
                   class_weight=config.class_weight, max_iter=config.max_iter, tol=config.tol)
     estimator = LogisticRegression(**params)
@@ -117,7 +123,7 @@ def fit(plan: Plan, *, fold: int | None, config: Config = Config()) -> Fitted:
         raise RuntimeError("Logistic regression did not converge") from error
     if not np.isfinite(estimator.coef_).all() or not np.isfinite(estimator.intercept_).all():
         raise RuntimeError("Nonfinite logistic regression parameters")
-    return Fitted(estimator, {
-        **metadata, "algorithm": "multinomial logistic regression", "parameters": params,
+    return estimator, {
+        "algorithm": "multinomial logistic regression" if len(set(y)) > 2 else "binary logistic regression", "parameters": params,
         "iterations": estimator.n_iter_.tolist(), "converged": True,
-    })
+    }

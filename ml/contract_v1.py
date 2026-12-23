@@ -91,6 +91,10 @@ class TrainingRow(Record):
     features: InferenceRequest
     perceived_difficulty: Annotated[Rating | Missing, Field(discriminator="state")]
 
+    @property
+    def rating(self):
+        return self.perceived_difficulty
+
     def supervised_pair(self) -> tuple[InferenceRequest, Difficulty] | None:
         label = self.perceived_difficulty.value
         if label in get_args(Difficulty):

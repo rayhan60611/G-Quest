@@ -33,3 +33,19 @@ def synthetic_records(participants: int = 12) -> list[dict]:
                 },
             })
     return records
+
+
+def synthetic_suitability(participants=12):
+    """Artificial binary wiring test only. No survey rating conversion."""
+    return [
+        {"research_consent": True, "row": {
+            "version": "gquest.suitability.v1-draft",
+            "participant_id": f"{i:032x}",
+            "features": {"version": "gquest.difficulty.v1-draft", "challenge_id": c,
+                         "available_minutes_day": {"state": "answered", "value": 20+i},
+                         "corresponding_habit": {"state": "answered", "value": bool(j % 2)}},
+            "evidence": "independent_rating", "eligible": True, "preferred": j == i % 6,
+            "zero_waste": False if c == "zero-food-waste" else None,
+            "suitability": {"state": "answered", "value": ("suitable", "unsuitable")[(i+j) % 2]},
+        }} for i in range(participants) for j, c in enumerate(CHALLENGES)
+    ]
