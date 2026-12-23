@@ -1,0 +1,150 @@
+# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
+
+# dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Metro
+.metro-health-check*
+
+# debug
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# macOS
+.DS_Store
+*.pem
+
+# local env files
+.env*.local
+
+# typescript
+*.tsbuildinfo
+
+# generated native folders
+/ios
+/android
+
+# Local development execution reports
+/Prompt_Output/
+**/codex_phase_*_output.txt
+
+# Local credentials, temporary files and caches
+.env
+.env.*
+!.env.example
+*.tmp
+.cache/
+__pycache__/
+.pytest_cache/
+.r-library/
+
+# Private survey inputs
+**/survey/responses/
+**/survey/raw/
+**/survey/responses*.csv
+**/survey_responses.*
+**/raw_survey_responses.*
+**/datasets/raw/*
+!**/datasets/raw/.gitkeep
+
+# Development-only directories and files
+/ml/
+/docs/
+/requirements/
+/README.md
+/AGENTS.md
+/render.yaml
+/jest.config.js
+/eslint.config.js
+/components.json
+
+
+# Nested local data, model exports, signing material and development files.
+.env*
+.npmrc
+*.keystore
+*.pfx
+*.der
+credentials*.json
+*service-account*.json
+google-services.json
+secrets/
+private/
+survey/
+datasets/
+responses/
+models/
+artifacts/
+.venv/
+venv/
+env/
+reports/
+coverage/
+__tests__/
+*.test.*
+*.spec.*
+*.log
+*.csv
+*.tsv
+*.xlsx
+*.parquet
+*.sqlite*
+*.db*
+*.pkl
+*.pickle
+*.joblib
+*.skops
+*.onnx
+*.tflite
+*.pt
+*.h5
+*.npz
+*.zip
+*.tgz
+*.apk
+*.aab
+/GQuest_EDA_*/scripts/
+/GQuest_EDA_*/visualizations/
+/GQuest_EDA_*/audit/
+/GQuest_EDA_*/*.md
+/GQuest_EDA_*/.gitignore
+/GQuest_EDA_*/outputs/*.json
+!/GQuest_EDA_OWID/outputs/owid_environmental_statistics.json
+!/GQuest_EDA_UK_GHG/outputs/greenquest_emission_factors.json
+*.jsonl
+*.xls
+*.sav
+*.rds
+*.pdf
+*.docx
+*.ipynb
+*.bin
+*.safetensors
+*.ckpt
+*.tar*
+*.secret
+*survey*
+*responses*
+*private*
+*.credentials
+*.token
+
+# Exclude Git history and local remote configuration.
+/.git
+/.git/**
