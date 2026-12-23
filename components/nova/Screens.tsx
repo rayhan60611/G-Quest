@@ -61,7 +61,14 @@ import {
   type ChallengeCategory,
 } from "@/lib/challenges";
 import { homeQuests } from "@/lib/homeQuests";
-import { CarbonDonut, CategoryBars, GermanyTrend } from "./CarbonCharts";
+import {
+  CarbonDonut,
+  CategoryBars,
+  GermanyTrend,
+  TransportElectricityComparisonChart,
+} from "./CarbonCharts";
+import { buildCarbonResultsViewModel } from "@/lib/carbonResultsViewModel";
+import type { LifestyleQuestionnaireV2 } from "@/lib/questionnaireV2";
 import { carbonChartData } from "@/lib/carbonCharts";
 import { weeklyLabel, type WeeklyCarbon } from "@/lib/weeklyCarbon";
 import type { ChallengeRecommendation } from "@/lib/recommendations";
@@ -2065,55 +2072,193 @@ export function CompletedScreen({
 }
 
 export function CarbonInsightScreen({
-  estimate, onReview, onExplore,
+  estimate,
+  answers,
+  onReview,
+  onExplore,
 }: {
   estimate: WeeklyCarbon;
+  answers?: LifestyleQuestionnaireV2["answers"] | null;
   onReview: () => void;
   onExplore: () => void;
 }) {
-  const { rows, annual } = carbonChartData(estimate);
+  const [showMethodology, setShowMethodology] = useState(false);
+  const { rows } = carbonChartData(estimate);
+  const vm = buildCarbonResultsViewModel(estimate, answers);
+
   return (
-    <ScrollView className="flex-1 bg-nova-cloud" contentContainerStyle={{ padding: 20 }}>
-      <Eyebrow>CARBON INSIGHTS</Eyebrow>
+    <ScrollView className="flex-1 bg-nova-cloud" contentContainerStyle={{ padding: 20, paddingBottom: 32 }}>
+      <Eyebrow>{vm.bannerTitle.toUpperCase()}</Eyebrow>
       <Text className="mt-2 text-[29px] font-extrabold leading-9 text-nova-night">
         Your week in CO₂e
       </Text>
-      <Text className="mt-2 text-sm leading-5 text-nova-night/70">
-        Your personal estimate covers selected travel and home electricity only.
+      <Text className="mt-2 text-sm leading-5 text-nova-night/75">
+        {vm.partialCoverageNote}
       </Text>
-      <View className="mt-5 rounded-[24px] bg-nova-night p-5">
-        <Eyebrow dark>{estimate.status === "partial" ? "PARTIAL ESTIMATE" :
-          estimate.status === "unavailable" ? "MORE DETAILS NEEDED" : "ALL FOUR CATEGORIES COVERED"}</Eyebrow>
-        <Text className="mt-3 text-2xl font-bold text-white">{weeklyLabel(estimate)}</Text>
-        <Text className="mt-2 text-white/80">{estimate.included.length} of 4 categories included</Text>
-        <CarbonDonut rows={rows} />
-        {estimate.total === 0 && (
-          <Text className="mt-2 text-white/80">Covered emissions are zero. Percentage shares are undefined.</Text>
-        )}
-        {annual !== null && (
-          <View className="mt-4 border-t border-white/20 pt-4">
-            <Text className="text-lg font-bold text-white">
-              {annual > 0 && annual < 0.005 ? "<0.01" : annual.toFixed(2)} kg CO₂e / year
+
+      {vm.isInsufficient ? (
+        <View className="mt-5 gap-3 rounded-[24px] bg-nova-night p-5">
+          <Eyebrow dark>MORE DETAILS NEEDED</Eyebrow>
+          <Text className="text-xl font-extrabold text-white">
+            {vm.insufficientMessage}
+          </Text>
+          <Text className="text-sm leading-5 text-white/75">
+            Answer Transport or Household Electricity questions in the Lifestyle Assessment to view an indicative partial footprint.
+          </Text>
+        </View>
+      ) : (
+        <View className="mt-5 rounded-[24px] bg-nova-night p-5">
+          <Eyebrow dark>
+            {vm.showCombinedTotal ? "COMBINED PARTIAL TOTAL" : "PARTIAL COVERAGE ESTIMATE"}
+          </Eyebrow>
+          {vm.showCombinedTotal ? (
+            <>
+              <Text className="mt-3 text-2xl font-bold text-white">
+                {weeklyLabel(estimate)}
+              </Text>
+              <Text className="mt-1 text-xs text-white/75">
+                Combined Transport + Household Electricity ({estimate.included.length} of 4 inputs included)
+              </Text>
+              {vm.annualizedLabel ? (
+                <View className="mt-4 border-t border-white/20 pt-4">
+                  <Text className="text-lg font-bold text-white">
+                    {vm.annualizedLabel}
+                  </Text>
+                  <Text className="text-xs leading-5 text-white/75">
+                    Annualized estimate (weekly × 52), assuming steady weekly habits.
+                  </Text>
+                </View>
+              ) : null}
+            </>
+          ) : (
+            <Text className="mt-3 text-base font-bold text-white">
+              Combined total hidden — only one category is calculable
             </Text>
-            <Text className="text-sm leading-5 text-white/80">
-              Annualized estimate · weekly estimate × 52, assuming the same activities each week.
+          )}
+          <CarbonDonut rows={rows} />
+          {estimate.total === 0 ? (
+            <Text className="mt-2 text-xs text-white/80">
+              Covered emissions are zero. Percentage shares are undefined.
+            </Text>
+          ) : null}
+        </View>
+      )}
+
+      <View className="mt-4 gap-3">
+        {[vm.transport, vm.electricity].map((category) => (
+          <Card
+            key={category.id}
+            className="gap-2 rounded-[20px] border-0 bg-white p-4"
+            accessible
+            accessibilityLabel={`${category.label}: ${category.formattedValue}. ${category.detailText}`}
+          >
+            <View className="flex-row items-center justify-between gap-2">
+              <Text className="text-base font-bold text-nova-night">
+                {category.label}
+              </Text>
+              <Badge
+                className={cn(
+                  "border-0 px-2.5 py-1",
+                  category.available ? "bg-nova-tint" : "bg-nova-coralTint",
+                )}
+              >
+                <Text
+                  className={cn(
+                    "text-xs font-bold",
+                    category.available ? "text-nova-violet" : "text-nova-night",
+                  )}
+                >
+                  {category.statusBadge}
+                </Text>
+              </Badge>
+            </View>
+            <Text className="text-lg font-extrabold text-nova-night">
+              {category.formattedValue}
+            </Text>
+            <Text className="text-xs leading-5 text-nova-night/75">
+              {category.detailText}
+            </Text>
+          </Card>
+        ))}
+      </View>
+
+      {!vm.isInsufficient ? (
+        <Card className="mt-4 gap-4 rounded-[24px] border-0 bg-white p-5">
+          <Text accessibilityRole="header" className="text-lg font-bold text-nova-night">
+            Transport vs. Electricity
+          </Text>
+          <TransportElectricityComparisonChart bars={vm.comparisonBars} />
+          <View className="border-t border-nova-night/10 pt-3">
+            <Text accessibilityRole="header" className="mb-2 text-sm font-bold text-nova-night">
+              Detailed weekly inputs
+            </Text>
+            <CategoryBars rows={rows} />
+          </View>
+        </Card>
+      ) : null}
+
+      <Card className="mt-4 gap-3 rounded-[24px] border-0 bg-white p-5">
+        <Eyebrow>QUALITATIVE HABIT GUIDANCE</Eyebrow>
+        <Text className="text-lg font-bold text-nova-night">
+          Food & Consumer Purchases
+        </Text>
+        <Text className="text-xs leading-5 text-nova-night/70">
+          These categories guide your recommendations only and are not converted into numeric kg CO₂e totals.
+        </Text>
+        {vm.qualitativeGuidance.map((item) => (
+          <View
+            key={item.id}
+            className="gap-1 rounded-2xl bg-nova-cloud p-3"
+          >
+            <Text className="text-sm font-bold text-nova-night">
+              {item.title}
+            </Text>
+            <Text className="text-xs font-semibold text-nova-violet">
+              {item.summary}
+            </Text>
+            <Text className="text-xs leading-5 text-nova-night/75">
+              {item.guidance}
             </Text>
           </View>
+        ))}
+      </Card>
+
+      <View className="mt-4 rounded-[24px] bg-white p-4">
+        <Pressable
+          onPress={() => setShowMethodology((prev) => !prev)}
+          accessibilityRole="button"
+          accessibilityState={{ expanded: showMethodology }}
+          accessibilityLabel="Toggle Methodology and Sources"
+          className="min-h-[44px] flex-row items-center justify-between"
+        >
+          <Text className="text-sm font-bold text-nova-night">
+            {vm.methodology.title}
+          </Text>
+          <Text className="text-xs font-bold text-nova-violet">
+            {showMethodology ? "Hide" : "Show"}
+          </Text>
+        </Pressable>
+        {showMethodology ? (
+          <View className="mt-2 gap-2 border-t border-nova-night/10 pt-3">
+            <Text className="text-xs font-semibold text-nova-night">
+              Geography: {vm.methodology.geography} · Registry {vm.methodology.registryVersion}
+            </Text>
+            <Text className="text-xs leading-5 text-nova-night/75">
+              {vm.methodology.factorsNote}
+            </Text>
+            <Text className="text-xs leading-5 text-nova-night/75">
+              {vm.methodology.disclaimer}
+            </Text>
+          </View>
+        ) : (
+          <Text className="mt-1 text-xs leading-5 text-nova-night/70">
+            German Environment Agency (Umweltbundesamt) · Registry {vm.methodology.registryVersion}. Indicative partial estimates only.
+          </Text>
         )}
       </View>
-      <Card className="mt-4 gap-4 rounded-[24px] border-0 bg-white p-5">
-        <Text accessibilityRole="header" className="text-lg font-bold text-nova-night">Weekly breakdown</Text>
-        {estimate.total !== null && estimate.total > 0 && (
-          <Text className="text-sm text-nova-night/80">Percentages refer only to included emissions.</Text>
-        )}
-        <CategoryBars rows={rows} />
-      </Card>
-      <Text className="my-4 text-xs leading-5 text-nova-night/70">
-        German Environment Agency (Umweltbundesamt) · German registry {estimate.registryVersion} ·
-        release candidate. Electricity uses a provisional factor. Indicative estimates only.
-      </Text>
-      <PrimaryCta label="Review assessment" tone="violet" onPress={onReview} />
-      <View className="mt-4">
+
+      <View className="mt-4 gap-3">
+        <PrimaryCta label="Review assessment" tone="violet" onPress={onReview} />
         <PrimaryCta label="Discover matching quests" onPress={onExplore} />
       </View>
       <GermanyTrend />
