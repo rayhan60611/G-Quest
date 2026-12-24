@@ -89,6 +89,9 @@ describe("04 Carbon Insight (Carbon Footprint Results Screen)", () => {
     expect(vm.electricity.formattedValue).not.toMatch(/^0(\.00)?\s*kg/i);
     expect(vm.showCombinedTotal).toBe(false);
     expect(vm.combinedTotalLabel).toBeNull();
+    expect(vm.transport.kgPerWeek).toBeCloseTo(estimate.total!);
+    expect(vm.annualizedLabel).toBeNull();
+    expect(vm.comparisonBars.find(bar => bar.id === "electricity")?.kgPerWeek).toBeNull();
     expect(vm.partialCoverageNote).toMatch(/only Transport is included/i);
   });
 

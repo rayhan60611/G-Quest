@@ -1,3 +1,4 @@
+import { variant } from "@/lib/rounds";
 import { useState } from "react";
 import { router } from "expo-router";
 import { RouteLayout } from "@/components/nova/RouteLayout";
@@ -5,7 +6,7 @@ import {
   ActiveProgressScreen,
   EmptyActiveQuestScreen,
 } from "@/components/nova/Screens";
-import { CHALLENGES } from "@/lib/challenges";
+import { challengeForLink } from "@/lib/challenges";
 import { useParticipationDate } from "@/store/useParticipationDate";
 import { resolveTodayStatus } from "@/lib/participation";
 import { useAppStore } from "@/store/useAppStore";
@@ -17,8 +18,9 @@ export default function ActiveProgressRoute() {
   const activities = useAppStore((state) => state.activities);
   const startChallenge = useAppStore((state) => state.startChallenge);
   const logActivity = useAppStore((state) => state.logActivity);
-  const challenge = activeChallengeId
-    ? CHALLENGES.find((item) => item.id === activeChallengeId) ?? null
+  const base = activeChallengeId && challengeForLink(activeChallengeId);
+  const challenge = base
+    ? variant(base, challengeProgress[base.id]?.variantId)
     : null;
   const progressRecord = challenge
     ? challengeProgress[challenge.id] ?? null

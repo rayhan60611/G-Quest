@@ -1,6 +1,7 @@
 {
   "build": {
     "preview": {
+      "env": { "EXPO_PUBLIC_ONLINE_RECOMMENDATIONS": "false" },
       "distribution": "internal",
       "android": {
         "buildType": "apk"

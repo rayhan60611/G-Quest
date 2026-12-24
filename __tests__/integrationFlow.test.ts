@@ -78,14 +78,16 @@ describe("End-to-End Integration: Assessment -> Footprint -> Recommendations -> 
 
     expect(recs.length).toBeGreaterThan(0);
     expect(recs[0].source).toBe("rules");
-    const chosenChallenge = CHALLENGES.find(
-      (item) => item.id === recs[0].challengeId,
-    )!;
-    expect(chosenChallenge).toBeDefined();
+    expect(CHALLENGES.some(item => item.id === recs[0].challengeId)).toBe(true);
 
-    // 3. Challenge Participation & GreenPoints (GQUEST-35 + GQUEST-34)
+    // Check in against the actual daily variant selected by the app.
     expect(() => validateRewardCatalog(CHALLENGES)).not.toThrow();
     const today = getLocalDateKey(new Date("2026-12-22T10:00:00"));
+    const daily = recommendationsForToday(recInputs, {}, today);
+    expect(daily.length).toBeGreaterThan(0);
+    const chosenChallenge = daily[0].challenge;
+    expect(chosenChallenge.variantId).toBeTruthy();
+    expect(recommendationsForToday(recInputs, {}, today)).toEqual(daily);
     expect(planJoin(null)).toBe("create");
     expect(canTransition("Joined", "In Progress")).toBe(true);
 

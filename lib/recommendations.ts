@@ -1,3 +1,6 @@
+import { selectRound, type Round } from "./rounds";
+import { eligibleV2 } from "../src/services/recommender/ruleEngine";
+import { rankLifestyleChallenges } from "../src/services/recommender/lifestyleRules";
 import type { ChallengeProgress } from "./domain";
 import { resolveTodayStatus } from "./participation";
 import type { RuleBasedRecommendationInputs } from "./questionnaireAdapters";
@@ -17,6 +20,7 @@ import {
 } from "../src/services/recommender";
 
 export type ChallengeRecommendation = {
+  round?: Round;
   challenge: Challenge;
   reason: string;
   score: number;
@@ -197,7 +201,7 @@ export async function getRecommendedChallengesForApp(options: RecommendationOpti
   return getChallengeRecommendations(options);
 }
 
-export function recommendationsForToday(
+export function eligibleToday(
   inputs: RuleBasedRecommendationInputs | null,
   progress: Record<string, ChallengeProgress>,
   today: string,
@@ -210,8 +214,42 @@ export function recommendationsForToday(
     if (status === "Completed") completedChallengeIds.push(participation.challengeId);
     if (status === "Joined" || status === "In Progress") activeChallengeIds.push(participation.challengeId);
   }
-  return getChallengeRecommendations({
-    answers: {}, activeChallengeId: null, activeChallengeIds, completedChallengeIds, skippedChallengeIds,
-    ruleBasedRecommendationInputs: inputs,
+  return eligibleV2({
+    profile: null, catalog: toRecommenderCatalog(), ruleBasedRecommendationInputs: inputs,
+    history: { activeChallengeIds, completedChallengeIds, skippedChallengeIds },
   });
+}
+
+export type DifficultyRanks = ReadonlyMap<string, number>;
+
+export function recommendationsForToday(
+  inputs: RuleBasedRecommendationInputs | null,
+  progress: Record<string, ChallengeProgress>,
+  today: string,
+  skippedChallengeIds: string[] = [],
+  difficulty?: DifficultyRanks,
+  history: Round[] = [],
+) {
+  if (!inputs) return [];
+  const eligible = eligibleToday(inputs, progress, today, skippedChallengeIds);
+  const ranked = rankLifestyleChallenges(eligible, inputs, eligible.length);
+  // Only break equal rule scores. Keep local minutes/ID order for equal difficulty.
+  if (difficulty && ranked.length === difficulty.size && ranked.every(r => difficulty.has(r.challengeId))) {
+    ranked.sort((a, b) => b.score - a.score ||
+      difficulty.get(a.challengeId)! - difficulty.get(b.challengeId)!);
+    for (const match of ranked) match.source = "ml";
+  }
+  const completed = new Set(history.flatMap(r =>
+    r.items.filter(item => item.status === "completed").map(item => item.categoryId)));
+  ranked.sort((a, b) => b.score - a.score ||
+    Number(completed.has(a.challengeId)) - Number(completed.has(b.challengeId)));
+  const pool = mapOutputsToAppRecommendations(ranked, {});
+  const deck = selectRound(pool, inputs, today, history);
+  // A requested online refresh can rank the already offered actions, never
+  // replace them or change the effort the participant saw.
+  if (ranked[0]?.source === "ml" && history.some(r => r.day === today)) {
+    const order = pool.map(r => r.challenge.id);
+    deck.sort((a, b) => order.indexOf(a.challenge.id) - order.indexOf(b.challenge.id));
+  }
+  return deck;
 }

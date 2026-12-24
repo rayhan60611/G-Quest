@@ -1,6 +1,6 @@
 # Carbon Footprint Results Screen (`04 Carbon Insight`) — Test Cases & Android Checklist
 
-> **Related Tasks:** `GQUEST-25` (Weekly Carbon Calculator), `GQUEST-53` (Questionnaire V2 & Store Integration)  
+> **Related Tasks:** `GQUEST-25` (Weekly Carbon Calculator), `GQUEST-53` (Questionnaire V2 & Store Integration)
 > **Files:** `lib/carbonResultsViewModel.ts`, `components/nova/CarbonCharts.tsx`, `components/nova/Screens.tsx` (`CarbonInsightScreen`), `app/insights.tsx`, `__tests__/carbonResults.test.tsx`
 
 ---

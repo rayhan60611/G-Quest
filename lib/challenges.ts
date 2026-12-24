@@ -3,6 +3,7 @@ import type { FootprintCategory } from "@/src/services/recommender/types";
 export type ChallengeCategory = "Mobility" | "Food" | "Energy" | "Waste";
 
 export type Challenge = {
+  variantId?: string;
   id: string;
   title: string;
   category: ChallengeCategory;

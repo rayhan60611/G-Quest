@@ -356,7 +356,7 @@ export function eligibleLegacyCandidates(input: RecommenderInput) {
   return { profile, feasible };
 }
 
-function eligibleV2(input: RecommenderInput) {
+export function eligibleV2(input: RecommenderInput) {
   const answers = input.ruleBasedRecommendationInputs;
   return answers ? eligibleLifestyleChallenges(candidates(input), answers) : [];
 }

@@ -21,6 +21,7 @@ export type ChallengeActivity = {
 
 /** One participation: a challenge on a single local calendar day. */
 export type ChallengeProgress = {
+  variantId?: string;
   challengeId: string;
   participationId: string;
   /** Local calendar date (YYYY-MM-DD) the participation belongs to. */
@@ -34,6 +35,7 @@ export type ChallengeProgress = {
 };
 
 export type PersistedAppData = {
+  rounds: import("./rounds").Round[];
   anonymousProfile: AnonymousProfile;
   userProfile: UserProfile;
   assessmentStep: number;

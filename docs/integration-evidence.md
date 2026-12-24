@@ -7,10 +7,10 @@
 ## 1. Integrated Architecture (Offline-First MVP)
 
 ```text
-[01 Welcome / Profile] ──► [03 Lifestyle Assessment V2 (Q1–Q13 + Context)]
+[01 Welcome / Profile] ──► [03 Lifestyle Assessment V2 (20 prompts and context)]
                                      │
                                      ▼  saveLifestyleQuestionnaire()
-                       [Zustand Store + SQLite v6 (greenquest.db)]
+                       [Zustand Store + SQLite v8 (greenquest.db)]
                          ├──► [04 Carbon Insight]
                          │      weeklyCarbon() + buildCarbonResultsViewModel()
                          │      (German UBA registry 1.0.0-rc.1)
@@ -29,7 +29,7 @@ No remote backend is required for the MVP: all user state, questionnaire answers
 | Layer | Responsibility | Source Files |
 | :--- | :--- | :--- |
 | **Root & Hydration** | SQLite initialization, loading spinner, retry on error, status bar | `app/_layout.tsx`, `components/nova/RouteLayout.tsx` |
-| **State & Persistence** | Zustand store, SQLite schema v6 migrations, transactions | `store/useAppStore.ts`, `lib/database.ts`, `lib/databaseOwnership.ts` |
+| **State & Persistence** | Zustand store, SQLite schema v8 migrations, transactions | `store/useAppStore.ts`, `lib/database.ts`, `lib/databaseOwnership.ts` |
 | **Assessment (`GQUEST-53`)** | V2 tri-state questionnaire, validation, adapters | `app/assessment.tsx`, `components/nova/LifestyleAssessmentFlowV2.tsx`, `lib/questionnaireV2.ts`, `lib/questionnaireAdapters.ts` |
 | **Carbon Results (`GQUEST-25`)** | Partial CO₂e calculation, view-model, comparison chart | `app/insights.tsx`, `lib/weeklyCarbon.ts`, `lib/carbonResultsViewModel.ts`, `components/nova/CarbonCharts.tsx` |
 | **Recommender (`GQUEST-54`)** | Rule engine, ML fallback wrapper, screen integration | `src/services/recommender/index.ts`, `src/services/recommender/ruleEngine.ts`, `lib/recommendations.ts`, `app/home.tsx`, `app/recommendations.tsx` |
@@ -47,13 +47,10 @@ No remote backend is required for the MVP: all user state, questionnaire answers
 
 ---
 
-## 4. Verification & Test Evidence
+## 4. Verification
 
-- **End-to-End Integration Suite (`__tests__/integrationFlow.test.ts`):**
-  - Verifies Assessment → `weeklyCarbon` → `buildCarbonResultsViewModel` → `getRecommendedChallenges` (with ML-failure fallback) → `planJoin` / `applyCheckIn` / `rewardForCheckIn` → completed-challenge exclusion.
-  - Verifies missing/skipped assessment fallback (`"Insufficient information for a carbon estimate"`) and partial-data exclusion (`"Not calculated — missing data"`).
-- **Full Automated Test Suites:**
-  - `npx jest`: Covers `integrationFlow.test.ts`, `carbonResults.test.tsx`, `questionnaireV2.test.ts`, `questionnaire.test.ts`, `ruleEngine.test.ts`, `lifestyleRules.test.ts`, and `assessmentSession.test.ts`.
-  - `npm test`: Covers `database.test.mjs`, `participation.test.mjs`, `points.test.mjs`, `weeklyCarbon.test.mjs`, `carbonCharts.test.mjs`, `questionnaireStorage.test.mjs`, `homeQuests.test.mjs`, `challengeLinks.test.mjs`, `research.test.mjs`, `carbonCalculator.test.mjs`, `recommendations.test.mjs`, `anonymousProfile.test.mjs`, `userProfile.test.mjs`.
-  - `npx tsc --noEmit`: Clean TypeScript compilation across all app and service modules.
-- **Android Prototype:** Built with Expo SDK 58 (`eas.json` `preview` APK profile / `npx expo prebuild --platform android`).
+The app uses `recommendationsForToday` with graded variants, persisted daily selections and a 21-day rotation. Online ranking requires the API flag, consent and an explicit request. Production ML and research logging default to off.
+
+- Run `npx jest --runInBand` for the carbon view model, rule fallback, daily variant selection, check-ins, rewards and completion exclusion. These tests exercise domain modules without mounting the native UI.
+- Run `npm test` for SQLite migrations, round history, privacy, cache and carbon regression coverage.
+- Run `npx tsc --noEmit` and `npx expo lint` for static checks.

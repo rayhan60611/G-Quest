@@ -97,7 +97,7 @@ export function LifestyleAssessmentFlowV2({ initial, onExit, onHome, onConfirm }
     exitAction.current = action;
     if (s.dirty) ask("exit");
     else setLeaving(true);
-  }, [s.dirty]);
+  }, [ask, s.dirty, setLeaving]);
 
   function previous() {
     if (pending.current) return;

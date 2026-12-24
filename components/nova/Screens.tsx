@@ -1,3 +1,4 @@
+import { useOnlineControls } from "@/store/useRecommendations";
 import { useEffect, useState } from "react";
 import {
   Image,
@@ -5,6 +6,7 @@ import {
   Pressable as NativePressable,
   ScrollView,
   StyleSheet,
+  Switch,
   TextInput,
   View,
 } from "react-native";
@@ -19,7 +21,6 @@ import Svg, { Circle as SvgCircle } from "react-native-svg";
 import {
   Activity,
   ArrowRight,
-  Award,
   Bike,
   CalendarDays,
   Camera,
@@ -29,7 +30,6 @@ import {
   CircleHelp,
   Clock3,
   Compass,
-  Footprints,
   Heart,
   Home,
   Search,
@@ -994,6 +994,7 @@ export function HomeScreen({
   pointsTransactions,
   anonymousProfile,
   userProfile,
+  roundMessage,
   recommendations,
   onContinue,
   onOpenChallenge,
@@ -1010,6 +1011,7 @@ export function HomeScreen({
   pointsTransactions: readonly PointsTransaction[];
   anonymousProfile: AnonymousProfile;
   userProfile: UserProfile;
+  roundMessage?: string;
   recommendations: ChallengeRecommendation[];
   onContinue: () => void;
   onOpenChallenge: (id: string) => void;
@@ -1019,7 +1021,9 @@ export function HomeScreen({
   onOpenProfile: () => void;
 }) {
   const exposure = useExposureTracker();
-  const { challenge, suggestions, showRecommendations } = homeQuests(activeChallenge, recommendations);
+  const { challenge, suggestions: secondary, showRecommendations } = homeQuests(activeChallenge, recommendations);
+  // An active quest occupies the hero card. Keep all offered actions accessible.
+  const suggestions = activeChallenge ? recommendations : secondary;
   const completion = activeChallenge
     ? Math.round((progress / activeChallenge.targetCount) * 100)
     : 0;
@@ -1082,6 +1086,7 @@ export function HomeScreen({
               <Text className="mt-4 text-[24px] font-extrabold leading-[28px] text-white" numberOfLines={2}>
                 {challenge.title}
               </Text>
+              {challenge.variantId && <Text className="mt-2 text-sm text-white">{challenge.difficulty} · {challenge.mission}</Text>}
               <Text className="mt-2 text-xs font-medium text-white/75">
                 {activeChallenge
                   ? `${progress} of ${formatChallengeTarget(challenge)} logged`
@@ -1121,7 +1126,8 @@ export function HomeScreen({
           </Pressable>
         </LinearGradient>
       </View>}
-      {!showRecommendations && <NoMatches onReview={onReview} />}
+      {showRecommendations && roundMessage && <Text accessibilityLiveRegion="polite" className="mt-3 text-sm text-nova-night">{roundMessage}</Text>}
+      {!showRecommendations && <NoMatches message={roundMessage} onReview={onReview} />}
       <View className="mt-3 gap-1">
         {showRecommendations && (
           <PrimaryCta label="View Recommendations" tone="violet" onPress={onRecommendations} />
@@ -1175,19 +1181,19 @@ export function HomeScreen({
             <Text className="mt-1 text-[17px] font-bold text-nova-night">Find your next quest</Text>
           </View>
         </View>
-        <View className="flex-row gap-3">
+        <View className="flex-row flex-wrap gap-3">
           {suggestions.map(({ challenge: suggestion, reason }, index) => (
             <Pressable
               ref={exposure.track(suggestions[index])}
               key={suggestion.id}
               onPress={() => onOpenChallenge(suggestion.id)}
               accessibilityRole="button"
-              className="min-h-[126px] flex-1 rounded-2xl bg-white p-4"
+              className="min-h-[126px] min-w-[45%] flex-1 rounded-2xl bg-white p-4"
             >
               <View className="flex-row items-center justify-between">
                 <Badge className="border-0 bg-nova-tint">
                   <Text className="text-[9px] font-bold text-nova-violet">
-                    {suggestion.difficulty.toUpperCase()} · {suggestion.durationDays} DAYS
+                    {suggestion.difficulty.toUpperCase()} · {suggestion.variantId ? "TODAY" : suggestion.durationDays + " DAYS"}
                   </Text>
                 </Badge>
                 <View
@@ -1211,7 +1217,7 @@ export function HomeScreen({
                 {suggestion.title}
               </Text>
               <Text className="mt-1 text-xs text-nova-night/80">
-                {reason}
+                {suggestion.variantId && suggestion.mission + " "}{reason}
               </Text>
             </Pressable>
           ))}
@@ -1221,15 +1227,14 @@ export function HomeScreen({
   );
 }
 
-function NoMatches({ onReview }: { onReview: () => void }) {
+function NoMatches({ onReview, message }: { onReview: () => void; message?: string }) {
   return (
     <View className="mt-5 gap-4 rounded-3xl bg-white p-5">
       <Text accessibilityRole="header" className="text-xl font-bold text-nova-night">
-        No new matches right now
+        {message ? "Today’s round" : "No new matches right now"}
       </Text>
       <Text className="text-nova-muted">
-        We couldn’t match an available challenge to your answers today. Review your
-        time, preferences and what’s practical for you, or check back tomorrow.
+        {message ?? "We couldn’t match an available challenge to your answers today. Review your time, preferences and what’s practical for you, or check back tomorrow."}
       </Text>
       <PrimaryCta label="Review assessment" onPress={onReview} />
     </View>
@@ -1237,25 +1242,61 @@ function NoMatches({ onReview }: { onReview: () => void }) {
 }
 
 export function RecommendationsScreen({
+  roundMessage,
   recommendations,
   onOpenDetails,
   onReview,
   onLibrary,
 }: {
+  roundMessage?: string;
   recommendations: ChallengeRecommendation[];
   onOpenDetails: (id: string) => void;
   onReview: () => void;
   onLibrary: () => void;
 }) {
+  const online = useOnlineControls();
   const exposure = useExposureTracker();
   const displayed = useAppStore(state => state.displayed);
   const [featured, ...others] = recommendations;
   const secondary = others.slice(0, 2);
 
+  const onlineControls = online.enabled && (featured || online.consent) ? (
+    <View className="mt-3 rounded-2xl bg-white/10 p-3">
+      <View className="flex-row items-center gap-2">
+        <Text className="flex-1 text-sm font-bold text-white">Allow online difficulty estimates</Text>
+        <Switch accessibilityLabel="Allow online difficulty estimates"
+          value={online.consent} onValueChange={online.setConsent} />
+      </View>
+      <Text className="text-xs leading-5 text-white/80">
+        Only when you ask, send eligible quest IDs, daily minutes and each related habit answer to GreenQuest.
+        Permission lasts for this session. Turn it off to restore offline matches.
+      </Text>
+      {featured && online.consent && (
+        <Pressable accessibilityRole="button" disabled={online.status === "loading"}
+          className="mt-2 rounded-xl bg-nova-night p-3" onPress={online.request}>
+          <Text accessibilityLiveRegion="polite" className="text-center text-sm font-bold text-white">
+            {online.status === "loading" ? "Checking difficulty…" : "Request online matches"}
+          </Text>
+        </Pressable>
+      )}
+      {online.status === "fallback" && (
+        <Text accessibilityLiveRegion="polite" className="mt-2 text-xs text-white">
+          Online estimates unavailable. Showing offline matches.
+        </Text>
+      )}
+      {online.status === "ready" && (
+        <Text accessibilityLiveRegion="polite" className="mt-2 text-xs text-white">
+          Estimated difficulty breaks ties between equally matched quests.
+        </Text>
+      )}
+    </View>
+  ) : null;
+
   if (!featured) {
     return (
       <ScrollView className="flex-1 bg-nova-night px-5">
-        <NoMatches onReview={onReview} />
+        {onlineControls}
+        <NoMatches message={roundMessage} onReview={onReview} />
       </ScrollView>
     );
   }
@@ -1267,11 +1308,14 @@ export function RecommendationsScreen({
       contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 20, paddingBottom: 22 }}
       showsVerticalScrollIndicator={false}
     >
-      <Eyebrow dark>RULE-BASED MATCHES  /  FOR YOU</Eyebrow>
+      {roundMessage && <Text accessibilityLiveRegion="polite" className="mt-3 text-sm text-white">{roundMessage}</Text>}
+      <Eyebrow dark>{featured.source === "ml" ? "HYBRID MATCHES" : "RULE-BASED MATCHES"}  /  FOR YOU</Eyebrow>
       <Text className="mt-2 text-[29px] font-extrabold text-white">Your quest deck.</Text>
       <Text className="mt-1 text-sm text-white/60">
         Suggestions use your answers and stay available offline.
       </Text>
+
+      {onlineControls}
 
       <Pressable
         ref={exposure.track(featured)}
@@ -1324,7 +1368,7 @@ export function RecommendationsScreen({
             </View>
             <View className="rounded-full bg-white/95 px-3 py-2">
               <Text className="text-[10px] font-bold text-nova-violet">
-                {featured.challenge.durationDays} DAYS
+                {featured.challenge.variantId ? "TODAY" : featured.challenge.durationDays + " DAYS"}
               </Text>
             </View>
             <Text className="ml-auto text-[9px] font-semibold text-white/75">
@@ -1386,6 +1430,7 @@ function RecommendationRow({
       </View>
       <View className="flex-1">
         <Text className="text-sm font-bold text-white">{challenge.title}</Text>
+        {challenge.variantId && <Text className="mt-1 text-xs text-white">{challenge.difficulty} · {challenge.mission}</Text>}
         <Text className="mt-1 text-[11px] leading-4 text-white/55">{reason}</Text>
       </View>
       <ArrowRight size={17} color="#BFC0D6" />
@@ -1632,7 +1677,7 @@ export function ChallengeDetailsScreen({
               <Text className="text-[32px] font-extrabold leading-9 text-white">
                 {challenge.title}
               </Text>
-              <Text className="mt-2 text-sm leading-5 text-white/80">{challenge.description}</Text>
+              <Text className="mt-2 text-sm leading-5 text-white/80">{challenge.variantId ? "Complete this action today, then check in once." : challenge.description}</Text>
             </View>
             <View className="ml-3 h-[86px] w-[86px] items-center justify-center rounded-full bg-white/20">
               <ChallengeIcon category={challenge.category} color={COLORS.white} size={38} />
@@ -1640,7 +1685,7 @@ export function ChallengeDetailsScreen({
           </View>
 
           <View className="mt-6 flex-row flex-wrap gap-2">
-            <MetaPill icon={<Clock3 size={13} color={COLORS.night} />} label={`${challenge.durationDays} DAYS`} />
+            <MetaPill icon={<Clock3 size={13} color={COLORS.night} />} label={challenge.variantId ? "TODAY" : challenge.durationDays + " DAYS"} />
             <MetaPill icon={<Activity size={13} color={COLORS.night} />} label={challenge.difficulty.toUpperCase()} />
             <MetaPill icon={<Star size={13} color={COLORS.night} />} label={`${challenge.greenPoints} GREENPOINTS`} />
           </View>
@@ -1828,7 +1873,7 @@ export function ActiveProgressScreen({
         {challenge.title}
       </Text>
       <Text className="mt-1 text-sm text-white/60">
-        Keep going — {Math.max(challenge.targetCount - progress, 0)} more to finish.
+        {challenge.variantId ? challenge.difficulty + " · " + challenge.mission : "Keep going — " + Math.max(challenge.targetCount - progress, 0) + " more to finish."}
       </Text>
 
       <View className="mt-5 flex-row items-center gap-4 rounded-[24px] bg-nova-card p-5">
@@ -2006,7 +2051,7 @@ export function CompletedScreen({
         <View ref={exposure.track(nextRecommendation)} className="mt-4 w-full rounded-2xl bg-nova-card p-4">
           <Eyebrow dark>SUGGESTED NEXT QUEST</Eyebrow>
           <Text className="mt-2 text-sm font-bold text-white">
-            {nextRecommendation.challenge.title}
+            {nextRecommendation.challenge.title} · {nextRecommendation.challenge.difficulty}
           </Text>
           <Text className="mt-1 text-xs leading-4 text-white/65">
             {nextRecommendation.reason}
