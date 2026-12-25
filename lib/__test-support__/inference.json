@@ -1,0 +1,27 @@
+{
+  "approval": {
+    "purpose": "perceived-difficulty-tiebreak",
+    "origin": "https://synthetic.invalid",
+    "fields": ["version","challenge_id","available_minutes_day","corresponding_habit"],
+    "objective": "difficulty",
+    "schema": "gquest.difficulty.v1-draft",
+    "features": "gquest.difficulty.features.v1-draft",
+    "model": "fixture-1",
+    "noticeVersion": "explore-difficulty-v1",
+    "validFrom": 0,
+    "expires": 4102444800000,
+    "revoked": false
+  },
+  "pairs": [
+    ["car-free-commute","walking_cycling"],
+    ["public-transport-day","public_transport"],
+    ["plant-based-meal","plant_based_meals"],
+    ["zero-food-waste","food_waste_prevention"],
+    ["energy-saver","energy_saving"],
+    ["device-longevity","device_maintenance"]
+  ],
+  "labels": ["Easy","Medium","Hard"],
+  "times": [15, 1440],
+  "invalidTimes": [-1, 0.5, 1441, "15", true],
+  "missing": ["unknown","skipped","untouched"]
+}
