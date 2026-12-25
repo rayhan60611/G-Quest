@@ -18,4 +18,4 @@ Easy to Hard ratio is 4.05. Of 129 distinct supervised feature patterns, 54 have
 
 Public transportation was the main mode for 81 of 104 respondents. Car distance was positive for 39, zero for 53 and unknown for 12. Bicycle access was entirely blank. Daily time was reported by 86 respondents, including 7 explicit zeros. Median reported time was 10 minutes.
 
-Detailed subgroup cross-tabs remain private. Counts describe this sample only. Repeated ratings and sparse subgroups limit interpretation. No model has been fitted.
+Detailed subgroup cross-tabs remain private. Counts describe this sample only. Repeated ratings and sparse subgroups limit interpretation. This table describes the preparation stage. See [the subsequent comparison](RESULTS.md) for model results.
