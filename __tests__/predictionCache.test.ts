@@ -1,6 +1,12 @@
 /// <reference types="jest" />
 import { createQuestionnaire } from "../lib/questionnaireV2";
 import { buildRuleBasedRecommendationInputs } from "../lib/questionnaireAdapters";
+const approval = require("../lib/__test-support__/inference.json").approval;
+function mockReviewUntil(expires: number) {
+  jest.doMock("../lib/inferenceApproval", () => ({
+    reviewedInference: () => ({...approval, expires}),
+  }));
+}
 
 const mockState = {
   challengeProgress: {},
@@ -46,6 +52,7 @@ const send = jest.fn();
 beforeEach(() => {
   jest.useFakeTimers({now: new Date(2026, 11, 20, 10)});
   jest.resetModules();
+  mockReviewUntil(approval.expires);
   jest.clearAllMocks();
   send.mockReset();
   globalThis.fetch = send;
@@ -112,16 +119,56 @@ test("configured TTL retires visible ranks locally without traffic", async () =>
   expect(send).toHaveBeenCalledTimes(1);
 });
 
-test("background cancels a pending prediction without blocking the deck", async () => {
+test.each(["background", "expiry"])("%s cancels pending inference and ignores late success", async reason => {
+  if (reason === "expiry") mockReviewUntil(Date.now() + 10000);
   const app = hooks();
   // No deck hook is mounted while the permission control starts this request.
-  send.mockImplementation(() => new Promise(() => {}));
+  let finish!: () => void;
+  send.mockImplementation(() => new Promise(resolve => {
+    finish = () => resolve({ok:true, json:async () => [{
+      challenge_id:"energy-saver", schema_version:"gquest.difficulty.v1-draft",
+      model_version:"fixture-1", probabilities:{Easy:1,Medium:0,Hard:0},
+    }]});
+  }));
   app.useOnlineControls().setConsent(true);
   const pending = app.useOnlineControls().request();
   await jest.advanceTimersByTimeAsync(10000);
-  mockListeners.forEach(fn => fn("background"));
+  if (reason === "background") mockListeners.forEach(fn => fn("background"));
   await pending;
   expect(send.mock.calls[0][1].signal.aborted).toBe(true);
+  finish();
+  mockListeners.forEach(fn => fn("active"));
+  await jest.advanceTimersByTimeAsync(120000);
+  expect(send).toHaveBeenCalledTimes(1);
   expect(app.useRecommendations()[0].source).toBe("rules");
   expect(mockWrite).not.toHaveBeenCalled();
+});
+
+test("the review deadline retires visible ranks before cache TTL and blocks further access", async () => {
+  mockReviewUntil(Date.now() + 1000);
+  const app = hooks();
+  send.mockResolvedValue({ok:true, json:async () => [{
+    challenge_id:"energy-saver", schema_version:approval.schema, model_version:approval.model,
+    probabilities:{Easy:1,Medium:0,Hard:0},
+  }]});
+  await app.useOnlineControls().setConsent(true);
+  await app.useOnlineControls().request();
+  expect(app.useRecommendations()[0].source).toBe("ml");
+  await jest.advanceTimersByTimeAsync(1000);
+  expect(app.useRecommendations()[0].source).toBe("rules");
+  expect(app.useOnlineControls().enabled).toBe(false);
+  await app.useOnlineControls().request();
+  expect(mockRead).toHaveBeenCalledTimes(1);
+  expect(send).toHaveBeenCalledTimes(1);
+});
+
+test("production review stays unset even with fixture build settings and session opt-in", async () => {
+  jest.dontMock("../lib/inferenceApproval");
+  const app = hooks();
+  await app.useOnlineControls().setConsent(true);
+  await app.useOnlineControls().request();
+  expect(app.useOnlineControls().enabled).toBe(false);
+  expect(app.useRecommendations()[0].source).toBe("rules");
+  expect(mockRead).not.toHaveBeenCalled();
+  expect(send).not.toHaveBeenCalled();
 });

@@ -1,3 +1,4 @@
+import { reviewedInference } from "./inferenceApproval";
 import { createStore } from "zustand/vanilla";
 import type { CachedPrediction, predictionCache } from "./database";
 import type { ChallengeProgress } from "./domain";
@@ -6,6 +7,24 @@ import { isRecord, validateAnswer } from "./questionnaireValidation";
 import { eligibleToday, type DifficultyRanks } from "./recommendations";
 
 const inputSchema = "gquest.difficulty.v1-draft";
+const difficultyLayout = "gquest.difficulty.features.v1-draft";
+// Bump with any change to the Explore disclosure or its data use.
+const noticeVersion = "explore-difficulty-v1";
+const fields = ["version", "challenge_id", "available_minutes_day", "corresponding_habit"] as const;
+
+function difficultyApproval(origin: string, model: string) {
+  const grant = reviewedInference();
+  const now = Date.now();
+  if (!grant || grant.revoked !== false || grant.purpose !== "perceived-difficulty-tiebreak" ||
+      grant.origin !== origin || grant.objective !== "difficulty" || grant.model !== model ||
+      grant.schema !== inputSchema || grant.features !== difficultyLayout ||
+      grant.noticeVersion !== noticeVersion || !Array.isArray(grant.fields) ||
+      grant.fields.length !== fields.length || !fields.every(key => grant.fields.includes(key)) ||
+      !Number.isSafeInteger(grant.validFrom) || !Number.isSafeInteger(grant.expires) ||
+      now < grant.validFrom || now >= grant.expires) return null;
+  return grant;
+}
+
 const suitabilitySchema = "gquest.suitability.v1-draft";
 const suitabilityLayout = "gquest.suitability.features.v1-draft";
 // Reviewed release IDs only. Neither a build setting nor consent grants approval.
@@ -90,21 +109,33 @@ function counters() {
 }
 
 export function createOnlineSession(settings: Settings, send: typeof fetch = fetch, timeout = 90000) {
+  const { storage, model, origin } = settings;
   const binary = settings.objective === "suitability";
   const schema = binary ? suitabilitySchema : inputSchema;
-  const features = binary ? suitabilityLayout : "gquest.difficulty.features.v1-draft";
+  const features = binary ? suitabilityLayout : difficultyLayout;
   // Mock transports can exercise the draft codec without a live release.
-  const allowed = settings.objective !== null &&
+  const allowed = (settings.objective === undefined || settings.objective === "difficulty" || binary) &&
     (!binary || approvedSuitabilityModels.includes(settings.model) ||
       (send !== fetch && settings.origin === "https://synthetic.invalid"));
-  const enabled = allowed && settings.enabled && /^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(settings.origin) &&
+  const configured = allowed && settings.enabled && /^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(settings.origin) &&
     /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$/.test(settings.model);
   const initial: Session = { consent: false, status: "idle", day: "" };
   const state = createStore<Session>(() => initial);
   let current: AbortController | undefined;
 
   const ttl = duration(settings.ttlMs, 7 * 86400000);
-  const { storage, model } = settings;
+  // Bind a session to a single review window. A replacement needs fresh consent.
+  const approval = binary || !configured ? null : difficultyApproval(origin, model);
+  const deadline = approval?.expires ?? Infinity;
+  function enabled() {
+    if (!configured || binary) return configured;
+    if (!approval) return false;
+    const review = difficultyApproval(origin, model);
+    return review?.validFrom === approval.validFrom && review.expires === deadline;
+  }
+  function check(signal: AbortSignal) {
+    if (signal.aborted || !enabled() || !state.getState().consent) throw Error();
+  }
   let metrics = counters();
   let clearing = Promise.resolve();
   let cacheUsable = true;
@@ -113,7 +144,7 @@ export function createOnlineSession(settings: Settings, send: typeof fetch = fet
   function invalidate(consent = false) {
     current?.abort();
     current = undefined;
-    state.setState({ ...initial, consent: enabled && consent }, true);
+    state.setState({ ...initial, consent: enabled() && consent }, true);
   }
 
   function reset(consent = false) {
@@ -130,14 +161,20 @@ export function createOnlineSession(settings: Settings, send: typeof fetch = fet
   async function resolve(batch: Candidate[], signal: AbortSignal) {
     const result = new Map<string, number[]>();
     const fingerprints = new Map<string, string>();
-    let expires = Infinity;
+    let expires = deadline;
     if (storage) {
       await clearing;
-      if (!cacheUsable || signal.aborted) throw Error();
+      check(signal);
+      if (!cacheUsable) throw Error();
       const cached = await storage.cache.read(schema, features, model);
+      check(signal);
       await Promise.all(batch.map(async candidate => {
         const id = candidate.challenge_id;
-        const fingerprint = await storage.digest(JSON.stringify(candidate));
+        const key = approval
+          ? [approval.purpose, origin, noticeVersion, approval.validFrom, deadline, candidate]
+          : candidate;
+        const fingerprint = await storage.digest(JSON.stringify(key));
+        check(signal);
         fingerprints.set(id, fingerprint);
         const row = cached.find(r => r.challenge_id === id);
         if (!row || row.fingerprint !== fingerprint || row.schema_version !== schema ||
@@ -154,14 +191,15 @@ export function createOnlineSession(settings: Settings, send: typeof fetch = fet
           expires = Math.min(expires, row.expires);
         } catch { /* Corrupt cached values are misses. */ }
       }));
-      if (signal.aborted) throw Error();
+      check(signal);
       metrics.cacheHits += result.size;
     }
     const missing = batch.filter(c => !result.has(c.challenge_id));
     if (missing.length) {
-      if (signal.aborted) throw Error();
+      check(signal);
       const offline = settings.isOffline && await settings.isOffline();
-      if (offline || signal.aborted) throw Error();
+      check(signal);
+      if (offline) throw Error();
       const body = JSON.stringify(binary
         ? { schema_version: schema, feature_version: features, candidates: missing }
         : { candidates: missing });
@@ -173,7 +211,7 @@ export function createOnlineSession(settings: Settings, send: typeof fetch = fet
       signal.addEventListener("abort", finish);
       let data: unknown;
       try {
-        const response = await send(settings.origin + (binary ? "/api/suitability" : "/api/recommendations"), {
+        const response = await send(origin + (binary ? "/api/suitability" : "/api/recommendations"), {
           method: "POST", headers: { "Content-Type": "application/json" },
           credentials: "omit", redirect: "error", signal, body,
         });
@@ -183,9 +221,9 @@ export function createOnlineSession(settings: Settings, send: typeof fetch = fet
         signal.removeEventListener("abort", finish);
         if (!signal.aborted) finish();
       }
-      if (signal.aborted) throw Error();
+      check(signal);
       const fresh = validateResponse(data, missing, model, schema);
-      const until = Date.now() + ttl;
+      const until = Math.min(deadline, Date.now() + ttl);
       expires = Math.min(expires, until);
       const rows: CachedPrediction[] = [];
       for (const [id, values] of fresh) {
@@ -196,9 +234,11 @@ export function createOnlineSession(settings: Settings, send: typeof fetch = fet
           easy: values[0], medium: values[1], hard: binary ? -1 : values[2],
         });
       }
+      check(signal);
       if (storage) await storage.cache.write(rows, signal);
     }
-    if (signal.aborted || expires <= Date.now()) throw Error();
+    check(signal);
+    if (expires <= Date.now()) throw Error();
     const ranks = new Map<string, number>();
     for (const [id, values] of result) ranks.set(id, binary ? 1 - values[1] : values.indexOf(Math.max(...values)));
     return { ranks, expires };
@@ -206,9 +246,17 @@ export function createOnlineSession(settings: Settings, send: typeof fetch = fet
 
   async function request(inputs: Inputs | null, progress: Record<string, ChallengeProgress>,
     day: string, skipped: string[] = []) {
-    if (!enabled || !state.getState().consent || current || !inputs) return;
+    if (!enabled()) {
+      invalidate();
+      return;
+    }
+    if (!state.getState().consent || current || !inputs) return;
     const batch = candidates(inputs, eligibleToday(inputs, progress, day, skipped));
-    if (!batch.length || batch.length > 6) return;
+    if (!batch.length || batch.length > 6 || (!binary && batch.some(candidate =>
+      Object.keys(candidate).length !== fields.length || !fields.every(key => Object.prototype.hasOwnProperty.call(candidate, key))))) {
+      invalidate(true);
+      return;
+    }
     const controller = new AbortController();
     current = controller;
     state.setState({ status: "loading", ranks: undefined, expires: undefined, day });
@@ -216,14 +264,15 @@ export function createOnlineSession(settings: Settings, send: typeof fetch = fet
     try {
       const cancelled = new Promise<never>((_, reject) => {
         controller.signal.addEventListener("abort", () => reject(Error()));
-        timer = setTimeout(() => controller.abort(), duration(timeout, 90000));
+        timer = setTimeout(() => controller.abort(), Math.min(duration(timeout, 90000), deadline - Date.now()));
       });
       const ready = await Promise.race([resolve(batch, controller.signal), cancelled]);
-      if (current === controller && !controller.signal.aborted) state.setState({ ...ready, status: "ready" });
+      check(controller.signal);
+      if (current === controller) state.setState({ ...ready, status: "ready" });
     } catch {
       if (current === controller) {
         metrics.fallbacks++;
-        state.setState({ status: "fallback", ranks: undefined });
+        state.setState({ status: "fallback", ranks: undefined, consent: enabled() });
       }
     } finally {
       clearTimeout(timer);
@@ -231,6 +280,6 @@ export function createOnlineSession(settings: Settings, send: typeof fetch = fet
     }
   }
 
-  return { enabled, state, reset, invalidate, request, metrics: () => ({ ...metrics }),
+  return { get enabled() { return enabled(); }, state, reset, invalidate, request, metrics: () => ({ ...metrics }),
     clearMetrics: () => { metrics = counters(); } };
 }

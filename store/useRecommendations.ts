@@ -107,7 +107,8 @@ export function useRecommendations() {
       subscription.remove();
     };
   }, []);
+  const authorized = online.enabled;
   return useMemo(() => recommendationsForToday(inputs, progress, today,
-    skipped.day === today ? skipped.ids : [], session.day === today ? session.ranks : undefined, rounds),
-    [inputs, progress, today, skipped, session, rounds]);
+    skipped.day === today ? skipped.ids : [], authorized && session.day === today ? session.ranks : undefined, rounds),
+    [inputs, progress, today, skipped, session, rounds, authorized]);
 }

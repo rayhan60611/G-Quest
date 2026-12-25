@@ -1,6 +1,82 @@
-# Phase 20 serving readiness
+# GreenQuest ML serving and release readiness
 
-No model or release is approved. No deployment has been performed.
+## Phase 24D decision — keep production inference disabled
+
+| Milestone | Evidence and scope |
+|---|---|
+| Real-world training and evaluation completed | [EXP01 results](experiments/exp01/RESULTS.md) record the participant-isolated comparison of perceived difficulty models. |
+| Hybrid integration verified with mocks | Invented V2 profiles, mock transport, SQLite and an in-process FastAPI test client verified the contract and client workflow. |
+| Serving the trained EXP01 model remains unverified | EXP01 retained aggregate evidence. No reviewed fitted bundle was loaded through FastAPI and exercised by the mobile client. |
+| Production release unapproved | The mobile inference decision is null and both server release registries are unset. Keep the offline rule engine active. |
+
+### What EXP01 established
+
+The [frozen protocol](experiments/exp01/PROTOCOL.md) covered six seven-day challenge categories.
+Of 624 German-cohort ratings, 583 from 103 people carried supervised labels.
+The remaining 41 stayed outside fitting and scoring. Training used 82 people
+and the single holdout used 21 people (116 ratings). Three grouped validation
+folds favored Random Forest with `max_depth=4` and `class_weight=balanced`
+(mean Macro F1 0.4066) over balanced Logistic Regression (0.4018).
+
+The forest passed the preliminary criteria. Holdout Macro F1 was 0.4161,
+above global majority 0.2197 and challenge majority 0.3143. Balanced accuracy
+was 0.4934, above one third, with positive recall for every class. The static
+catalogue scored 0.3306 Macro F1. Logistic Regression scored 0.4278 on holdout.
+Preserve the validation choice and keep the holdout closed.
+
+Only 6 of 42 Medium ratings were recognized. Of 38 Hard predictions, 26 were
+false positives. Only 12 people supplied Hard test ratings. Class imbalance,
+repeated ratings and limited subgroup support constrain generalization.
+These labels describe perceived effort. They provide no direct evidence of
+eligibility, daily action difficulty, ranking benefit or actual completion.
+
+### What the hybrid checks established
+
+The mobile client sends structured inputs. Python builds the 17 columns
+(six category indicators, one scaled time value, four time states and six habit
+states). Shared invented cases checked all six IDs and Easy, Medium, Hard
+ordering. FastAPI validation used a mock predictor. The API accepts zero and
+missing time, while mobile eligibility requires sufficient positive time.
+
+Local rules determine eligibility and retain priority for preferences, novelty
+and completion history. Only a complete matching prediction set can break
+remaining ties. Daily effort assignment stays local. A saved round can be
+reordered without replacing its variants. Mock tests covered offline operation,
+full and partial cache hits, expiry, cancellation, late responses, malformed
+batches, HTTP 422/503 and timeout. A failed partial refresh restored local
+ordering and preserved completion records and points across a simulated restart.
+
+### Authorization and next release review
+
+The reviewed build decision in `lib/inferenceApproval.ts` is separate from
+research collection and server model approval. Before cache lookup or sending,
+the difficulty client requires a current, unrevoked decision matching purpose,
+HTTPS origin, permitted candidate fields, objective, schema, feature layout,
+model, notice and validity window. Session consent and an explicit foreground
+action are also required. Build settings alone cannot grant access. Test
+module replacements and invented fixtures are confined to tests.
+
+Before reconsidering release, require these independent checks.
+
+1. Approve the instrument, consent and withdrawal process, blank semantics and
+   mapping to eligible users. Freeze the candidate configuration and analysis
+   plan before recruiting a fresh cohort. Predefine sample size using precision
+   targets for independent respondents per class and relevant subgroup.
+2. Evaluate once on unseen participants. Prespecify minimum Macro F1 gains over
+   both majority baselines, balanced accuracy, minimum Medium recall and maximum
+   Hard false-positive rate. Report class support, precision, recall and
+   participant-level uncertainty. Validate unsupported habit states or retain
+   local fallback for those cases. Separately compare actual tie changes and
+   participant-rated relevance against rules alone. No numerical release
+   thresholds have been approved.
+3. Require the independent release review below for any separately authorized
+   private candidate. Under controlled approval, verify the exact bundle,
+   startup checks, probability parity and failure recovery through the service
+   and an internal device build before rollout. Keep release gates intact.
+4. Review server access control, transport, logging, retention, revocation and
+   rollback. Client checks depend on device time and the installed build.
+   They cannot authenticate other callers or remotely revoke older builds.
+   Require a separate reviewed mobile decision before any participant traffic.
 
 ## Local checks
 
@@ -14,7 +90,8 @@ python -m uvicorn ml.api:app --no-access-log
 
 GET /health returns HTTP 200 for liveness, with status unavailable or ready,
 schema_version and nullable model_version. Check status before routing traffic.
-POST /api/recommendations accepts one already eligible candidate per call.
+POST /api/recommendations accepts a single candidate or the batch described below.
+Eligibility is enforced by the client. This example illustrates the API boundary.
 
 ```json
 {"version":"gquest.difficulty.v1-draft","challenge_id":"energy-saver","available_minutes_day":{"state":"answered","value":0},"corresponding_habit":{"state":"unknown","value":null}}
@@ -85,13 +162,13 @@ and schema version. A configurable 90-second deadline covers a cold start. Local
 history, preferences and novelty precede the predicted class tie-breaker
 (Easy, Medium, Hard, with equal probabilities resolved in that order).
 Local time and ID order resolve remaining ties. Catalogue difficulty, participation
-and progress are unchanged. Only the first three results appear. Turning off
+and progress are unchanged. The daily round contains up to three actions. Turning off
 permission restores rules. Consent remains in memory only.
 
 ## Phase 22 cache and efficiency checks
 
-Each explicit request recomputes eligibility before reading SQLite v7. Cache
-rows contain a challenge ID, SHA-256 of that canonical candidate, schema,
+Each explicit request recomputes eligibility before reading the SQLite cache. Cache
+rows contain a challenge ID, SHA-256 of the candidate and authorization context, schema,
 feature and model versions, expiry and three validated probabilities.
 This fingerprint is a lookup key, not anonymization. Small answer domains
 can be guessed. Only missing candidates are sent. Known-offline misses use
@@ -100,7 +177,7 @@ the local deck. Navigation, timers and foregrounding never fetch predictions.
 Set EXPO_PUBLIC_PREDICTION_CACHE_TTL_MS (default 604800000) and
 EXPO_PUBLIC_PREDICTION_TIMEOUT_MS (default 90000) in the build. Values
 outside the positive signed 32-bit timer range revert to defaults. Expiry
-is absolute and never extended on hit. Old rows are pruned on database open
+is absolute, capped by authorization expiry and never extended on hit. Old rows are pruned on database open
 or lookup. Version mismatches are removed at lookup. Saving a change to
 minutes or habit answers clears predictions in the assessment transaction.
 Opt-out and reset clear the cache. Restart always requires fresh session
