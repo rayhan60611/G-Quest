@@ -1,6 +1,32 @@
 # EXP01 restricted academic demo on Render Free
 
-These are manual steps for a separately approved launch. Creating a web service can start a build immediately. Keep the existing render.yaml and production service untouched.
+## Cloud verification on 26 December 2026
+
+The project team verified that [greenquest-exp01-academic](https://greenquest-exp01-academic.onrender.com) was **live** on Render with model `exp01-rf-research-v1`. Private PostgreSQL artifact provisioning succeeded. External PostgreSQL access was disabled after provisioning.
+
+All cloud API tests passed.
+
+| Check | Observed result |
+|---|---|
+| GET /health without credentials | HTTP 401 |
+| Authenticated GET /health | HTTP 200, status `ready` |
+| POST /api/recommendations for the six predefined fictional cases | All six Easy, Medium and Hard probability triples matched the local model exactly |
+| Unsupported input | HTTP 422 |
+
+These checks verified access controls and agreement between cloud and local inference. They provide no new accuracy evaluation or production release approval. Production gates remain closed.
+
+## Ubuntu provisioning TLS
+
+The provisioning TLS issue was resolved using Ubuntu’s system CA certificates. To reproduce that trust configuration in the local provisioning shell, point OpenSSL to the Ubuntu CA bundle and certificate directory.
+
+```bash
+export SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+export SSL_CERT_DIR=/etc/ssl/certs
+```
+
+The external PostgreSQL connection retains `sslrootcert=system` and `sslmode=verify-full` for certificate chain and hostname verification. No change to the running service is required.
+
+The following runbook is for a future, separately approved setup. Do not repeat provisioning on the live database. Keep the existing render.yaml and production service untouched.
 
 ## Before launch
 
