@@ -39,7 +39,7 @@ def training_data():
     return matrix(rows), labels
 
 
-def main():
+def fit_training():
     check(tuple(EXAMPLES) == CHALLENGES and LABELS == ("Easy", "Medium", "Hard"),
           "Unexpected category or class order")
     x, y = training_data()
@@ -50,16 +50,25 @@ def main():
                     bootstrap=True, max_features="sqrt", min_samples_leaf=1, n_jobs=1)
     check(expected.items() <= estimator.get_params().items() and len(estimator.estimators_) == 100,
           "Unexpected fitted configuration")
-    model = Fitted(estimator, dict(layout=LAYOUT, columns=COLUMNS, labels=LABELS))
+    return Fitted(estimator, dict(layout=LAYOUT, columns=COLUMNS, labels=LABELS, fold=None))
+
+
+def example(key):
+    _, minutes, habit = EXAMPLES[key]
+    return InferenceRequest(version="gquest.difficulty.v1-draft", challenge_id=key,
+                            available_minutes_day=dict(state="answered", value=minutes),
+                            corresponding_habit=dict(state="answered", value=habit))
+
+
+def main():
+    model = fit_training()
     print("EXP01 | 82 training participants | 467 ratings | 17 features | 100 trees")
     print("Invented examples | Seven-day perceived difficulty | No accuracy evaluation")
     fmt = "{:<20} {:>8} {:>6} {:>8} {:>8} {:>8}  {}"
     print(fmt.format("Challenge", "Min/day", "Habit", *LABELS, "Predicted"))
     print("-" * 75)
     for key, (title, minutes, habit) in EXAMPLES.items():
-        request = InferenceRequest(version="gquest.difficulty.v1-draft", challenge_id=key,
-                                   available_minutes_day=dict(state="answered", value=minutes),
-                                   corresponding_habit=dict(state="answered", value=habit))
+        request = example(key)
         p = model.probabilities(request)
         check(tuple(p) == LABELS and all(isfinite(v) and 0 <= v <= 1 for v in p.values())
               and isclose(sum(p.values()), 1, abs_tol=1e-12, rel_tol=0), "Invalid probabilities")

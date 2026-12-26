@@ -1,0 +1,18 @@
+# Web service only. Provision the separate Free database first.
+services:
+  - type: web
+    name: greenquest-exp01-academic
+    runtime: python
+    region: frankfurt
+    plan: free
+    autoDeployTrigger: "off"
+    buildCommand: python -m pip install -r ml/requirements-academic.txt
+    startCommand: python -m uvicorn ml.experiments.exp01.render_demo:create_app --factory --host 0.0.0.0 --port $PORT --workers 1 --no-access-log
+    # Default TCP probe. All HTTP routes require a bearer token.
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: EXP01_DATABASE_URL
+        sync: false
+      - key: EXP01_DEMO_TOKEN
+        sync: false

@@ -62,3 +62,6 @@ __pycache__/
 **/raw_survey_responses.*
 **/datasets/raw/*
 !**/datasets/raw/.gitkeep
+
+# Private fitted model bundles
+*.skops
