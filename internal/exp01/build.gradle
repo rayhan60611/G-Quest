@@ -1,0 +1,30 @@
+plugins { id 'com.android.application' version '8.9.2' }
+
+android {
+    namespace 'com.greenquest.exp01'
+    compileSdk 35
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    defaultConfig {
+        applicationId 'com.greenquest.exp01'
+        minSdk 28
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+    }
+    buildTypes {
+        debug { debuggable false }
+    }
+}
+
+androidComponents {
+    beforeVariants(selector().withBuildType('release')) { it.enable = false }
+}
+
+dependencies {
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20250517'
+}
