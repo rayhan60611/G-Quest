@@ -6,7 +6,8 @@
 |---|---|
 | Real-world training and evaluation completed | [EXP01 results](experiments/exp01/RESULTS.md) record the participant-isolated comparison of perceived difficulty models. |
 | Hybrid integration verified with mocks | Invented V2 profiles, mock transport, SQLite and an in-process FastAPI test client verified the contract and client workflow. |
-| Serving the trained EXP01 model remains unverified | EXP01 retained aggregate evidence. No reviewed fitted bundle was loaded through FastAPI and exercised by the mobile client. |
+| Academic cloud inference verified | [Phase 26D](experiments/exp01/RENDER.md) verified the trained Random Forest on Render. All six fictional probability triples matched local inference exactly. |
+| Academic Android-to-Render inference verified | [Physical device verification](../internal/exp01/README.md) on 26 December 2026 confirmed all six fictional cases matched local probabilities at four-decimal display precision. |
 | Production release unapproved | The mobile inference decision is null and both server release registries are unset. Keep the offline rule engine active. |
 
 ### What EXP01 established
@@ -32,7 +33,13 @@ eligibility, daily action difficulty, ranking benefit or actual completion.
 
 ### What the hybrid checks established
 
-The mobile client sends structured inputs. Python builds the 17 columns
+The standalone presenter on a POCO (Android 11, MIUI 12.5.6) displayed
+unavailable with an incorrect token on Wi-Fi and with Wi-Fi disabled.
+Backgrounding cleared the token. Ending the session exited the app, and
+reopening restored neither token nor result. The display comparison does
+not establish full-precision Android agreement.
+
+Personalized production inference remains disabled. The GreenQuest batch client sends structured inputs. Python builds the 17 columns
 (six category indicators, one scaled time value, four time states and six habit
 states). Shared invented cases checked all six IDs and Easy, Medium, Hard
 ordering. FastAPI validation used a mock predictor. The API accepts zero and
@@ -45,6 +52,21 @@ reordered without replacing its variants. Mock tests covered offline operation,
 full and partial cache hits, expiry, cancellation, late responses, malformed
 batches, HTTP 422/503 and timeout. A failed partial refresh restored local
 ordering and preserved completion records and points across a simulated restart.
+
+### Academic service boundary
+
+On 26 December 2026 the team verified authenticated health and single-case
+predictions for `exp01-rf-research-v1`. The academic service requires a bearer
+token and accepts only six fixed fictional requests. The standalone presenter on a POCO (Android 11, MIUI 12.5.6) displayed
+unavailable with an incorrect token on Wi-Fi and with Wi-Fi disabled.
+Backgrounding cleared the token. Ending the session exited the app, and
+reopening restored neither token nor result. The display comparison does
+not establish full-precision Android agreement.
+
+Personalized production inference remains disabled. The GreenQuest batch client sends
+a candidates batch without a bearer token. Do not point it at this service
+or grant production approval for a demonstration. Cloud parity establishes
+serving correctness for these examples only. It adds no accuracy evidence.
 
 ### Authorization and next release review
 
@@ -129,7 +151,7 @@ TLS and rate limiting before exposing the service. No background requests.
    six candidate IDs. Use only a trusted build pipeline. Never load arbitrary
    files, pickle or joblib uploads. Restart to change the artifact.
 
-## Render preparation only
+## Production Render preparation only
 
 The root render.yaml follows the [Render FastAPI guide](https://render.com/docs/deploy-fastapi)
 and [Blueprint specification](https://render.com/docs/blueprint-spec). Automatic
