@@ -1,7 +1,8 @@
 """Authenticated EXP01 demo shared by file and database factories."""
+import json
 from secrets import compare_digest
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
@@ -12,6 +13,19 @@ from .demo import EXAMPLES, example
 from .research_bundle import PATH, VERSION, decode
 
 DIGEST = "66fea4a5042b3783c93deb174767851fa2eb7c329bdbe17963617e40a55f7f99"
+
+
+async def require_hybrid_scenario(request: Request):
+    # Preserve key pairs so a duplicate scenario_id cannot shadow an invalid one.
+    if (request.query_params or
+            request.headers.get("content-type", "").split(";")[0].strip().lower() != "application/json"):
+        raise HTTPException(422, "Scenario only")
+    try:
+        pairs = json.loads(await request.body(), object_pairs_hook=list)
+    except (ValueError, RecursionError):
+        raise HTTPException(422, "Invalid scenario") from None
+    if pairs != [("scenario_id", "hybrid-academic-v1")]:
+        raise HTTPException(422, "Invalid scenario")
 
 
 def create_demo(token: str):
@@ -46,5 +60,22 @@ def authenticated_demo(token: str, model):
             raise HTTPException(422, "Fictional examples only")
         return Prediction(challenge_id=item.challenge_id, schema_version=SCHEMA,
                           model_version=VERSION, probabilities=model.probabilities(item))
+
+    hybrid = tuple(
+        InferenceRequest(version=SCHEMA, challenge_id=key,
+                         available_minutes_day=dict(state="answered", value=25),
+                         corresponding_habit=dict(state="answered", value=habit))
+        for key, habit in (("plant-based-meal", True), ("energy-saver", False),
+                           ("zero-food-waste", False))
+    )
+
+    @app.post("/api/academic/hybrid-demo", dependencies=[Depends(require_hybrid_scenario)])
+    def hybrid_demo() -> list[Prediction]:
+        try:
+            return [Prediction(challenge_id=item.challenge_id, schema_version=SCHEMA,
+                               model_version=VERSION, probabilities=model.probabilities(item))
+                    for item in hybrid]
+        except Exception:
+            raise HTTPException(503, "Prediction unavailable") from None
 
     return app

@@ -86,3 +86,26 @@ Expect Easy 0.253333, Medium 0.494901 and Hard 0.251766 rounded. Changing 30 to 
 - For an unexpected response, suspected leak or end of access, suspend the academic web service immediately or delete it. Closing database access alone cannot evict an in-memory model. Rotate compromised tokens. Render [credential rotation](https://render.com/docs/postgresql-credentials) does not manage SQL-created readers. For a compromised reader, retire the dedicated database and repeat the local provisioning process with fresh secrets before restoring service. Never restore an older owner-based deployment. Keep external database access disabled.
 - For a code regression, use the academic service's deployment history to restore a previously verified academic revision or manually deploy that revision with the same pin and Python version. Recheck secrets, startup and the smoke tests before resuming. If none exists, leave the service offline. Never switch to the production entry point.
 - To decommission, delete the academic web service, then its dedicated Free Postgres database in Settings after checking their names. Remove stored credentials, local client history and any temporary network rules. Verify both resources are gone and the HTTPS endpoint no longer serves predictions. Retain the original private EXP01 file under the project's research retention policy.
+
+## Hybrid-02 · Later update of the existing academic service
+
+**Local verification only.** The approved route is implemented in the same authenticated app factory as the six-example endpoint. It shares the verified startup model and reader. It requires no database migration, provisioning, token in source, new environment setting, Android update or new Render resource.
+
+1. After separate deployment approval, verify that the reviewed revision includes the new route and is available on the linked repository. Record the current live revision for rollback. Run the [local presenter and tests](../../../internal/hybrid/README.md) first. Leave automated deployment off.
+2. On the existing `greenquest-exp01-academic` service verify the unchanged Python 3.12.7 runtime, Free plan, private reader URL, server-side demo token, disabled external PostgreSQL access and default TCP check. Stop if the existing database is unavailable. Do not initialize a replacement or rerun provisioning.
+3. Confirm the existing Render build and start commands below. These are service settings. Do not start a local public listener.
+
+```sh
+python -m pip install -r ml/requirements-academic.txt
+python -m uvicorn ml.experiments.exp01.render_demo:create_app --factory --host 0.0.0.0 --port $PORT --workers 1 --no-access-log
+```
+
+4. Only when authorized, use [Render manual deployment](https://render.com/docs/deploys) on that service. Choose **Manual Deploy → Deploy a specific commit** and verify the reviewed SHA before submitting. Retain the prior service settings and production gates.
+5. After readiness, repeat the original authenticated health and single-case checks. From the project root run the following commands in the trusted academic environment. Enter the presenter token only at the protected prompt. The cloud command sends one request to `https://greenquest-exp01-academic.onrender.com/api/academic/hybrid-demo`.
+
+```sh
+python -B -m internal.hybrid.presenter local
+python -B -m internal.hybrid.presenter cloud
+```
+
+6. Compare the three displayed triples, versions, eligible offer and order with the verified local example. Confirm 401 for a missing token and 422 for a different authenticated scenario using a trusted non-logging client. A rules-only fallback is not proof of cloud success. If validation fails, suspend access or restore the previously reviewed academic revision using the rollback procedure above. Do not change the allowlist, weights or production configuration to obtain a different order.
