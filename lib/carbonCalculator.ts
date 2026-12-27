@@ -21,7 +21,9 @@ export type CarbonEstimate = ActivityInputs & {
   totalKgCo2ePerWeek: number;
 };
 
+/** @deprecated Legacy only; use weeklyCarbon() (lib/weeklyCarbon.ts). Prototype factor, not shown to users. */
 export const CAR_KG_CO2E_PER_KM = 0.2;
+/** @deprecated Legacy only; use weeklyCarbon() (lib/weeklyCarbon.ts). Prototype factor, not shown to users. */
 export const ELECTRICITY_KG_CO2E_PER_KWH = 0.4;
 
 const INPUT_LIMITS = {
@@ -33,6 +35,10 @@ function roundToTwoDecimals(value: number): number {
   return Math.round((value + Number.EPSILON) * 100) / 100;
 }
 
+/**
+ * @deprecated Legacy only; use weeklyCarbon() (lib/weeklyCarbon.ts). Validates
+ * the old weekly activity inputs, which no longer feed displayed figures.
+ */
 export function validateActivityInputs(
   fields: ActivityInputFields,
 ): ActivityInputValidation {
@@ -76,6 +82,11 @@ export function validateActivityInputs(
   };
 }
 
+/**
+ * @deprecated Legacy only; use weeklyCarbon() (lib/weeklyCarbon.ts). Kept for
+ * the legacy recommendation profile in lib/recommendations.ts; its prototype
+ * factors differ from the German registry and must not feed displayed figures.
+ */
 export function calculateCarbonEstimate(inputs: ActivityInputs): CarbonEstimate {
   for (const [name, value] of Object.entries(inputs)) {
     if (!Number.isFinite(value) || value < 0) {
