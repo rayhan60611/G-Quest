@@ -1,10 +1,11 @@
 import * as ImageManipulator from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
+import { UserFacingError } from "./userFacingError";
 
 export async function pickProfilePhoto(): Promise<string | null> {
   const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
   if (!permission.granted) {
-    throw new Error(
+    throw new UserFacingError(
       permission.canAskAgain
         ? "Photo access is needed to choose a profile picture."
         : "Photo access is disabled. Enable it in your device settings to choose a picture.",
@@ -23,7 +24,7 @@ export async function pickProfilePhoto(): Promise<string | null> {
 
   const asset = selection.assets[0];
   if (!asset?.uri) {
-    throw new Error("The selected picture could not be opened.");
+    throw new UserFacingError("The selected picture could not be opened.");
   }
 
   const resized = await ImageManipulator.manipulateAsync(
@@ -36,7 +37,7 @@ export async function pickProfilePhoto(): Promise<string | null> {
     },
   );
   if (!resized.base64) {
-    throw new Error("The selected picture could not be saved.");
+    throw new UserFacingError("The selected picture could not be saved.");
   }
 
   return `data:image/jpeg;base64,${resized.base64}`;

@@ -71,6 +71,7 @@ import { buildCarbonResultsViewModel } from "@/lib/carbonResultsViewModel";
 import type { LifestyleQuestionnaireV2 } from "@/lib/questionnaireV2";
 import { carbonChartData } from "@/lib/carbonCharts";
 import { monthlyLabel, type WeeklyCarbon } from "@/lib/weeklyCarbon";
+import { describeError } from "@/lib/userFacingError";
 import type { ChallengeRecommendation } from "@/lib/recommendations";
 import type { ChallengeActivity, ParticipationStatus } from "@/lib/domain";
 import type { PointsTransaction } from "@/lib/points";
@@ -468,11 +469,7 @@ export function UserProfileScreen({
       }
     } catch (photoError) {
       console.error("Could not select the profile picture.", photoError);
-      setError(
-        photoError instanceof Error
-          ? photoError.message
-          : "The profile picture could not be selected.",
-      );
+      setError(describeError(photoError, "The profile picture could not be selected."));
     }
   }
 
@@ -505,11 +502,7 @@ export function UserProfileScreen({
       await onSave(result.value);
     } catch (saveError) {
       console.error("Could not save the user profile.", saveError);
-      setError(
-        saveError instanceof Error
-          ? saveError.message
-          : "The profile could not be saved.",
-      );
+      setError(describeError(saveError, "Your profile could not be saved. Please try again."));
       setSaving(false);
     }
   }
