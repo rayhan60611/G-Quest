@@ -48,9 +48,9 @@ describe("04 Carbon Insight (Carbon Footprint Results Screen)", () => {
     expect(vm.showCombinedTotal).toBe(true);
     expect(vm.transport.available).toBe(true);
     expect(vm.electricity.available).toBe(true);
-    expect(vm.transport.formattedValue).toMatch(/kg CO₂e \/ week$/);
-    expect(vm.electricity.formattedValue).toMatch(/kg CO₂e \/ week$/);
-    expect(vm.combinedTotalLabel).toMatch(/kg CO₂e \/ week$/);
+    expect(vm.transport.formattedValue).toMatch(/kg CO₂e \/ month$/);
+    expect(vm.electricity.formattedValue).toMatch(/kg CO₂e \/ month$/);
+    expect(vm.combinedTotalLabel).toMatch(/kg CO₂e \/ month$/);
 
     expect(vm.qualitativeGuidance).toHaveLength(2);
     for (const item of vm.qualitativeGuidance) {
@@ -89,9 +89,9 @@ describe("04 Carbon Insight (Carbon Footprint Results Screen)", () => {
     expect(vm.electricity.formattedValue).not.toMatch(/^0(\.00)?\s*kg/i);
     expect(vm.showCombinedTotal).toBe(false);
     expect(vm.combinedTotalLabel).toBeNull();
-    expect(vm.transport.kgPerWeek).toBeCloseTo(estimate.total!);
+    expect(vm.transport.kgPerMonth).toBeCloseTo(estimate.total! * 52 / 12);
     expect(vm.annualizedLabel).toBeNull();
-    expect(vm.comparisonBars.find(bar => bar.id === "electricity")?.kgPerWeek).toBeNull();
+    expect(vm.comparisonBars.find(bar => bar.id === "electricity")?.kgPerMonth).toBeNull();
     expect(vm.partialCoverageNote).toMatch(/only Transport is included/i);
   });
 
@@ -123,7 +123,7 @@ describe("04 Carbon Insight (Carbon Footprint Results Screen)", () => {
     expect(vm.electricity.formattedValue).toBe("Not calculated — missing data");
   });
 
-  it("4. Source Notes & Period Consistency: includes UBA registry metadata and consistent kg CO2e / week units", () => {
+  it("4. Source Notes & Period Consistency: includes UBA registry metadata and consistent kg CO2e / month units", () => {
     const base = createQuestionnaire();
     const q: LifestyleQuestionnaireV2 = {
       ...base,
@@ -146,7 +146,7 @@ describe("04 Carbon Insight (Carbon Footprint Results Screen)", () => {
     expect(vm.methodology.disclaimer).toMatch(/Indicative partial estimate/i);
 
     for (const bar of vm.comparisonBars) {
-      expect(bar.formattedValue).toMatch(/kg CO₂e \/ week$/);
+      expect(bar.formattedValue).toMatch(/kg CO₂e \/ month$/);
     }
   });
 });

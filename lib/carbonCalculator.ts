@@ -24,7 +24,7 @@ export type CarbonEstimate = ActivityInputs & {
 export const CAR_KG_CO2E_PER_KM = 0.2;
 export const ELECTRICITY_KG_CO2E_PER_KWH = 0.4;
 
-const INPUT_LIMITS = {
+export const INPUT_LIMITS = {
   carKmPerWeek: 1_000,
   electricityKwhPerWeek: 10_000,
 } as const;

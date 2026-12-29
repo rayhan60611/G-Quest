@@ -70,7 +70,7 @@ import {
 import { buildCarbonResultsViewModel } from "@/lib/carbonResultsViewModel";
 import type { LifestyleQuestionnaireV2 } from "@/lib/questionnaireV2";
 import { carbonChartData } from "@/lib/carbonCharts";
-import { weeklyLabel, type WeeklyCarbon } from "@/lib/weeklyCarbon";
+import { monthlyLabel, type WeeklyCarbon } from "@/lib/weeklyCarbon";
 import type { ChallengeRecommendation } from "@/lib/recommendations";
 import type { ChallengeActivity, ParticipationStatus } from "@/lib/domain";
 import type { PointsTransaction } from "@/lib/points";
@@ -2008,8 +2008,8 @@ export function CompletedScreen({
       </Text>
 
       <View className="mt-5 w-full rounded-[24px] bg-nova-card p-5">
-        <Eyebrow dark>WEEKLY PERSONAL ESTIMATE</Eyebrow>
-        <Text className="mt-3 text-lg font-bold text-white">{weeklyLabel(estimate)}</Text>
+        <Eyebrow dark>MONTHLY PERSONAL ESTIMATE</Eyebrow>
+        <Text className="mt-3 text-lg font-bold text-white">{monthlyLabel(estimate)}</Text>
         <Text className="mt-1 text-xs leading-5 text-white/60">
           {estimate.included.length} of 4 assessment categories covered. This estimate does not measure quest savings.
         </Text>
@@ -2090,7 +2090,7 @@ export function CarbonInsightScreen({
     <ScrollView className="flex-1 bg-nova-cloud" contentContainerStyle={{ padding: 20, paddingBottom: 32 }}>
       <Eyebrow>{vm.bannerTitle.toUpperCase()}</Eyebrow>
       <Text className="mt-2 text-[29px] font-extrabold leading-9 text-nova-night">
-        Your week in CO₂e
+        Your monthly CO₂e
       </Text>
       <Text className="mt-2 text-sm leading-5 text-nova-night/75">
         {vm.partialCoverageNote}
@@ -2114,7 +2114,7 @@ export function CarbonInsightScreen({
           {vm.showCombinedTotal ? (
             <>
               <Text className="mt-3 text-2xl font-bold text-white">
-                {weeklyLabel(estimate)}
+                {monthlyLabel(estimate)}
               </Text>
               <Text className="mt-1 text-xs text-white/75">
                 Combined Transport + Household Electricity ({estimate.included.length} of 4 inputs included)
@@ -2125,7 +2125,7 @@ export function CarbonInsightScreen({
                     {vm.annualizedLabel}
                   </Text>
                   <Text className="text-xs leading-5 text-white/75">
-                    Annualized estimate (weekly × 52), assuming steady weekly habits.
+                    Annualized estimate (monthly × 12), assuming steady habits.
                   </Text>
                 </View>
               ) : null}
@@ -2190,7 +2190,7 @@ export function CarbonInsightScreen({
           <TransportElectricityComparisonChart bars={vm.comparisonBars} />
           <View className="border-t border-nova-night/10 pt-3">
             <Text accessibilityRole="header" className="mb-2 text-sm font-bold text-nova-night">
-              Detailed weekly inputs
+              Detailed monthly results
             </Text>
             <CategoryBars rows={rows} />
           </View>

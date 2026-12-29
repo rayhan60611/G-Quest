@@ -1,11 +1,11 @@
 import type { LifestyleQuestionnaireV2 } from "./questionnaireV2";
-import { weeklyLabel, type WeeklyCarbon } from "./weeklyCarbon";
+import { monthlyKg, monthlyLabel, type WeeklyCarbon } from "./weeklyCarbon";
 
 export type CategoryResultSummary = {
   id: "transport" | "electricity";
   label: string;
   available: boolean;
-  kgPerWeek: number | null;
+  kgPerMonth: number | null;
   formattedValue: string;
   statusBadge: "Included" | "Partial" | "Skipped" | "Not calculated — missing data";
   detailText: string;
@@ -15,7 +15,7 @@ export type ComparisonBarItem = {
   id: "transport" | "electricity";
   label: string;
   available: boolean;
-  kgPerWeek: number | null;
+  kgPerMonth: number | null;
   formattedValue: string;
   sharePct: number;
   color: string;
@@ -51,8 +51,9 @@ export type CarbonResultsViewModel = {
 
 const TRANSPORT_KEYS = new Set(["car_km_week", "bus_km_week", "train_km_week"]);
 
-function formatWeeklyKg(kg: number): string {
-  return weeklyLabel({ total: kg });
+// Estimate values are weekly; the view model reports kg CO₂e per average month (GQUEST-24, 52/12).
+function formatMonthlyKg(weeklyKg: number): string {
+  return monthlyLabel({ total: weeklyKg });
 }
 
 function deriveTransportSummary(estimate: WeeklyCarbon): CategoryResultSummary {
@@ -67,8 +68,8 @@ function deriveTransportSummary(estimate: WeeklyCarbon): CategoryResultSummary {
       id: "transport",
       label: "Transport",
       available: true,
-      kgPerWeek: sum,
-      formattedValue: formatWeeklyKg(sum),
+      kgPerMonth: monthlyKg(sum),
+      formattedValue: formatMonthlyKg(sum),
       statusBadge: excludedCount > 0 ? "Partial" : "Included",
       detailText:
         excludedCount > 0
@@ -85,7 +86,7 @@ function deriveTransportSummary(estimate: WeeklyCarbon): CategoryResultSummary {
     id: "transport",
     label: "Transport",
     available: false,
-    kgPerWeek: null,
+    kgPerMonth: null,
     formattedValue: allSkipped ? "Skipped" : "Not calculated — missing data",
     statusBadge: allSkipped ? "Skipped" : "Not calculated — missing data",
     detailText:
@@ -105,10 +106,10 @@ function deriveElectricitySummary(estimate: WeeklyCarbon): CategoryResultSummary
       id: "electricity",
       label: "Household Electricity",
       available: true,
-      kgPerWeek: row.kg,
-      formattedValue: formatWeeklyKg(row.kg),
+      kgPerMonth: monthlyKg(row.kg),
+      formattedValue: formatMonthlyKg(row.kg),
       statusBadge: "Included",
-      detailText: "Per-person weekly share from your monthly household kWh.",
+      detailText: "Per-person share of your monthly household kWh.",
     };
   }
 
@@ -117,7 +118,7 @@ function deriveElectricitySummary(estimate: WeeklyCarbon): CategoryResultSummary
     id: "electricity",
     label: "Household Electricity",
     available: false,
-    kgPerWeek: null,
+    kgPerMonth: null,
     formattedValue: isSkipped ? "Skipped" : "Not calculated — missing data",
     statusBadge: isSkipped ? "Skipped" : "Not calculated — missing data",
     detailText: row?.reason
@@ -221,10 +222,10 @@ export function buildCarbonResultsViewModel(
   const combinedTotal =
     showCombinedTotal && estimate.total !== null ? estimate.total : null;
   const combinedTotalLabel =
-    combinedTotal !== null ? formatWeeklyKg(combinedTotal) : null;
+    combinedTotal !== null ? formatMonthlyKg(combinedTotal) : null;
   const annualized =
-    combinedTotal !== null && Number.isFinite(combinedTotal * 52)
-      ? combinedTotal * 52
+    combinedTotal !== null && Number.isFinite(monthlyKg(combinedTotal) * 12)
+      ? monthlyKg(combinedTotal) * 12
       : null;
   const annualizedLabel =
     annualized !== null
@@ -247,8 +248,8 @@ export function buildCarbonResultsViewModel(
   }
 
   const maxBarKg = Math.max(
-    transport.kgPerWeek ?? 0,
-    electricity.kgPerWeek ?? 0,
+    transport.kgPerMonth ?? 0,
+    electricity.kgPerMonth ?? 0,
     0,
   );
   const comparisonBars: ComparisonBarItem[] = [
@@ -256,11 +257,11 @@ export function buildCarbonResultsViewModel(
       id: "transport",
       label: "Transport",
       available: transport.available,
-      kgPerWeek: transport.kgPerWeek,
+      kgPerMonth: transport.kgPerMonth,
       formattedValue: transport.formattedValue,
       sharePct:
-        transport.available && transport.kgPerWeek !== null && maxBarKg > 0
-          ? Math.round((transport.kgPerWeek / maxBarKg) * 100)
+        transport.available && transport.kgPerMonth !== null && maxBarKg > 0
+          ? Math.round((transport.kgPerMonth / maxBarKg) * 100)
           : 0,
       color: "#795BF3",
     },
@@ -268,11 +269,11 @@ export function buildCarbonResultsViewModel(
       id: "electricity",
       label: "Household Electricity",
       available: electricity.available,
-      kgPerWeek: electricity.kgPerWeek,
+      kgPerMonth: electricity.kgPerMonth,
       formattedValue: electricity.formattedValue,
       sharePct:
-        electricity.available && electricity.kgPerWeek !== null && maxBarKg > 0
-          ? Math.round((electricity.kgPerWeek / maxBarKg) * 100)
+        electricity.available && electricity.kgPerMonth !== null && maxBarKg > 0
+          ? Math.round((electricity.kgPerMonth / maxBarKg) * 100)
           : 0,
       color: "#E5AF36",
     },
