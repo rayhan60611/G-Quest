@@ -66,6 +66,20 @@ export function weeklyCarbon(
 
 export type WeeklyCarbon = ReturnType<typeof weeklyCarbon>;
 
+/** GQUEST-24 temporal convention: 52/12 weeks per average month (not a calendar month). */
+export const WEEKS_PER_MONTH = 52 / 12;
+
+/** Presentation boundary: weeklyCarbon() stays weekly; reporting converts once here. */
+export function monthlyKg(weeklyKg: number) {
+  return weeklyKg * WEEKS_PER_MONTH;
+}
+
+export function monthlyLabel({ total }: Pick<WeeklyCarbon, "total">) {
+  if (total === null) return "Insufficient information for a carbon estimate.";
+  const kg = monthlyKg(total);
+  return (kg > 0 && kg < 0.005 ? "<0.01" : kg.toFixed(2)) + " kg CO₂e / month";
+}
+
 export function weeklyLabel({ total }: Pick<WeeklyCarbon, "total">) {
   if (total === null) return "Insufficient information for a carbon estimate.";
   return (total > 0 && total < 0.005 ? "<0.01" : total.toFixed(2)) + " kg CO₂e / week";

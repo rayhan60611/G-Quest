@@ -1,6 +1,6 @@
-# Weekly personal carbon estimate
+# Monthly personal carbon estimate
 
-Insights and Completed display the same indicative weekly result from the last confirmed V2 assessment. This covers selected travel and home electricity. It excludes food, purchases and challenge rewards. It cannot measure avoided emissions or support formal reporting.
+Insights and Completed display the same indicative monthly result (kg CO₂e per average month) from the last confirmed V2 assessment. This covers selected travel and home electricity. It excludes food, purchases and challenge rewards. It cannot measure avoided emissions or support formal reporting.
 
 ## Inputs and boundaries
 
@@ -19,7 +19,7 @@ Multiply household kWh/month by 12, divide by 52 and residents, then multiply by
 
 ## Interpretation and storage
 
-An explicit zero contributes zero even without service or residents. This intentionally handles the hidden household-size field differently from the R monthly helper. Unknown, skipped and untouched remain distinct exclusions. Coverage counts included categories out of four, including explicit zeros. A partial sum includes only eligible categories. All four means complete within scope. No eligible category yields an unavailable total. Sum before rounding to two decimals.
+An explicit zero contributes zero even without service or residents. This intentionally handles the hidden household-size field differently from the R monthly helper. Unknown, skipped and untouched remain distinct exclusions. Coverage counts included categories out of four, including explicit zeros. A partial sum includes only eligible categories. All four means complete within scope. No eligible category yields an unavailable total. Sum before rounding to two decimals. The engine works per week internally; the reporting boundary multiplies the unrounded weekly values by 52/12 (GQUEST-24), so displayed values are kg CO₂e per average month, and the annualized figure is monthly × 12 (equal to weekly × 52). Verified against GQUEST-24 Tests A, B and C in lib/gquest24.test.mjs. Factors remain provisional, not approved production factors.
 
 The optional carbonContext list in the existing SQLite V2 JSON stores only affirmative review confirmations. Older V2 records have none. Changes to transport quantities clear transport confirmations and electricity edits clear charging confirmation. No SQLite schema changes. Older builds with strict two-key V2 checks may reject extended records. Avoid downgrading after saving confirmations. V1 drafts require review and confirmation. Legacy activity inputs remain separate for compatibility. The old activity link opens assessment. No flags are added to survey predictors or recommendation scoring.
 

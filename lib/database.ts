@@ -2,14 +2,14 @@ import { insertOffer, readRounds, roundSchema } from "./roundStorage";
 import type { Round } from "./rounds";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as SQLite from "expo-sqlite";
-import type { ActivityInputs } from "@/lib/carbonCalculator";
+import { INPUT_LIMITS, type ActivityInputs } from "@/lib/carbonCalculator";
 import { challengeForLink, type Challenge } from "@/lib/challenges";
 import {
   createAnonymousProfile,
   isAnimalAvatarId,
 } from "@/lib/anonymousProfile";
 import type { AnonymousProfile } from "@/lib/anonymousProfile";
-import { isUserSex } from "@/lib/userProfile";
+import { isUserProfileComplete, isUserSex } from "@/lib/userProfile";
 import type { UserProfile } from "@/lib/userProfile";
 import type {
   ChallengeActivity,
@@ -26,18 +26,21 @@ import {
 import {
   applyCheckIn,
   canTransition,
+  CHALLENGE_PERIOD_DAYS,
+  challengeDeadline,
   getLocalDateKey,
   isParticipationStatus,
   mapLegacyProgress,
-  planJoin,
+  planAttempt,
 } from "@/lib/participation";
 
+import { buildEstimateRecord, impactEstimateSchema, insertEstimate, readEstimates, type StoredEstimate } from "./impactEstimate";
 import { expose, exportInteractions, logParticipation, researchEnabled, researchSchema, setConsent, type Exposure } from "./research";
 
 const DATABASE_NAME = "greenquest.db";
 const LEGACY_STORAGE_KEY = "greenquest-nova-storage";
 const LEGACY_MIGRATION_KEY = "legacy_async_storage_migrated";
-const SCHEMA_VERSION = 8;
+const SCHEMA_VERSION = 11;
 
 type ProfileRow = {
   anonymous_name: string | null;
@@ -78,6 +81,9 @@ type ParticipationRow = {
   joined_at: string;
   completed_at: string | null;
   awarded_points: number;
+  deadline_at: string | null;
+  failed_at: string | null;
+  completed_date: string | null;
 };
 
 type ActivityRow = {
@@ -319,6 +325,67 @@ async function createDatabase(): Promise<SQLite.SQLiteDatabase> {
   }
 }
 
+/**
+ * Schema 9: every accepted challenge has a persisted seven-day deadline and, once
+ * it expires unfinished, a persisted failure time. Existing rows keep their data.
+ * Deadlines are backfilled from the stored acceptance time, and the research event
+ * table is rebuilt only to allow the new 'failure' kind.
+ */
+async function migrateToDeadlines(db: SQLite.SQLiteDatabase): Promise<void> {
+  const columns = await db.getAllAsync<{ name: string }>("PRAGMA table_info(participation)");
+  if (!columns.some(column => column.name === "deadline_at")) {
+    await db.execAsync("ALTER TABLE participation ADD COLUMN deadline_at TEXT;");
+  }
+  if (!columns.some(column => column.name === "failed_at")) {
+    await db.execAsync("ALTER TABLE participation ADD COLUMN failed_at TEXT;");
+  }
+  await db.execAsync(`UPDATE participation
+    SET deadline_at = strftime('%Y-%m-%dT%H:%M:%fZ', joined_at, '+${CHALLENGE_PERIOD_DAYS} days')
+    WHERE deadline_at IS NULL`);
+  const events = await db.getFirstAsync<{ sql: string }>(
+    "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'research_event'");
+  if (events && !events.sql.includes("'failure'")) {
+    await db.execAsync(`
+      CREATE TABLE research_event_v9 (
+        id TEXT PRIMARY KEY NOT NULL DEFAULT (lower(hex(randomblob(16)))),
+        opportunity TEXT NOT NULL REFERENCES research_opportunity(id) ON DELETE CASCADE,
+        kind TEXT NOT NULL CHECK(kind IN ('exposure','acceptance','skip','start','completion','failure')),
+        occurred_at TEXT NOT NULL,
+        UNIQUE(opportunity, kind)
+      );
+      INSERT INTO research_event_v9(rowid, id, opportunity, kind, occurred_at)
+        SELECT rowid, id, opportunity, kind, occurred_at FROM research_event ORDER BY rowid;
+      DROP TABLE research_event;
+      ALTER TABLE research_event_v9 RENAME TO research_event;
+    `);
+  }
+}
+
+/**
+ * Schema 11: one seven-day attempt can span several local days. Adds
+ * participation.completed_date (the local day of completion; legacy completions
+ * were same-day, so it is backfilled from participation_date) and a trigger that
+ * refuses to create a second open attempt for a challenge. Existing rows are never
+ * rewritten otherwise: legacy duplicate unfinished rows keep their deadlines and
+ * expire normally, and only the newest row of a challenge is its current attempt.
+ */
+async function migrateToAttempts(db: SQLite.SQLiteDatabase): Promise<void> {
+  const columns = await db.getAllAsync<{ name: string }>("PRAGMA table_info(participation)");
+  if (!columns.some(column => column.name === "completed_date")) {
+    await db.execAsync("ALTER TABLE participation ADD COLUMN completed_date TEXT;");
+  }
+  await db.execAsync(`
+    UPDATE participation SET completed_date = participation_date
+      WHERE status = 'Completed' AND completed_date IS NULL;
+    CREATE TRIGGER IF NOT EXISTS participation_one_open_attempt BEFORE INSERT ON participation
+    WHEN COALESCE((SELECT failed_at IS NULL AND status <> 'Completed'
+                          AND (deadline_at IS NULL OR deadline_at > NEW.joined_at)
+                     FROM participation WHERE challenge_id = NEW.challenge_id
+                     ORDER BY joined_at DESC, rowid DESC LIMIT 1), 0)
+    BEGIN SELECT RAISE(ABORT, 'This challenge already has an open attempt.'); END;
+  `);
+}
+
 async function prepareDatabase(db: SQLite.SQLiteDatabase): Promise<SQLite.SQLiteDatabase> {
   await db.execAsync("PRAGMA foreign_keys = ON;");
 
@@ -461,6 +528,25 @@ async function prepareDatabase(db: SQLite.SQLiteDatabase): Promise<SQLite.SQLite
       await db.execAsync("PRAGMA user_version = 8;");
     });
   }
+  if (version.user_version < 9) {
+    await db.withTransactionAsync(async () => {
+      await migrateToDeadlines(db);
+      await db.execAsync("PRAGMA user_version = 9;");
+    });
+  }
+  if (version.user_version < 10) {
+    // Schema 10: historical carbon estimates. Only adds tables, indexes and triggers.
+    await db.withTransactionAsync(async () => {
+      await db.execAsync(impactEstimateSchema);
+      await db.execAsync("PRAGMA user_version = 10;");
+    });
+  }
+  if (version.user_version < 11) {
+    await db.withTransactionAsync(async () => {
+      await migrateToAttempts(db);
+      await db.execAsync("PRAGMA user_version = 11;");
+    });
+  }
   await db.runAsync("DELETE FROM prediction_cache WHERE expires <= ?", Date.now());
   await migrateLegacyAsyncStorage(db);
   await ensureAnonymousProfile(db);
@@ -520,7 +606,7 @@ export async function skipAction(day: string, categoryId: string) {
 const PARTICIPATION_COLUMNS = `
   (SELECT variant_id FROM round_action WHERE participation_id=p.participation_id) AS variant_id,
   participation_id, challenge_id, participation_date, status,
-  progress_count, joined_at, completed_at, awarded_points`;
+  progress_count, joined_at, completed_at, awarded_points, deadline_at, failed_at, completed_date`;
 
 function mapParticipation(row: ParticipationRow): ChallengeProgress {
   if (!isParticipationStatus(row.status)) {
@@ -537,20 +623,31 @@ function mapParticipation(row: ParticipationRow): ChallengeProgress {
     pointsAwarded: row.awarded_points,
     startedAt: row.joined_at,
     completedAt: row.completed_at,
+    completedDate: row.completed_date,
+    deadlineAt: row.deadline_at,
+    failedAt: row.failed_at,
   };
 }
 
-async function getTodayParticipation(
+/**
+ * The attempt a challenge is currently on: its newest participation (by acceptance
+ * time) when that is open, failed, or completed today. Older rows never take part,
+ * so a legacy unfinished row cannot interfere with the newest attempt or a retry.
+ * An attempt completed on an earlier day is history, so it returns null.
+ */
+async function getCurrentAttempt(
   db: SQLite.SQLiteDatabase,
   challengeId: string,
   todayKey: string,
 ): Promise<ParticipationRow | null> {
-  return db.getFirstAsync<ParticipationRow>(
+  const row = await db.getFirstAsync<ParticipationRow>(
     `SELECT ${PARTICIPATION_COLUMNS} FROM participation AS p
-     WHERE challenge_id = ? AND participation_date = ?`,
+     WHERE challenge_id = ? ORDER BY joined_at DESC, rowid DESC LIMIT 1`,
     challengeId,
-    todayKey,
   );
+  if (!row) return null;
+  if (row.failed_at || row.status !== "Completed") return row;
+  return row.completed_date === todayKey ? row : null;
 }
 
 // The profile balance is a cache. Repair it from the award ledger without
@@ -600,8 +697,74 @@ export async function initializeDatabase(): Promise<void> {
   await getDatabase();
 }
 
+/**
+ * Marks every accepted challenge whose persisted deadline has passed without
+ * completion as failed, exactly once, and logs the research failure event when
+ * research is on. Never fails a challenge before its deadline. Safe to repeat.
+ */
+async function expireParticipations(db: SQLite.SQLiteDatabase, now: Date): Promise<number> {
+  const nowIso = now.toISOString();
+  let expired = 0;
+  await db.withTransactionAsync(async () => {
+    const due = await db.getAllAsync<{ participation_id: string }>(
+      `SELECT participation_id FROM participation
+       WHERE failed_at IS NULL AND status <> 'Completed'
+         AND deadline_at IS NOT NULL AND deadline_at <= ?
+       ORDER BY deadline_at, participation_id`, nowIso);
+    for (const { participation_id } of due) {
+      const marked = await db.runAsync(
+        `UPDATE participation SET failed_at = ?
+         WHERE participation_id = ? AND failed_at IS NULL AND status <> 'Completed'`,
+        nowIso, participation_id);
+      if (marked.changes === 1) {
+        expired++;
+        await logParticipation(db, participation_id, "failure");
+      }
+    }
+  });
+  return expired;
+}
+
+/** Evaluates deadlines now. Returns how many challenges were newly marked failed. */
+export async function evaluateChallengeDeadlines(now: Date = new Date()): Promise<number> {
+  return expireParticipations(await getDatabase(), now);
+}
+
+export type ChallengeLifecycle = {
+  participationId: string;
+  challengeId: string;
+  acceptedAt: string;
+  deadlineAt: string | null;
+  outcome: "open" | "completed" | "failed";
+  status: string;
+  completedAt: string | null;
+  failedAt: string | null;
+};
+
+/** Acceptance time, deadline and final outcome of every accepted challenge. */
+export async function loadChallengeLifecycle(): Promise<ChallengeLifecycle[]> {
+  const db = await getDatabase();
+  const rows = await db.getAllAsync<ParticipationRow>(
+    `SELECT ${PARTICIPATION_COLUMNS} FROM participation AS p ORDER BY joined_at, participation_id`);
+  return rows.map(row => ({
+    participationId: row.participation_id,
+    challengeId: row.challenge_id,
+    acceptedAt: row.joined_at,
+    deadlineAt: row.deadline_at,
+    outcome: row.failed_at ? "failed" : row.status === "Completed" ? "completed" : "open",
+    status: row.status,
+    completedAt: row.completed_at,
+    failedAt: row.failed_at,
+  }));
+}
+
 export async function loadPersistedAppData(): Promise<PersistedAppData> {
   const db = await getDatabase();
+  try {
+    await expireParticipations(db, new Date());
+  } catch {
+    // A failed evaluation must never block the app. It is retried on the next load.
+  }
   const profile = await db.getFirstAsync<ProfileRow>(
     `SELECT anonymous_name, animal_avatar_id, user_name, user_age, user_sex,
             user_photo_data_uri, answers_json, lifestyle_questionnaire_json,
@@ -621,9 +784,9 @@ export async function loadPersistedAppData(): Promise<PersistedAppData> {
   );
   const progressRows = await db.getAllAsync<ParticipationRow>(
     `SELECT ${PARTICIPATION_COLUMNS} FROM participation AS p
-     WHERE p.participation_date = (
-       SELECT MAX(participation_date) FROM participation
-       WHERE challenge_id = p.challenge_id
+     WHERE p.rowid = (
+       SELECT rowid FROM participation WHERE challenge_id = p.challenge_id
+       ORDER BY joined_at DESC, rowid DESC LIMIT 1
      )`,
   );
   const completed = await db.getFirstAsync<{ total: number }>(
@@ -693,6 +856,11 @@ export async function loadPersistedAppData(): Promise<PersistedAppData> {
 }
 
 export async function saveUserProfile(profile: UserProfile): Promise<void> {
+  // The store validates too. Storage refuses an invalid profile on its own.
+  if (!isUserProfileComplete(profile) ||
+      (profile.photoDataUri !== null && typeof profile.photoDataUri !== "string")) {
+    throw new Error("Enter a valid name, age, and sex to save your profile.");
+  }
   const db = await getDatabase();
   await db.runAsync(
     `UPDATE app_profile
@@ -710,6 +878,12 @@ export async function saveAssessment(
   assessmentStep: number,
   hasCompletedOnboarding: boolean,
 ): Promise<void> {
+  if (!Number.isInteger(assessmentStep) || assessmentStep < 0 || assessmentStep > 3 ||
+      typeof hasCompletedOnboarding !== "boolean" ||
+      !answers || typeof answers !== "object" || Array.isArray(answers) ||
+      Object.values(answers).some(value => typeof value !== "string")) {
+    throw new Error("Invalid assessment progress.");
+  }
   const db = await getDatabase();
   await db.runAsync(
     `UPDATE app_profile
@@ -757,11 +931,31 @@ export async function saveLifestyleQuestionnaire(
       json,
     );
     if (result.changes !== 1) throw new Error("Assessment was not saved.");
+    // GQUEST-57: keep an immutable monthly estimate with the context that produced it.
+    // Same transaction: either the assessment and its estimate are saved, or neither.
+    await insertEstimate(db, buildEstimateRecord(snapshot, new Date().toISOString()));
   });
   return snapshot;
 }
 
+/** Saved carbon estimates, newest first. They never change when the registry does. */
+export async function loadCarbonEstimateHistory(): Promise<StoredEstimate[]> {
+  return readEstimates(await getDatabase());
+}
+
+/** Deletes the saved estimates (and, by cascade, their items). Assessment answers stay. */
+export async function deleteCarbonEstimateHistory(): Promise<void> {
+  const db = await getDatabase();
+  await db.runAsync("DELETE FROM impact_estimate");
+}
+
 export async function saveActivityAssessment(inputs: ActivityInputs): Promise<void> {
+  const valid = (value: unknown, max: number) =>
+    typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= max;
+  if (!valid(inputs?.carKmPerWeek, INPUT_LIMITS.carKmPerWeek) ||
+      !valid(inputs?.electricityKwhPerWeek, INPUT_LIMITS.electricityKwhPerWeek)) {
+    throw new Error("Enter valid weekly activity amounts.");
+  }
   const db = await getDatabase();
   await db.runAsync(
     `INSERT INTO activity_assessment
@@ -787,10 +981,18 @@ export async function setActiveChallenge(challengeId: string, opportunity?: stri
   const db = await getDatabase();
   const now = new Date();
   const todayKey = getLocalDateKey(now);
+  // Record an expiry first, so an attempt past its deadline is never reused.
+  await expireParticipations(db, now);
 
   await db.withTransactionAsync(async () => {
-    const existing = await getTodayParticipation(db, challengeId, todayKey);
-    const plan = planJoin(existing ? mapParticipation(existing).status : null);
+    const existing = await getCurrentAttempt(db, challengeId, todayKey);
+    const completedToday = !!(await db.getFirstAsync(
+      "SELECT 1 FROM participation WHERE challenge_id = ? AND completed_date = ?",
+      challengeId, todayKey));
+    const plan = planAttempt(existing && {
+      status: existing.status as ChallengeProgress["status"],
+      failedAt: existing.failed_at, deadlineAt: existing.deadline_at,
+    }, completedToday, now);
     if (plan === "reject-completed") {
       throw new Error("This challenge has already been completed today.");
     }
@@ -800,20 +1002,22 @@ export async function setActiveChallenge(challengeId: string, opportunity?: stri
       const inserted = await db.runAsync(
         `INSERT OR IGNORE INTO participation
            (participation_id, challenge_id, participation_date, status,
-            progress_count, joined_at)
-         VALUES (?, ?, ?, 'Joined', 0, ?)`,
+            progress_count, joined_at, deadline_at)
+         VALUES (?, ?, ?, 'Joined', 0, ?, ?)`,
         id,
         challengeId,
         todayKey,
         now.toISOString(),
+        challengeDeadline(now.toISOString()),
       );
-      if (inserted.changes === 1 && variantId) {
+      if (inserted.changes !== 1) throw new Error("This challenge was already accepted today.");
+      if (variantId) {
         const linked = await db.runAsync(`UPDATE round_action SET participation_id=?, status='joined'
           WHERE round_id=? AND category_id=? AND variant_id=? AND status='offered'`,
           id, "round:" + todayKey, challengeId, variantId);
         if (linked.changes !== 1) throw Error("This variant is no longer offered");
       }
-      if (inserted.changes === 1 && opportunity) await logParticipation(db, id, "acceptance", opportunity);
+      if (opportunity) await logParticipation(db, id, "acceptance", opportunity);
     }
     await db.runAsync(
       "UPDATE app_profile SET active_challenge_id = ? WHERE id = 1",
@@ -821,7 +1025,7 @@ export async function setActiveChallenge(challengeId: string, opportunity?: stri
     );
   });
 
-  const row = await getTodayParticipation(db, challengeId, todayKey);
+  const row = await getCurrentAttempt(db, challengeId, todayKey);
   if (!row) {
     throw new Error("Could not load challenge progress after joining.");
   }
@@ -832,15 +1036,17 @@ export async function setActiveChallenge(challengeId: string, opportunity?: stri
 export async function startChallenge(challengeId: string): Promise<ChallengeProgress> {
   const db = await getDatabase();
   const todayKey = getLocalDateKey();
+  await expireParticipations(db, new Date());
 
   await db.withTransactionAsync(async () => {
     const active = await db.getFirstAsync<{ active_challenge_id: string | null }>(
       "SELECT active_challenge_id FROM app_profile WHERE id = 1",
     );
-    const row = await getTodayParticipation(db, challengeId, todayKey);
+    const row = await getCurrentAttempt(db, challengeId, todayKey);
     if (active?.active_challenge_id !== challengeId || !row) {
       throw new Error("Join this challenge before starting it.");
     }
+    if (row.failed_at) throw new Error("This challenge has expired.");
 
     const { status } = mapParticipation(row);
     if (status === "In Progress") {
@@ -858,7 +1064,7 @@ export async function startChallenge(challengeId: string): Promise<ChallengeProg
     await logParticipation(db, row.participation_id, "start");
   });
 
-  const row = await getTodayParticipation(db, challengeId, todayKey);
+  const row = await getCurrentAttempt(db, challengeId, todayKey);
   if (!row) {
     throw new Error("Could not load challenge progress after starting.");
   }
@@ -889,6 +1095,8 @@ export async function recordChallengeActivity(
   const todayKey = getLocalDateKey(now);
   const day = now.toLocaleDateString("en", { weekday: "short" }).toUpperCase();
   let result: CheckInResult | undefined;
+  // Persist an expiry before refusing, so a late check-in cannot hide the failure.
+  await expireParticipations(db, now);
 
   await db.withTransactionAsync(async () => {
     const active = await db.getFirstAsync<{ active_challenge_id: string | null }>(
@@ -898,10 +1106,11 @@ export async function recordChallengeActivity(
       throw new Error("Join this challenge before logging an activity.");
     }
 
-    const row = await getTodayParticipation(db, challenge.id, todayKey);
+    const row = await getCurrentAttempt(db, challenge.id, todayKey);
     if (!row) {
       throw new Error("Join this challenge before logging an activity.");
     }
+    if (row.failed_at) throw new Error("This challenge has expired.");
     const current = mapParticipation(row);
 
     if (expected && expected.participationId !== current.participationId) {
@@ -928,12 +1137,14 @@ export async function recordChallengeActivity(
     const completedAt = outcome.completed ? nowIso : null;
     const update = await db.runAsync(
       `UPDATE participation
-       SET progress_count = ?, status = ?, completed_at = ?, awarded_points = ?
-       WHERE participation_id = ? AND status = 'In Progress' AND progress_count = ?`,
+       SET progress_count = ?, status = ?, completed_at = ?, awarded_points = ?, completed_date = ?
+       WHERE participation_id = ? AND status = 'In Progress' AND progress_count = ?
+         AND failed_at IS NULL`,
       outcome.progressCount,
       outcome.status,
       completedAt,
       outcome.pointsToAward,
+      outcome.completed ? todayKey : null,
       row.participation_id,
       row.progress_count,
     );
@@ -1011,6 +1222,7 @@ export async function recordChallengeActivity(
         progressCount: outcome.progressCount,
         pointsAwarded: outcome.pointsToAward,
         completedAt,
+        completedDate: outcome.completed ? todayKey : null,
       },
       activity,
       greenPoints: await syncGreenPoints(db),
@@ -1057,6 +1269,8 @@ export async function resetLocalData() {
   await db.withTransactionAsync(async () => {
     await db.execAsync(`
       DELETE FROM prediction_cache;
+      DELETE FROM research_event;
+      DELETE FROM research_opportunity;
       DELETE FROM research_consent;
       DELETE FROM activity_log;
       DELETE FROM green_points_transaction;
@@ -1065,6 +1279,7 @@ export async function resetLocalData() {
       DELETE FROM participation;
       DELETE FROM challenge_progress;
       DELETE FROM activity_assessment;
+      DELETE FROM impact_estimate;
       DELETE FROM app_meta;
       DELETE FROM app_profile;
       INSERT INTO app_profile(id) VALUES(1);

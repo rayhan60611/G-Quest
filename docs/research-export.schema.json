@@ -1,0 +1,38 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "greenquest/research-export/1",
+  "title": "GreenQuest research interaction export, schema version 1",
+  "$comment": "PROPOSED, NOT APPROVED. Describes what lib/research.ts exportInteractions writes. It has not been reviewed under GQUEST-55 and is not accepted by the GQUEST-28 pipeline (ml/README.md excludes research events). Real collection stays locked while approvedProtocol is null.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "protocolVersion", "events"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "protocolVersion": { "type": "string", "minLength": 1 },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["participantId", "opportunityId", "eventId", "challengeId", "type", "timestamp", "source", "features"],
+        "properties": {
+          "participantId": { "type": "string", "pattern": "^[a-f0-9]{32}$" },
+          "opportunityId": { "type": "string", "pattern": "^[a-f0-9]{32}$" },
+          "eventId": { "type": "string", "pattern": "^[a-f0-9]{32}$" },
+          "challengeId": { "type": "string", "minLength": 1 },
+          "type": { "enum": ["exposure", "acceptance", "skip", "start", "completion", "failure"] },
+          "timestamp": { "type": "string", "format": "date-time" },
+          "source": { "enum": ["rules", "ml"] },
+          "features": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "minutes": { "type": ["integer", "null"], "minimum": 0, "maximum": 1440 },
+              "habit": { "type": ["boolean", "null"] }
+            }
+          }
+        }
+      }
+    }
+  }
+}

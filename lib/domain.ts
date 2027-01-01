@@ -19,12 +19,15 @@ export type ChallengeActivity = {
   pointsAwarded: number;
 };
 
-/** One participation: a challenge on a single local calendar day. */
+/**
+ * One attempt at a challenge. It starts when the challenge is accepted and stays
+ * open until it is completed or its seven-day deadline passes (it can span days).
+ */
 export type ChallengeProgress = {
   variantId?: string;
   challengeId: string;
   participationId: string;
-  /** Local calendar date (YYYY-MM-DD) the participation belongs to. */
+  /** Local calendar date (YYYY-MM-DD) the attempt was accepted. */
   participationDate: string;
   status: ParticipationStatus;
   progressCount: number;
@@ -32,6 +35,12 @@ export type ChallengeProgress = {
   /** When the challenge was joined. */
   startedAt: string;
   completedAt: string | null;
+  /** Local date the attempt was completed; set only when Completed. */
+  completedDate?: string | null;
+  /** Seven days after acceptance. */
+  deadlineAt?: string | null;
+  /** Set once when the deadline passed without completion. */
+  failedAt?: string | null;
 };
 
 export type PersistedAppData = {
@@ -45,7 +54,7 @@ export type PersistedAppData = {
   hasCompletedOnboarding: boolean;
   activityInputs: ActivityInputs | null;
   activeChallengeId: string | null;
-  /** Latest participation per challenge (today's, if one exists). */
+  /** Newest attempt per challenge. Use resolveTodayStatus for what to show today. */
   challengeProgress: Record<string, ChallengeProgress>;
   activities: ChallengeActivity[];
   greenPoints: number;

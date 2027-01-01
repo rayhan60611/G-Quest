@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "protocolVersion": "synthetic-sample-v1",
+  "events": [
+    {
+      "participantId": "e3d0e75c0a72289c84303cabadf04af6",
+      "opportunityId": "90c3faf7d903a34a3987a6d644c9d23f",
+      "eventId": "c97f0b11b6e7205660801763bbc9d584",
+      "challengeId": "plant-based-meal",
+      "type": "exposure",
+      "timestamp": "2026-12-25T00:13:39.370Z",
+      "source": "rules",
+      "features": {
+        "minutes": 20,
+        "habit": true
+      }
+    },
+    {
+      "participantId": "e3d0e75c0a72289c84303cabadf04af6",
+      "opportunityId": "90c3faf7d903a34a3987a6d644c9d23f",
+      "eventId": "8e7ad01fc7129469cd81acda5e1a4689",
+      "challengeId": "plant-based-meal",
+      "type": "acceptance",
+      "timestamp": "2026-12-25T00:13:39.411Z",
+      "source": "rules",
+      "features": {
+        "minutes": 20,
+        "habit": true
+      }
+    },
+    {
+      "participantId": "e3d0e75c0a72289c84303cabadf04af6",
+      "opportunityId": "90c3faf7d903a34a3987a6d644c9d23f",
+      "eventId": "78d5965e4e92f7027b75250e7a9ecf01",
+      "challengeId": "plant-based-meal",
+      "type": "start",
+      "timestamp": "2026-12-25T00:13:39.450Z",
+      "source": "rules",
+      "features": {
+        "minutes": 20,
+        "habit": true
+      }
+    },
+    {
+      "participantId": "e3d0e75c0a72289c84303cabadf04af6",
+      "opportunityId": "90c3faf7d903a34a3987a6d644c9d23f",
+      "eventId": "b73cdfa5741b9fd298ab4ea1d2ac99de",
+      "challengeId": "plant-based-meal",
+      "type": "completion",
+      "timestamp": "2026-12-25T00:13:39.526Z",
+      "source": "rules",
+      "features": {
+        "minutes": 20,
+        "habit": true
+      }
+    },
+    {
+      "participantId": "e3d0e75c0a72289c84303cabadf04af6",
+      "opportunityId": "caef36536e9135d55cf302c4a0feec05",
+      "eventId": "57d9375d402a568f83f6ce587e9d63b6",
+      "challengeId": "energy-saver",
+      "type": "exposure",
+      "timestamp": "2026-12-25T00:13:39.565Z",
+      "source": "rules",
+      "features": {
+        "minutes": 20,
+        "habit": false
+      }
+    },
+    {
+      "participantId": "e3d0e75c0a72289c84303cabadf04af6",
+      "opportunityId": "caef36536e9135d55cf302c4a0feec05",
+      "eventId": "d7c8cff8840874c7464522ce54612adc",
+      "challengeId": "energy-saver",
+      "type": "skip",
+      "timestamp": "2026-12-25T00:13:39.566Z",
+      "source": "rules",
+      "features": {
+        "minutes": 20,
+        "habit": false
+      }
+    },
+    {
+      "participantId": "e3d0e75c0a72289c84303cabadf04af6",
+      "opportunityId": "beb9c227b6e64950e9bc429ba9c04892",
+      "eventId": "3f80766c32b8dc99e5013f1df844f8a8",
+      "challengeId": "device-longevity",
+      "type": "exposure",
+      "timestamp": "2026-12-25T00:13:39.609Z",
+      "source": "rules",
+      "features": {
+        "minutes": 20,
+        "habit": null
+      }
+    }
+  ]
+}

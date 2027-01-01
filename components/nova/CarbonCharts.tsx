@@ -3,7 +3,7 @@ import Svg, { Circle, Line, Polyline, Rect, Text as SvgText } from "react-native
 import { Text } from "@/components/ui/text";
 import { carbonChartData, germanyTrend, shareLabel } from "@/lib/carbonCharts";
 import type { ComparisonBarItem } from "@/lib/carbonResultsViewModel";
-import { weeklyLabel } from "@/lib/weeklyCarbon";
+import { monthlyLabel } from "@/lib/weeklyCarbon";
 
 type Rows = ReturnType<typeof carbonChartData>["rows"];
 const circumference = 2 * Math.PI * 64;
@@ -21,7 +21,7 @@ export function CarbonDonut({ rows }: { rows: Rows }) {
             strokeWidth={22} strokeDasharray={[row.share! * circumference, circumference]}
             transform={`rotate(${row.offset * 360 - 90} 82 82)`} />
         ))}
-        <SvgText x={82} y={79} textAnchor="middle" fill="white" fontSize={14} fontWeight="bold">Weekly</SvgText>
+        <SvgText x={82} y={79} textAnchor="middle" fill="white" fontSize={14} fontWeight="bold">Monthly</SvgText>
         <SvgText x={82} y={97} textAnchor="middle" fill="white" fontSize={14}>shares</SvgText>
       </Svg>
     </View>
@@ -40,7 +40,7 @@ export function CategoryBars({ rows }: { rows: Rows }) {
           </View>
           <Text className="text-sm text-nova-night/80">
             {row.kg === null ? "Excluded · " + row.reason :
-              weeklyLabel({ total: row.kg }) + " · factor year " + row.factor?.reference_year}
+              monthlyLabel({ total: row.kg }) + " · factor year " + row.factor?.reference_year}
           </Text>
           {row.share !== null && (
             <Svg width="100%" height={9}>

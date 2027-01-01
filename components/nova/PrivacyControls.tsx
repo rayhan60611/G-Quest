@@ -5,6 +5,7 @@ import { Directory } from "expo-file-system";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { approvedProtocol } from "@/lib/researchProtocol";
+import { saveResearchExport } from "@/lib/saveResearchExport";
 import { useAppStore } from "@/store/useAppStore";
 
 const actions = {
@@ -32,10 +33,7 @@ export function PrivacyControls() {
         if (router.canDismiss()) router.dismissAll();
         router.replace("/");
       } else if (action === "export") {
-        const directory = await Directory.pickDirectoryAsync();
-        const json = await store.exportEvents();
-        const file = directory.createFile("greenquest-events-" + Date.now() + ".json", "application/json");
-        file.write(json);
+        await saveResearchExport(() => Directory.pickDirectoryAsync(), store.exportEvents);
         notify("JSON saved. You control this copy.");
       } else {
         await store.setResearch(action === "enable");

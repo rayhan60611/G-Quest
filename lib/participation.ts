@@ -24,6 +24,21 @@ export function canTransition(from: ChallengeStatus, to: ChallengeStatus): boole
   return TRANSITIONS[from].includes(to);
 }
 
+/** Every accepted challenge has a seven-day completion period. */
+export const CHALLENGE_PERIOD_DAYS = 7;
+
+/** Deadline (ISO UTC) for a challenge accepted at the given ISO time. */
+export function challengeDeadline(acceptedAtIso: string): string {
+  const accepted = new Date(acceptedAtIso);
+  if (Number.isNaN(accepted.getTime())) throw new Error("Invalid acceptance time.");
+  return new Date(accepted.getTime() + CHALLENGE_PERIOD_DAYS * 86_400_000).toISOString();
+}
+
+/** True once the deadline has passed. The deadline instant itself is expired. */
+export function isPastDeadline(deadlineIso: string | null | undefined, now: Date): boolean {
+  return !!deadlineIso && deadlineIso <= now.toISOString();
+}
+
 /** Local calendar date of the device as YYYY-MM-DD (not UTC). */
 export function getLocalDateKey(date: Date = new Date()): string {
   const year = String(date.getFullYear()).padStart(4, "0");
@@ -35,19 +50,29 @@ export function getLocalDateKey(date: Date = new Date()): string {
 type TodayCandidate = {
   participationDate: string;
   status: ParticipationStatus;
+  completedDate?: string | null;
+  deadlineAt?: string | null;
+  failedAt?: string | null;
 };
 
 /**
- * Status of a challenge today. A participation from an earlier local date no
- * longer counts, so the challenge is Available again.
+ * Status of a challenge today, from its newest attempt. An attempt that is still
+ * open (not completed, not failed, deadline not passed) keeps its status on every
+ * day of its seven-day period. A completed attempt counts only on the local day it
+ * was completed, so earlier completions stay as history and the challenge can be
+ * repeated on a later day. A failed or expired attempt is Available again (retry).
  */
 export function resolveTodayStatus(
   progress: TodayCandidate | null | undefined,
   todayKey: string,
+  now: Date = new Date(),
 ): ChallengeStatus {
-  return progress && progress.participationDate === todayKey
-    ? progress.status
-    : "Available";
+  if (!progress || progress.failedAt) return "Available";
+  if (progress.status === "Completed") {
+    return (progress.completedDate ?? progress.participationDate) === todayKey
+      ? "Completed" : "Available";
+  }
+  return isPastDeadline(progress.deadlineAt, now) ? "Available" : progress.status;
 }
 
 /** Challenge ids completed on the given local date. */
@@ -58,12 +83,37 @@ export function getCompletedTodayIds(
   return Object.values(progressByChallenge)
     .filter(
       (record) =>
-        record.participationDate === todayKey && record.status === "Completed",
+        record.status === "Completed" &&
+        (record.completedDate ?? record.participationDate) === todayKey,
     )
     .map((record) => record.challengeId);
 }
 
 export type JoinPlan = "create" | "reuse" | "reject-completed";
+
+/** An attempt is open until it is completed, failed or past its deadline. */
+export function isOpenAttempt(
+  attempt: { status: ParticipationStatus; failedAt: string | null; deadlineAt: string | null } | null | undefined,
+  now: Date,
+): boolean {
+  return !!attempt && !attempt.failedAt && attempt.status !== "Completed" &&
+    !isPastDeadline(attempt.deadlineAt, now);
+}
+
+/**
+ * What accepting a challenge does. An open attempt is reused on any day, so a
+ * second open attempt can never be created. Otherwise a challenge already completed
+ * today cannot be accepted again; after a completion on an earlier day, a failure
+ * or an expiry, a new attempt is created and the old row is kept as history.
+ */
+export function planAttempt(
+  newest: { status: ParticipationStatus; failedAt: string | null; deadlineAt: string | null } | null,
+  completedToday: boolean,
+  now: Date,
+): JoinPlan {
+  if (isOpenAttempt(newest, now)) return "reuse";
+  return completedToday ? "reject-completed" : "create";
+}
 
 /** What joining does, given today's participation status (null when none). */
 export function planJoin(todayStatus: ParticipationStatus | null): JoinPlan {
