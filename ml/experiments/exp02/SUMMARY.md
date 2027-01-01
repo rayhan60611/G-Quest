@@ -16,11 +16,14 @@ The final survey has 111 consented responses. No further survey collection is pl
 
 Use the highest unrounded validated probability for the predicted class. Resolve exact ties in Easy, Medium, Hard order. Never force a class to satisfy a quota, balance the display or match an app preference. A model may predict the same label for every candidate. When scores are invalid or missing, show the rules-only order without inventing a prediction. Training weights were an experimental choice, never a post-processing instruction.
 
-## What a controlled academic hybrid demonstration still needs
+## Completed academic demonstration
 
-1. **Keep the two verified capabilities separate until a coherent scenario exists.** The current six [EXP01 examples](../exp01/demo.py) use different time budgets and habits. They cannot be combined into one person's candidate batch. A predicted label alone does not demonstrate a ranking change.
-2. **Demonstrate the rules first.** In an isolated test harness use one fictional questionnaire, synthetic history and no app storage. Include an ineligible candidate, a safety exclusion, unequal rule priorities and an eligible tie. Record the eligible IDs and rules-only order. Use clearly marked mock probabilities for a ranking walkthrough with the existing contract.
-3. **Require separate approval for a live combined demonstration.** It would need a consistent, explicitly allowlisted fictional scenario and compatible authenticated transport. Recheck eligibility before applying a complete response. Keep presenter credentials in memory, reject redirects and exclude real assessments. Do not repoint the app at EXP01 or relax any existing gate. This remains a proposal.
-4. **Verify the effect on screen.** Compare before and after ordering, identify the exact tie affected and accept an unchanged order when the predictions warrant it. Test all-equal predictions, missing candidates, no connectivity, cancellation and credential failure. Verify unchanged exclusions, effort, offers, rewards and progress. Keep only aggregate or fictional evidence.
+The [browser presenter](../../../internal/hybrid/README.md) merged into main in PR #16. It uses one allowlisted fictional day, separate from the six Android examples. Local rules exclude six challenges and retain Plant-Based Meal, Energy Saver and Zero Food Waste in that order. The real EXP01 forest predicts Easy, Hard and Hard. The two lower-priority challenges tie on predicted class, so their order stays unchanged. Only the separate mock walkthrough illustrates a swap.
+
+The team verified authenticated Render inference and exact hybrid API parity with local inference. The presenter tested rules-only, actual cloud and actual local browser modes and observed rules-only fallback on cloud failure. On 1 January 2027 the cloud retest succeeded with displayed probabilities matching local inference. These observations verify the demonstration only.
+
+## Reading the results
+
+Accuracy counts the fraction of ratings classified correctly. Balanced accuracy averages recall across the three classes. Macro F1 averages the three class F1 scores, each combining precision and recall. For example, the EXP02 global majority achieved 0.5188 mean accuracy but only 0.3333 balanced accuracy and 0.2277 Macro F1 because it never identified Medium or Hard. The locked procedure averaged 0.4666 accuracy, 0.4576 balanced accuracy and 0.4165 Macro F1.
 
 The [EXP01 research forest](../exp01/RESULTS.md) already supports the narrow, verified teaching objective. EXP02 produced fold-specific comparisons without a production model, authorization or evidence that users benefit from the ranking. Replacing the demo on the basis of outer results would repurpose evaluation evidence for selection. The final survey closes this research phase. Any later production proposal would need separate evidence and governance review.

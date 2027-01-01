@@ -14,7 +14,7 @@ python -B -m internal.hybrid.presentation
 
 Open **http://127.0.0.1:8765/** on the same computer. Use the numeric address. Do not forward the port or share the terminal.
 
-1. **Rules Only / Offline** is the initial view. Disconnect Wi-Fi if desired. Explain the fictional profile, three eligible priorities and six exclusions. The local rules work without the artifact, internet or credentials. Clicking this mode clears predictions without a request.
+1. **Rules Only / Offline** is the initial view. Disconnect Wi-Fi if desired. Explain the fictional profile, three eligible challenges across two priorities and six exclusions. The local rules work without the artifact, internet or credentials. Clicking this mode clears predictions without a request.
 2. **Actual Local ML** runs the existing authenticated FastAPI scenario in process with the verified private EXP01 artifact. Compare the three columns. Bars show rounded class probabilities. Only predicted classes can resolve equal priorities. The two priority-one challenges both predicted Hard in verification, so required time kept Energy Saver first among them.
 3. **Actual Cloud ML** requires restarting with the command below in the activated environment. Enter the academic bearer at the hidden terminal prompt before opening the page. Only click this button when intending to contact Render. Startup makes no inference request. Blank or missing credentials leave cloud inference unavailable.
 4. Use Ctrl+C to end the process and close the tab. Restart to change the token. Never enter it in the browser, source, command line or a file.
@@ -23,9 +23,15 @@ Open **http://127.0.0.1:8765/** on the same computer. Use the numeric address. D
 python -B -m internal.hybrid.presentation --cloud
 ```
 
+### Presentation on 18 January 2027
+
+Before presenting, recheck the Render PostgreSQL expiration in the dashboard. The previously verified date was **25 January 2027**. Confirm that the laptop can read the private bundle described below and start with Rules Only. For a cloud cold start, allow up to 90 seconds after one click. If predictions are unavailable, explain the rules-only fallback and select Actual Local ML for the same fictional inputs. The default launch above also works without cloud credentials. Local inference is a laptop backup, never bundled in production Android.
+
+The [standalone Android presenter](../exp01/README.md#install-and-launch) uses six separate fictional cases. On failure it shows unavailable. Return to the laptop to demonstrate offline ranking.
+
 ### Scope and safeguards
 
-The project team reported five successful cloud checks before Hybrid-04. Unauthorized access was rejected, authenticated health passed, all six original predictions passed, hybrid predictions matched local inference exactly and unsupported scenarios were rejected. The browser integration was checked locally with real inference and simulated transport. No additional live verification was performed.
+The project team reported five successful cloud checks before Hybrid-04. Unauthorized access was rejected, authenticated health passed, all six original predictions passed, hybrid predictions matched local inference exactly and unsupported scenarios were rejected. The browser integration was checked locally with real inference and simulated transport. Presenter evidence confirmed all three modes and rules-only fallback on cloud failure. The successful 1 January 2027 cloud retest matched local probabilities at display precision. This was a presentation check, separate from the earlier exact API comparison and the frozen model evaluation.
 
 The browser sends an empty same-origin POST to a fixed local action. The loopback server checks Host, Origin and a custom header, forbids framing and serves only fixed assets without caching. These checks protect against foreign web pages. Other programs on the same machine could forge headers, so use a trusted single-user workstation. The token stays in Python memory. Only the fixed scenario ID goes to the academic endpoint with bearer authentication. No user forms, accounts, polling, redirects or retries are involved.
 

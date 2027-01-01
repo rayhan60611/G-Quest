@@ -57,7 +57,13 @@ ordering and preserved completion records and points across a simulated restart.
 
 On 26 December 2026 the team verified authenticated health and single-case
 predictions for `exp01-rf-research-v1`. The academic service requires a bearer
-token and accepts only six fixed fictional requests. The standalone presenter on a POCO (Android 11, MIUI 12.5.6) displayed
+token. The single-case endpoint accepts only six fixed fictional requests.
+The separate [hybrid endpoint](../internal/hybrid/README.md) accepts one fictional
+scenario ID. Requests are manual with no background polling. The local forest
+runs on the presenter’s laptop for verification and backup. It is absent from
+the production Android app. [EXP02](experiments/exp02/SUMMARY.md) remains exploratory.
+
+The standalone presenter on a POCO (Android 11, MIUI 12.5.6) displayed
 unavailable with an incorrect token on Wi-Fi and with Wi-Fi disabled.
 Backgrounding cleared the token. Ending the session exited the app, and
 reopening restored neither token nor result. The display comparison does
