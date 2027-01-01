@@ -2,6 +2,21 @@
 
 Insights and Completed display the same indicative weekly result from the last confirmed V2 assessment. This covers selected travel and home electricity. It excludes food, purchases and challenge rewards. It cannot measure avoided emissions or support formal reporting.
 
+## Single source of truth
+
+[`weeklyCarbon()`](../lib/weeklyCarbon.ts) is the only calculation behind user-facing carbon figures. The store computes `carbonEstimate` with it from the saved V2 assessment. Insights, Completed, the carbon charts and the results view model display that one result, formatted by `weeklyLabel()`. It runs offline and makes no network request.
+
+`calculateCarbonEstimate()`, `validateActivityInputs()` and their factors (`lib/carbonCalculator.ts`), and `calculateQuestionnaireEstimate()` and its bus and train factors (`lib/lifestyleQuestionnaire.ts`), are marked `@deprecated`. They use different prototype factors and feed no displayed figure. They remain temporarily because of these dependencies:
+
+- `lib/recommendations.ts` calls `calculateCarbonEstimate()` for the legacy recommendation profile.
+- `src/services/recommender/ruleEngine.ts` calls `calculateQuestionnaireEstimate()` in its legacy profile branch.
+- `components/nova/LifestyleAssessmentFlow.tsx`, an unused legacy screen that nothing imports, calls `calculateQuestionnaireEstimate()`.
+- `validateActivityInputs()` has no production caller. Only its test uses it.
+- The legacy tests `lib/carbonCalculator.test.mjs` (`calculateCarbonEstimate()`, `validateActivityInputs()`) and `__tests__/questionnaire.test.ts` (`calculateQuestionnaireEstimate()`) still exercise them.
+- The stored `ActivityInputs` type lives beside them.
+
+Removing them needs a separate change. `lib/carbonSourceOfTruth.test.mjs` fails if a screen, store or chart module calls `calculateCarbonEstimate()` or `calculateQuestionnaireEstimate()`. It does not check `validateActivityInputs()` or the deprecated factor constants.
+
 ## Inputs and boundaries
 
 [German registry](../GQuest_EDA_UK_GHG/outputs/greenquest_emission_factors.json) schema 1.0.0, dataset 1.0.0-rc.1, technical review only. The offline engine requires a single verified German core candidate per ID with matching units. Each result retains the registry record with its source, year, scope, upstream boundary and occupancy assumptions.

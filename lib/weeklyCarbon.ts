@@ -9,6 +9,21 @@ const categories = [
   ["electricity_kwh_month", "Home electricity", "de.electricity_household"],
 ] as const;
 
+/**
+ * Single source of truth for every user-facing carbon footprint figure.
+ *
+ * The store computes `carbonEstimate` with this function from the saved V2
+ * assessment; Insights, Completed, the carbon charts and the results view model
+ * all display that one result, formatted by {@link weeklyLabel}. Factors come
+ * only from the bundled German registry (greenquest_emission_factors.json).
+ * Do not add a second calculation path for displayed figures.
+ *
+ * The older `calculateCarbonEstimate()` (lib/carbonCalculator.ts) and
+ * `calculateQuestionnaireEstimate()` (lib/lifestyleQuestionnaire.ts) use
+ * different prototype factors. They are deprecated, kept only for legacy
+ * recommendation profiles, an unused legacy screen and their own tests, and
+ * must not feed displayed figures.
+ */
 export function weeklyCarbon(
   inputs: CarbonEstimatorInputs | null,
   context: readonly Confirmation[] = [],

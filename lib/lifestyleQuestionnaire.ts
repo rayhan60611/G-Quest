@@ -77,7 +77,9 @@ export const PARTIAL_COVERAGE_DISCLAIMER =
 export const INSUFFICIENT_ESTIMATE_MESSAGE =
   "Insufficient information for a carbon estimate";
 
+/** @deprecated Legacy only; use weeklyCarbon() (lib/weeklyCarbon.ts). Prototype factor, not shown to users. */
 export const BUS_KG_CO2E_PER_KM = 0.089;
+/** @deprecated Legacy only; use weeklyCarbon() (lib/weeklyCarbon.ts). Prototype factor, not shown to users. */
 export const TRAIN_KG_CO2E_PER_KM = 0.041;
 const WEEKS_PER_MONTH = 4.33;
 
@@ -323,6 +325,12 @@ function round2(value: number): number {
   return Math.round((value + Number.EPSILON) * 100) / 100;
 }
 
+/**
+ * @deprecated Legacy only; use weeklyCarbon() (lib/weeklyCarbon.ts). Kept for
+ * the legacy profile branch of src/services/recommender/ruleEngine.ts; its
+ * prototype factors differ from the German registry and must not feed
+ * displayed figures.
+ */
 export function calculateQuestionnaireEstimate(
   questionnaire: LifestyleQuestionnaire,
 ): QuestionnaireCarbonEstimate {
