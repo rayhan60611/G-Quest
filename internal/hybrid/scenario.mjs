@@ -31,3 +31,10 @@ export const rules = recommendationsForToday(inputs, progress, day);
 export const offer = rules[0].round;
 export const order = deck => deck.map(row => row.challenge.title).join(" > ");
 
+
+// Notes explain the fixed fixture. Only the engine determines eligibility.
+export const notes = {
+  "car-free-commute": "Walking/cycling replacement is infeasible",
+  "public-transport-day": "Already completed today",
+  "device-longevity": "Assistance needed; independent care is required",
+};
