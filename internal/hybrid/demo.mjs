@@ -3,7 +3,7 @@
 import { fixture, review } from "../../lib/__test-support__/mockInference.mjs";
 import { recommendationsForToday, toRecommenderCatalog } from "../../lib/recommendations.ts";
 import { createOnlineSession } from "../../lib/onlineRecommendations.ts";
-import { day, inputs, progress, priorities, rules, offer, order } from "./scenario.mjs";
+import { notes, day, inputs, progress, priorities, rules, offer, order } from "./scenario.mjs";
 export { inputs, progress, eligible, priorities, rules, offer, order } from "./scenario.mjs";
 
 review(null);
@@ -46,13 +46,6 @@ export async function simulate(mode = "complete", probabilities = mock) {
     review(null);
   }
 }
-
-// Notes explain the fixed fixture. Only the engine determines eligibility.
-const notes = {
-  "car-free-commute": "Walking/cycling replacement is infeasible",
-  "public-transport-day": "Already completed today",
-  "device-longevity": "Assistance needed; independent care is required",
-};
 
 export async function present() {
   console.log("GreenQuest | Fictional profile | MOCK ML only | No network");

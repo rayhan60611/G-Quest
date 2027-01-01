@@ -51,12 +51,12 @@ def cancel(*_):
     raise KeyboardInterrupt
 
 
-def request(mode):
+def request(mode, token=None):
     # POSIX foreground CLI. Fail closed if a protected prompt or deadline is unavailable.
     try:
         if mode == "offline":
             return None
-        if mode == "cloud":
+        if mode == "cloud" and token is None:
             if not sys.stdin.isatty():
                 return None
             with warnings.catch_warnings():

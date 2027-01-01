@@ -1,6 +1,35 @@
 # GreenQuest · Isolated academic hybrid demonstrations
 
-[Hybrid-02](#hybrid-02--actual-exp01-inference) runs the approved fictional scenario through the real forest. The walkthrough immediately below uses mock scores.
+[Hybrid-02](#hybrid-02--actual-exp01-inference) runs the approved fictional scenario through the real forest. Hybrid-01 uses mock scores.
+
+## Hybrid-04 · Browser presentation
+
+Use a trusted POSIX workstation, a modern browser, the existing Node dependencies and the academic Python environment. From the repository root start the default offline and local demonstration.
+
+```bash
+cd ~/Desktop/GQuest/Code/G-Quest-08B
+source ~/.venvs/gquest-academic/bin/activate
+python -B -m internal.hybrid.presentation
+```
+
+Open **http://127.0.0.1:8765/** on the same computer. Use the numeric address. Do not forward the port or share the terminal.
+
+1. **Rules Only / Offline** is the initial view. Disconnect Wi-Fi if desired. Explain the fictional profile, three eligible priorities and six exclusions. The local rules work without the artifact, internet or credentials. Clicking this mode clears predictions without a request.
+2. **Actual Local ML** runs the existing authenticated FastAPI scenario in process with the verified private EXP01 artifact. Compare the three columns. Bars show rounded class probabilities. Only predicted classes can resolve equal priorities. The two priority-one challenges both predicted Hard in verification, so required time kept Energy Saver first among them.
+3. **Actual Cloud ML** requires restarting with the command below in the activated environment. Enter the academic bearer at the hidden terminal prompt before opening the page. Only click this button when intending to contact Render. Startup makes no inference request. Blank or missing credentials leave cloud inference unavailable.
+4. Use Ctrl+C to end the process and close the tab. Restart to change the token. Never enter it in the browser, source, command line or a file.
+
+```bash
+python -B -m internal.hybrid.presentation --cloud
+```
+
+### Scope and safeguards
+
+The project team reported five successful cloud checks before Hybrid-04. Unauthorized access was rejected, authenticated health passed, all six original predictions passed, hybrid predictions matched local inference exactly and unsupported scenarios were rejected. The browser integration was checked locally with real inference and simulated transport. No additional live verification was performed.
+
+The browser sends an empty same-origin POST to a fixed local action. The loopback server checks Host, Origin and a custom header, forbids framing and serves only fixed assets without caching. These checks protect against foreign web pages. Other programs on the same machine could forge headers, so use a trusted single-user workstation. The token stays in Python memory. Only the fixed scenario ID goes to the academic endpoint with bearer authentication. No user forms, accounts, polling, redirects or retries are involved.
+
+The presenter limits inference to 90 seconds. Missing credentials, authentication failures, timeouts and rejected or incomplete predictions leave the local ordering visible. The interface clears previous bars before a request. The shared TypeScript path rechecks eligibility and validates the entire response before ranking. One fixed fictional scenario demonstrates perceived difficulty and integration behavior. It cannot establish accuracy, improved recommendations, external validation or production readiness. Production gates, mobile behavior and rewards remain independent.
 
 ## Hybrid-01 · Mock walkthrough
 
@@ -79,9 +108,9 @@ The server builds the three answered inputs below. It returns an array of three 
 
 The client checks the complete ID set, versions, finite probabilities, bounds and sum, then rechecks eligibility and the scenario's time and habits before applying ranks to the saved round. Invalid, stale or unavailable results leave local rules in control. The real path uses no synthetic probabilities. Terminal rows are rounded to eight decimals. The test compares all nine API probabilities exactly with direct local inference.
 
-### Future cloud verification only
+### Explicit cloud CLI
 
-The new route has only been verified locally. Follow the [existing service runbook](../../ml/experiments/exp01/RENDER.md) after separate deployment approval. The command below makes one real request and must wait for that step.
+See the [existing service runbook](../../ml/experiments/exp01/RENDER.md). Run only for an intentional live request.
 
 ```bash
 python -B -m internal.hybrid.presenter cloud

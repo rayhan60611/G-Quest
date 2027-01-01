@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GreenQuest · Hybrid recommendations</title>
+<link rel="stylesheet" href="/screen.css">
+<script defer src="/screen.js"></script>
+<header><strong>◒ GreenQuest</strong> Academic demonstration</header>
+<main>
+<h1>How does difficulty affect recommendations?</h1>
+<section class="profile">
+<strong>Fictional day · <span id="time"></span> min available</strong>
+<p>Plant-based meals are preferred and already a habit (capacity 4/week). Saving energy and avoiding food waste are new goals. Partial electricity control, two waste incidents in 30 days.</p>
+<p>40 car km/week, transit possible and completed today. Walking or cycling is infeasible. Device care needs assistance.</p>
+</section>
+<nav aria-label="Demonstration mode">
+<button id="offline">Rules Only / Offline</button>
+<button id="cloud">Actual Cloud ML</button>
+<button id="local">Actual Local ML</button>
+</nav>
+<p id="status" role="status"></p>
+<div class="columns">
+<section><h2>01 · Rules only</h2>Eligible by priority<div id="rules"></div></section>
+<section><h2>02 · Random Forest</h2>Perceived difficulty<div id="forest"></div></section>
+<section><h2>03 · Final order</h2><span id="source"></span><div id="final"></div></section>
+</div>
+<p id="why"></p>
+<h2>Excluded by local rules</h2>
+<div id="excluded"></div>
+<footer>EXP01 · Fictional scenario only · Production inference disabled</footer>
+</main>
+<script type="application/json" id="initial">INITIAL_DATA</script>
+</html>
